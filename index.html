@@ -58,6 +58,7 @@ a{color:var(--sea)}
 .day .p{font-size:11px;color:var(--sub)}
 .day .k{font-size:11px;color:var(--sea)}
 .day .lvb{width:70%;height:4px;border-radius:2px;background:var(--line)}
+.stale{margin:8px 12px 0;padding:8px 12px;border-radius:12px;background:rgba(240,180,41,.15);border:1px solid rgba(240,180,41,.4);color:#ffd36b;font-size:13px}
 .week.mini{gap:4px;padding:8px 12px 2px}
 .dm{flex:1 0 auto;min-width:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:4px 6px;font-size:15px;font-weight:700;cursor:pointer;line-height:1.15;display:grid;justify-items:center}
 .dm span{font-size:10px;font-weight:400;color:var(--sub)}
@@ -66,6 +67,7 @@ a{color:var(--sea)}
 .day.on{border-color:var(--sea);background:var(--sea2);box-shadow:0 0 0 1px var(--sea) inset}
 </style>
 <nav class="week" id="days" aria-label="日付"></nav>
+<p class="stale" id="stale" hidden></p>
 
 <main id="main">
 
@@ -127,6 +129,9 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 .mut{color:var(--dim)}
 .up{color:#6fd3f0}.dn{color:#f3a26b}
 .rain{color:#6cc3ff;font-weight:800}
+.ref{color:var(--warn);font-size:10px;font-weight:400;white-space:nowrap}
+.ht th .ref{display:block}
+.tile span.ref{display:inline;color:var(--warn);font-size:10px}
 </style>
 <section class="card" id="sec-hourly">
 <h2>1時間ごと<small id="hrDate"></small><button class="eb" data-blk="hourly" aria-label="このカードの表示を変える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></h2>
@@ -149,7 +154,7 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 <section class="card" id="sec-windchart">
 <h2>風の変化<small id="wDate"></small><button class="eb" data-blk="windchart" aria-label="このカードの表示を変える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></h2>
 <div class="fig"><svg id="wSvg"></svg></div>
-<p class="wleg"><span><i style="background:#f0b429"></i>平均風速</span><span><i style="background:#e4eef3;height:2px"></i>突風</span><span>単位 m/s</span></p>
+<p class="wleg"><span><i style="background:#f0b429"></i>平均風速</span><span><i style="background:#e4eef3;height:2px"></i>突風 <span class="ref">※参考</span></span><span>単位 m/s</span></p>
 </section>
 
 <section class="card" id="sec-tide">
@@ -266,11 +271,12 @@ html{scroll-padding-top:150px}
 <div id="shBody"></div>
 <div class="blk"><div class="bh"><span class="no">●</span><b>データの取得状況<small>緑＝取れた、赤＝取れなかった</small></b></div><p class="src" id="src" style="margin:10px 0 0;font-size:13px"></p></div>
 <details class="blk memo"><summary>計算のしかたのメモ</summary>
-<p>判定：平均風速・突風・波の高さのうち一番悪いもの。</p>
+<p>判定：平均風速で決める（設定で突風・波も足せる）。</p>
+<p>※参考：粗いモデルや推定から出しているので、目安として見る値。突風＝ECMWF（約9km）の突風率×気象庁の平均風速（1.2〜2.0倍）。波・うねり・水温＝世界全体用の海のモデルで、入り江の中は外海の値に近くなりがち。1時間ごとの降水確率・見通し＝GFS（約25km）。まとめの降水確率は気象庁の値。</p>
 <p>釣り場の位置：国土地理院の住所検索の代表点。風と天気の予報は約5km四方ごと。</p>
 <p>潮位：気象庁の調和定数から計算した天文潮位（潮位表基準面から。気圧・風の影響なし）。石巻は主要4分潮から補正。</p>
 <p>潮名：月齢（計算値）からの目安。日の出・日の入り：計算値（誤差1〜2分）。マズメ：日の出・日の入りの前後1時間。</p>
-<p>データ元：風・天気＝気象庁モデル、突風・降水確率・見通し＝GFSモデル、波・水温＝海洋モデル（Open-Meteo経由）。予報文・雨雲＝気象庁。</p>
+<p>データ元：風・天気＝気象庁モデル、突風＝ECMWFモデル、1時間ごとの降水確率・見通し＝GFSモデル、波・水温＝海洋モデル（Open-Meteo経由）。予報文・雨雲＝気象庁。</p>
 </details>
 <div class="shb"><button id="shReset">初期設定に戻す</button><button class="pri" id="shOk">閉じる</button></div>
 </div>
@@ -462,8 +468,8 @@ const STATIONS = {
 // ===== 設定（表示項目と判定基準） =====
 const ITEMS = {
   sec: [['week','日付の欄（くわしく）'],['summary','まとめ'],['hourly','1時間ごと'],['windchart','風の変化グラフ'],['tide','潮位'],['radar','雨雲レーダー'],['jma','気象庁の予報']],
-  tile: [['verdict','判定（釣りやすさ）'],['wind','風速（最小〜最大）'],['gust','突風'],['wave','波の高さ'],['swell','うねり'],['sst','水温'],['temp','気温'],['rain','雨量'],['pop','降水確率（今）'],['tide','満潮・干潮'],['sun','日の出・日の入り'],['mazume','マズメ'],['moon','潮の名前'],['pres','気圧']],
-  row: [['wx','天気'],['temp','気温'],['feel','体感温度'],['precip','降水量'],['pop','降水確率'],['cloud','雲量'],['wdir','風向'],['ws','風速'],['gust','突風'],['wave','波の高さ'],['wper','波の周期'],['wvdir','波の向き'],['swell','うねり'],['tmove','潮の動き'],['pres','気圧'],['hum','湿度'],['vis','見通し'],['judge','判定']],
+  tile: [['verdict','判定（釣りやすさ）'],['wind','風速（最小〜最大）'],['gust','突風 ※参考'],['wave','波の高さ ※参考'],['swell','うねり ※参考'],['sst','水温 ※参考'],['temp','気温'],['rain','雨量'],['pop','降水確率（今）'],['tide','満潮・干潮'],['sun','日の出・日の入り'],['mazume','マズメ'],['moon','潮の名前'],['pres','気圧']],
+  row: [['wx','天気'],['temp','気温'],['feel','体感温度'],['precip','降水量'],['pop','降水確率 ※参考'],['cloud','雲量'],['wdir','風向'],['ws','風速'],['gust','突風 ※参考'],['wave','波の高さ ※参考'],['wper','波の周期 ※参考'],['wvdir','波の向き ※参考'],['swell','うねり ※参考'],['tmove','潮の動き'],['pres','気圧'],['hum','湿度'],['vis','見通し ※参考'],['judge','判定']],
   week: [['wx','天気'],['wind','最大風速'],['pop','降水確率'],['moon','潮名']],
 };
 const DEF_TH = { ws0:5, ws1:8, g0:8, g1:12, wv0:1, wv1:2 };
@@ -475,7 +481,7 @@ const DEF_ON = {
   row: ['wx','temp','precip','pop','wdir','ws'],
   week: ['wx','wind','pop','moon'],
 };
-function defCfg() { const c = { th: { ...DEF_TH }, scale: 1 }; for (const g in ITEMS) c[g] = Object.fromEntries(ITEMS[g].map(([k]) => [k, DEF_ON[g].includes(k)])); return c; }
+function defCfg() { const c = { th: { ...DEF_TH }, scale: 1, judge: { gust: false, wave: false } }; for (const g in ITEMS) c[g] = Object.fromEntries(ITEMS[g].map(([k]) => [k, DEF_ON[g].includes(k)])); return c; }
 let cfg = defCfg();
 try { let s = JSON.parse(localStorage.getItem('cfg4') || 'null');
   if (!s) { s = JSON.parse(localStorage.getItem('cfg3') || 'null'); if (s && s.sec) { s.sec.week = false; s.sec.windchart = true; } } if (s) { for (const g in cfg) if (typeof cfg[g] === 'object') Object.assign(cfg[g], s[g] || {}); if (Number.isFinite(+s.scale) && +s.scale > 0) cfg.scale = +s.scale; } } catch (e) {}
@@ -566,9 +572,10 @@ const LV = ['◎','△','×'];
 const LVT = ['釣りやすい','注意','厳しい'];
 function level(r) {
   if (!r || !num(r.ws)) return null;
-  const t = cfg.th, g = num(r.g) ? r.g : r.ws * 1.5;
-  let l = r.ws < t.ws0 && g < t.g0 ? 0 : r.ws < t.ws1 && g < t.g1 ? 1 : 2;
-  if (num(r.wv)) l = Math.max(l, r.wv < t.wv0 ? 0 : r.wv < t.wv1 ? 1 : 2);
+  const t = cfg.th, j = cfg.judge || {};
+  let l = r.ws < t.ws0 ? 0 : r.ws < t.ws1 ? 1 : 2;
+  if (j.gust && num(r.g)) l = Math.max(l, r.g < t.g0 ? 0 : r.g < t.g1 ? 1 : 2);
+  if (j.wave && num(r.wv)) l = Math.max(l, r.wv < t.wv0 ? 0 : r.wv < t.wv1 ? 1 : 2);
   return l;
 }
 
@@ -601,16 +608,26 @@ const wx = {}, wxErr = {}, srcSt = {};
 let jmaFc = null;
 const pick = (h, k, m) => (h && (h[k + '_' + m] ?? h[k])) || [];
 async function getJSON(u) { const r = await fetch(u); if (!r.ok) throw r.status; return r.json(); }
+// 突風は「ECMWF(約9km)の突風÷同じモデルの平均風速」を気象庁の平均風速に掛けた推定値（1.2〜2.0倍に制限）
+const GF_MIN = 1.2, GF_MAX = 2.0;
+const wxStale = {};
+const cacheKey = id => 'wx_' + id;
+function saveCache(k, v) { try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), v })); } catch (e) {} }
+function readCache(k) { try { const c = JSON.parse(localStorage.getItem(k) || 'null'); return c && c.v ? c : null; } catch (e) { return null; } }
 async function loadWx(sp) {
   if (wx[sp.id]) return;
   const q = `latitude=${sp.lat}&longitude=${sp.lon}&timezone=Asia%2FTokyo&forecast_days=${DAYS}`;
   const [a, g, m] = await Promise.allSettled([
     getJSON(`https://api.open-meteo.com/v1/forecast?${q}&wind_speed_unit=ms&models=jma_seamless&hourly=wind_speed_10m,wind_direction_10m,weather_code,precipitation,temperature_2m,apparent_temperature,relative_humidity_2m,pressure_msl,cloud_cover,snowfall`),
-    getJSON(`https://api.open-meteo.com/v1/forecast?${q}&wind_speed_unit=ms&models=gfs_seamless&hourly=wind_gusts_10m,precipitation_probability,visibility`),
+    getJSON(`https://api.open-meteo.com/v1/forecast?${q}&wind_speed_unit=ms&models=gfs_seamless,ecmwf_ifs&hourly=wind_speed_10m,wind_gusts_10m,precipitation_probability,visibility`),
     getJSON(`https://marine-api.open-meteo.com/v1/marine?${q}&hourly=wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_direction,swell_wave_period,sea_surface_temperature`),
   ]);
   srcSt['風・天気'] = a.status === 'fulfilled'; srcSt['突風・降水確率'] = g.status === 'fulfilled'; srcSt['波・水温'] = m.status === 'fulfilled';
-  if (a.status !== 'fulfilled') { wxErr[sp.id] = true; return; }
+  if (a.status !== 'fulfilled') {
+    const c = readCache(cacheKey(sp.id));
+    if (c) { wx[sp.id] = c.v; wxStale[sp.id] = c.t; delete wxErr[sp.id]; } else wxErr[sp.id] = true;
+    return;
+  }
   const rows = {};
   const put = (res, model, map) => {
     if (res.status !== 'fulfilled') return;
@@ -619,13 +636,24 @@ async function loadWx(sp) {
     h.time.forEach((t, i) => { const r = rows[t] || (rows[t] = {}); for (const k in cols) { const v = cols[k][i]; if (num(v)) r[k] = v; } });
   };
   put(a, 'jma_seamless', { ws:'wind_speed_10m', wd:'wind_direction_10m', wc:'weather_code', pr:'precipitation', tp:'temperature_2m', ft:'apparent_temperature', hu:'relative_humidity_2m', ps:'pressure_msl', cc:'cloud_cover', sn:'snowfall' });
-  put(g, 'gfs_seamless', { g:'wind_gusts_10m', pop:'precipitation_probability', vis:'visibility' });
+  put(g, 'ecmwf_ifs', { _ew:'wind_speed_10m', _eg:'wind_gusts_10m' });
+  put(g, 'gfs_seamless', { pop:'precipitation_probability', vis:'visibility', _fw:'wind_speed_10m', _fg:'wind_gusts_10m' });
   put(m, '', { wv:'wave_height', wvd:'wave_direction', wvp:'wave_period', sw:'swell_wave_height', swd:'swell_wave_direction', swp:'swell_wave_period', sst:'sea_surface_temperature' });
-  wx[sp.id] = rows; delete wxErr[sp.id];
+  for (const t in rows) {
+    const r = rows[t];
+    const [mw, mg] = num(r._eg) ? [r._ew, r._eg] : [r._fw, r._fg];
+    if (num(r.ws) && num(mg)) {
+      const f = num(mw) && mw >= 0.5 ? mg / mw : 1.5;
+      r.g = r.ws * Math.min(GF_MAX, Math.max(GF_MIN, f));
+    }
+    delete r._ew; delete r._eg; delete r._fw; delete r._fg;
+  }
+  wx[sp.id] = rows; delete wxErr[sp.id]; delete wxStale[sp.id];
+  saveCache(cacheKey(sp.id), rows);
 }
 async function loadJma() {
-  try { jmaFc = await getJSON('https://www.jma.go.jp/bosai/forecast/data/forecast/040000.json'); srcSt['気象庁の予報'] = true; }
-  catch (e) { jmaFc = false; srcSt['気象庁の予報'] = false; }
+  try { jmaFc = await getJSON('https://www.jma.go.jp/bosai/forecast/data/forecast/040000.json'); srcSt['気象庁の予報'] = true; saveCache('jma', jmaFc); }
+  catch (e) { const c = readCache('jma'); jmaFc = c ? c.v : false; srcSt['気象庁の予報'] = false; }
 }
 function dayRows(d) {
   const rows = wx[spot.id]; if (!rows) return null;
@@ -725,10 +753,10 @@ function drawSummary(td, sd) {
   const mn = k => { const v = vals(k); return v.length ? Math.min(...v) : null; };
   const rng = (k, d, u) => mx(k) == null ? '-' : (fx(mn(k), d) === fx(mx(k), d) ? fx(mx(k), d) : `${fx(mn(k), d)}〜${fx(mx(k), d)}`) + `<i> ${u}</i>`;
   if (c.wind) t.push(['風速', rng('ws', 1, 'm/s')]);
-  if (c.gust) t.push(['突風', rng('g', 1, 'm/s')]);
-  if (c.wave) t.push(['波の高さ', rng('wv', 1, 'm')]);
-  if (c.swell) t.push(['うねり', rng('sw', 1, 'm')]);
-  if (c.sst) t.push(['水温', mx('sst') != null ? fx(mx('sst')) + '<i> ℃</i>' : '-']);
+  if (c.gust) t.push(['突風 <span class="ref">※参考</span>', rng('g', 1, 'm/s')]);
+  if (c.wave) t.push(['波の高さ <span class="ref">※参考</span>', rng('wv', 1, 'm')]);
+  if (c.swell) t.push(['うねり <span class="ref">※参考</span>', rng('sw', 1, 'm')]);
+  if (c.sst) t.push(['水温 <span class="ref">※参考</span>', mx('sst') != null ? fx(mx('sst')) + '<i> ℃</i>' : '-']);
   if (c.temp) t.push(['気温', rng('tp', 0, '℃')]);
   if (c.rain) t.push(['雨量', all.length ? fx(vals('pr').reduce((a, b) => a + b, 0)) + '<i> mm</i>' : '-']);
   if (c.pop) t.push(['降水確率', popNow(d)]);
@@ -787,19 +815,19 @@ function drawHourly(st, S) {
     temp: ['気温<small>℃</small>', (i, r) => `<b>${fx(r.tp, 0)}°</b>`],
     feel: ['体感<small>℃</small>', (i, r) => fx(r.ft, 0)],
     precip: ['降水量<small>mm</small>', (i, r) => num(r.pr) && r.pr > 0 ? `<span class="rain">${fx(r.pr)}</span>` : '<span class="mut">·</span>', (i, r) => num(r.pr) && r.pr > 0 ? `background-image:linear-gradient(to top,rgba(79,179,255,.3) ${Math.min(100, r.pr * 20)}%,transparent 0)` : ''],
-    pop: ['降水確率<small>%</small>', (i, r) => num(r.pop) ? fx(r.pop, 0) : '-', (i, r) => num(r.pop) ? `background-image:linear-gradient(to top,rgba(79,179,255,.22) ${r.pop}%,transparent 0)` : ''],
+    pop: ['降水確率<small>%</small><span class="ref">※参考</span>', (i, r) => num(r.pop) ? fx(r.pop, 0) : '-', (i, r) => num(r.pop) ? `background-image:linear-gradient(to top,rgba(79,179,255,.22) ${r.pop}%,transparent 0)` : ''],
     cloud: ['雲量<small>%</small>', (i, r) => fx(r.cc, 0)],
     wdir: ['風向', (i, r) => `${arrow(r.wd)}<span class="dirt">${dir16(r.wd)}</span>`, 'ic'],
     ws: ['風速<small>m/s</small>', (i, r) => { const t = cfg.th; return `<span class="chip k${r.ws < t.ws0 ? 0 : r.ws < t.ws1 ? 1 : 2}">${fx(r.ws)}</span>`; }],
-    gust: ['突風<small>m/s</small>', (i, r) => { if (!num(r.g)) return '-'; const t = cfg.th; return `<span class="chip k${r.g < t.g0 ? 0 : r.g < t.g1 ? 1 : 2}">${fx(r.g)}</span>`; }],
-    wave: ['波<small>m</small>', (i, r) => { if (!num(r.wv)) return '-'; const t = cfg.th; return `<span class="chip k${r.wv < t.wv0 ? 0 : r.wv < t.wv1 ? 1 : 2}">${fx(r.wv)}</span>`; }],
-    wper: ['波の周期<small>秒</small>', (i, r) => fx(r.wvp, 0)],
-    wvdir: ['波の向き', (i, r) => arrow(r.wvd)],
-    swell: ['うねり<small>m</small>', (i, r) => num(r.sw) ? `${fx(r.sw)}<span class="mut" style="font-size:10px"> ${fx(r.swp, 0)}秒</span>` : '-'],
+    gust: ['突風<small>m/s</small><span class="ref">※参考</span>', (i, r) => { if (!num(r.g)) return '-'; const t = cfg.th; return `<span class="chip k${r.g < t.g0 ? 0 : r.g < t.g1 ? 1 : 2}">${fx(r.g)}</span>`; }],
+    wave: ['波<small>m</small><span class="ref">※参考</span>', (i, r) => { if (!num(r.wv)) return '-'; const t = cfg.th; return `<span class="chip k${r.wv < t.wv0 ? 0 : r.wv < t.wv1 ? 1 : 2}">${fx(r.wv)}</span>`; }],
+    wper: ['波の周期<small>秒</small><span class="ref">※参考</span>', (i, r) => fx(r.wvp, 0)],
+    wvdir: ['波の向き<span class="ref">※参考</span>', (i, r) => arrow(r.wvd)],
+    swell: ['うねり<small>m</small><span class="ref">※参考</span>', (i, r) => num(r.sw) ? `${fx(r.sw)}<span class="mut" style="font-size:10px"> ${fx(r.swp, 0)}秒</span>` : '-'],
     tmove: ['潮の動き', i => { const v = tide(i + 1) - tide(i); return `<span class="${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '↑' : '↓'}${Math.abs(v).toFixed(0)}</span>`; }],
     pres: ['気圧<small>hPa</small>', (i, r) => fx(r.ps, 0)],
     hum: ['湿度<small>%</small>', (i, r) => fx(r.hu, 0)],
-    vis: ['見通し<small>km</small>', (i, r) => num(r.vis) ? (r.vis >= 10000 ? '10+' : (r.vis / 1000).toFixed(1)) : '-'],
+    vis: ['見通し<small>km</small><span class="ref">※参考</span>', (i, r) => num(r.vis) ? (r.vis >= 10000 ? '10+' : (r.vis / 1000).toFixed(1)) : '-'],
     judge: ['判定', (i, r) => { const l = level(r); return l == null ? '-' : `<span class="lv bg${l}">${LV[l]}</span>`; }],
   };
   const n1 = rows.filter(([i]) => i < 24).length, n2 = rows.length - n1;
@@ -842,7 +870,7 @@ function drawWindChart(S) {
   const W = svg.clientWidth || 340, Hh = svg.clientHeight || 260, L = 30, Rr = 14, T = 30, B = 46;
   if (!rows.length) { svg.innerHTML = `<text x="${W/2}" y="${Hh/2}" fill="#8ba3b1" font-size="13" text-anchor="middle">${noData()}</text>`; return; }
   const vmax = Math.max(cfg.th.g1 + 2, ...rows.map(([, r]) => Math.max(r.ws, num(r.g) ? r.g : 0)));
-  const top = Math.ceil(vmax / 5) * 5, pw = W - L - Rr, X = t => L + (t - S.b) / H / SPAN * pw, xc = i => X(S.b + i * H), y = v => T + (top - v) / top * (Hh - T - B), bw = pw / SPAN;
+  const top = Math.ceil((vmax + 1) / 5) * 5, pw = W - L - Rr, X = t => L + (t - S.b) / H / SPAN * pw, xc = i => X(S.b + i * H), y = v => T + (top - v) / top * (Hh - T - B), bw = pw / SPAN;
   let s = bands(S, X, T, Hh - B);
   for (let v = 0; v <= top; v += 5) s += `<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="#1f3646"/><text x="${L-5}" y="${y(v)+4}" font-size="12" fill="#8ba3b1" text-anchor="end">${v}</text>`;
   [['ws0','#35c98a'],['ws1','#f0b429']].forEach(([k, c]) => s += `<line x1="${L}" x2="${W-Rr}" y1="${y(cfg.th[k])}" y2="${y(cfg.th[k])}" stroke="${c}" stroke-dasharray="4 4" opacity=".6"/>`);
@@ -919,6 +947,8 @@ function applySections() {
 function render() {
   const d = dates()[dayIdx], st = STATIONS[spot.tide], td = tideDay(st, d), sd = sunDay(d);
   applyScale(); applySections(); drawTabs(); drawDays();
+  const ts = wxStale[spot.id]; stale.hidden = !ts;
+  if (ts) stale.textContent = `電波がないため、${Number(ymd(ts).slice(5, 7))}/${Number(ymd(ts).slice(8))} ${hm(ts)} に取った予報を出しています`;
   if (cfg.sec.summary) drawSummary(td, sd);
   const S = spanInfo(d);
   if (cfg.sec.hourly) drawHourly(st, S);
@@ -957,15 +987,16 @@ function drawSheet() {
       ${b.g ? `<div class="chk">${ITEMS[b.g].map(([k, l]) => `<label><input type="checkbox" data-g="${b.g}" data-k="${k}"${cfg[b.g][k] ? ' checked' : ''}>${l}</label>`).join('')}</div>` : ''}
     </div>`;
   }).join('') +
-    `<div class="blk"><div class="bh"><span class="no">◎</span><b>判定の基準<small>この値より小さいと◎・△。まとめの判定、表の色、グラフの色に使います</small></b></div>
+    `<div class="blk"><div class="bh"><span class="no">◎</span><b>判定の基準<small>この値より小さいと◎・△。判定は平均風速で決めます（下で突風・波も足せます）</small></b></div>
     <div class="th" style="margin-top:10px"><span></span><span class="hd">◎の上限</span><span class="hd">△の上限</span>
     <span>平均風速 m/s</span><input type="number" inputmode="decimal" step="0.5" data-t="ws0" value="${t.ws0}"><input type="number" inputmode="decimal" step="0.5" data-t="ws1" value="${t.ws1}">
     <span>突風 m/s</span><input type="number" inputmode="decimal" step="0.5" data-t="g0" value="${t.g0}"><input type="number" inputmode="decimal" step="0.5" data-t="g1" value="${t.g1}">
-    <span>波の高さ m</span><input type="number" inputmode="decimal" step="0.1" data-t="wv0" value="${t.wv0}"><input type="number" inputmode="decimal" step="0.1" data-t="wv1" value="${t.wv1}"></div></div>`;
+    <span>波の高さ m</span><input type="number" inputmode="decimal" step="0.1" data-t="wv0" value="${t.wv0}"><input type="number" inputmode="decimal" step="0.1" data-t="wv1" value="${t.wv1}"></div>
+    <div class="chk" style="margin-top:10px"><label><input type="checkbox" data-g="judge" data-k="gust"${cfg.judge.gust ? ' checked' : ''}>突風も判定に使う ※参考</label><label><input type="checkbox" data-g="judge" data-k="wave"${cfg.judge.wave ? ' checked' : ''}>波も判定に使う ※参考</label></div></div>`;
 }
 shBody.addEventListener('change', e => {
   const i = e.target;
-  if (i.dataset.g) { cfg[i.dataset.g][i.dataset.k] = i.checked; if (i.dataset.g === 'sec') i.closest('.blk').classList.toggle('off', !i.checked); }
+  if (i.dataset.g) { (cfg[i.dataset.g] || (cfg[i.dataset.g] = {}))[i.dataset.k] = i.checked; if (i.dataset.g === 'sec') i.closest('.blk').classList.toggle('off', !i.checked); }
   if (i.dataset.t) { const v = parseFloat(i.value); if (num(v) && v >= 0) cfg.th[i.dataset.t] = v; else i.value = cfg.th[i.dataset.t]; }
   saveCfg(); render();
 });
