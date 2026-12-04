@@ -14,6 +14,7 @@
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
 button{font:inherit;color:inherit}
 a{color:var(--sea)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -30,16 +31,18 @@ a{color:var(--sea)}
 .spots{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .spots::-webkit-scrollbar{display:none}
 .spots button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-size:14px;min-height:38px;cursor:pointer;white-space:nowrap}
-.spots button small{color:var(--dim);font-size:11px;margin-right:4px}
 .spots button.on{background:var(--sea);border-color:var(--sea);color:#04202b;font-weight:700}
-.spots button.on small{color:#0b4357}
+.areas{display:flex;gap:0;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+.areas button{flex:1;border:0;background:none;border-radius:9px;padding:7px 0;font-size:14px;color:var(--sub);cursor:pointer;min-height:36px}
+.areas button.on{background:var(--card2);color:var(--ink);font-weight:700;box-shadow:0 0 0 1px var(--line) inset}
 </style>
 <header class="top">
 <div class="bar">
 <h1>宮城 釣り天気</h1>
 <button class="ib" id="setBtn" aria-label="表示する項目の設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div>
-<div class="spots" id="tabs"></div>
+<div class="areas" id="areas" aria-label="地域"></div>
+<div class="spots" id="tabs" aria-label="釣り場"></div>
 </header>
 
 <style>
@@ -64,7 +67,10 @@ a{color:var(--sea)}
 main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
 .card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.card h2 small{font-weight:400;color:var(--sub);font-size:12px;text-align:right}
+.card h2 small{font-weight:400;color:var(--sub);font-size:12px;text-align:right;flex:1}
+.card h2>span:first-child{flex:none}
+.eb{flex:none;width:32px;height:32px;margin:-6px -4px -6px 0;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--sub);display:grid;place-items:center;cursor:pointer;align-self:center}
+.eb svg{width:16px;height:16px}
 .verdict{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--card2);margin-bottom:10px}
 .verdict .big{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:28px;font-weight:800;color:#06141b}
 .verdict b{display:block;font-size:17px}
@@ -78,7 +84,7 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 .c0{color:var(--ok)}.c1{color:var(--warn)}.c2{color:var(--bad)}
 </style>
 <section class="card" id="sec-summary">
-<h2><span id="sumTitle">-</span><small id="sumSub"></small></h2>
+<h2><span id="sumTitle">-</span><small id="sumSub"></small><button class="eb" data-blk="summary" aria-label="このカードの表示を変える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></h2>
 <div class="verdict" id="verdict"></div>
 <div class="tiles" id="tiles"></div>
 </section>
@@ -105,7 +111,7 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 </style>
 <section class="card" id="sec-hourly">
-<h2>1時間ごと<small>左右にスクロール</small></h2>
+<h2>1時間ごと<small>左右にスクロール</small><button class="eb" data-blk="hourly" aria-label="このカードの表示を変える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></h2>
 <div class="tw" id="tw"><p class="mut">読み込み中…</p></div>
 <div class="legend"><span><i style="background:rgba(255,179,71,.35)"></i>マズメ（日の出・日の入りの前後1時間）</span><span><i style="background:rgba(0,0,0,.5);border:1px solid var(--line)"></i>夜</span><span><i style="background:var(--sea)"></i>今</span></div>
 </section>
@@ -118,12 +124,12 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 .hl .tg{font-size:11px;color:var(--sub);margin-right:3px}
 </style>
 <section class="card" id="sec-windchart">
-<h2>風の変化<small>棒＝平均風速、線＝突風（m/s）</small></h2>
+<h2>風の変化<small>棒＝平均風速、線＝突風（m/s）</small><button class="eb" data-blk="windchart" aria-label="このカードの表示を変える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></h2>
 <div class="fig"><svg id="wSvg"></svg></div>
 </section>
 
 <section class="card" id="sec-tide">
-<h2>潮位<small id="tideSt"></small></h2>
+<h2>潮位<small id="tideSt"></small><button class="eb" data-blk="tide" aria-label="このカードの表示を変える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></h2>
 <div class="fig"><svg id="tSvg"></svg></div>
 <div class="hl" id="hl"></div>
 </section>
@@ -147,7 +153,7 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 .leg span{flex:1;text-align:center;padding:2px 0;border-radius:3px;color:#111}
 </style>
 <section class="card" id="sec-radar">
-<h2>雨雲レーダー<small><span class="rbig" id="radT">-</span></small></h2>
+<h2>雨雲レーダー<small><span class="rbig" id="radT">-</span></small><button class="eb" data-blk="radar" aria-label="このカードの表示を変える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></h2>
 <div class="zm" id="zm"><button class="pill" data-z="6">広域</button><button class="pill on" data-z="8">宮城</button><button class="pill" data-z="10">釣り場</button></div>
 <div class="map" id="map"><div id="mapBase"></div><div id="mapRad"></div><div id="mapPin"></div></div>
 <div class="rc"><button class="ib" id="play" aria-label="再生">▶</button><input type="range" id="rng" min="0" max="0" value="0" aria-label="時刻"></div>
@@ -165,10 +171,12 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 .pops div{flex:1;text-align:center;background:var(--card);border-radius:8px;padding:4px 0;font-size:11px;color:var(--sub)}
 .pops b{display:block;font-size:15px;color:var(--ink)}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#moreBtns .pill{color:var(--sea)}
+html{scroll-padding-top:150px}
 .links a{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;text-decoration:none;background:var(--card2)}
 </style>
 <section class="card" id="sec-jma">
-<h2>気象庁の予報<small>宮城県 東部</small></h2>
+<h2>気象庁の予報<small>宮城県 東部</small><button class="eb" data-blk="jma" aria-label="このカードの表示を変える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></h2>
 <div class="jt" id="jma"><p class="mut">読み込み中…</p></div>
 <div class="links" id="links"></div>
 </section>
@@ -180,6 +188,10 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 .src span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;background:var(--dim)}
 .src .ok::before{background:var(--ok)}.src .ng::before{background:var(--bad)}
 </style>
+<section class="card" id="more">
+<h2>ほかの情報<small>押すと表示されます</small></h2>
+<div class="links" id="moreBtns"></div>
+</section>
 <div class="foot">
 <p class="src" id="src"></p>
 <p>判定は、平均風速・突風・波の高さのうち一番悪いものを使います。基準は設定で変えられます。</p>
@@ -194,9 +206,25 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 .sheet[hidden]{display:none}
 .sh{width:100%;max-width:640px;max-height:88vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 20px)}
 .sh h3{font-size:16px;margin:0 0 4px;display:flex;justify-content:space-between;align-items:center}
-.sh h4{font-size:12px;color:var(--sub);font-weight:400;margin:16px 0 6px}
+.sh h4{font-size:12px;color:var(--sub);font-weight:400;margin:6px 0 8px}
+.blk{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:var(--bg)}
+.blk.flash{animation:fl 1.2s}
+@keyframes fl{0%{box-shadow:0 0 0 2px var(--sea)}100%{box-shadow:0 0 0 0 transparent}}
+.bh{display:flex;align-items:center;gap:10px}
+.bh .no{flex:none;width:24px;height:24px;border-radius:7px;background:var(--card2);color:var(--sub);font-size:12px;display:grid;place-items:center}
+.bh b{flex:1;font-size:15px}
+.bh b small{display:block;font-weight:400;font-size:11px;color:var(--sub)}
+.sw{position:relative;flex:none;width:50px;height:30px}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+.sw span{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:.2s}
+.sw span::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#cfd9de;transition:.2s}
+.sw input:checked+span{background:var(--sea)}
+.sw input:checked+span::after{left:23px;background:#fff}
+.sw input:focus-visible+span{outline:2px solid #fff}
+.blk .chk{margin-top:10px}
+.blk.off .chk{opacity:.35;pointer-events:none}
 .chk{display:flex;flex-wrap:wrap;gap:6px}
-.chk label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;background:var(--card2);cursor:pointer;min-height:38px}
+.chk label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;background:var(--card2);cursor:pointer;min-height:38px;color:var(--sub)}
 .chk input{width:16px;height:16px;accent-color:var(--sea);margin:0}
 .chk label:has(input:checked){border-color:var(--sea);color:#fff}
 .th{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px;gap:6px 8px;align-items:center;font-size:13px}
@@ -209,6 +237,7 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 <div class="sheet" id="sheet" hidden>
 <div class="sh" role="dialog" aria-label="表示設定">
 <h3>表示の設定<button class="ib" id="shClose" aria-label="閉じる">✕</button></h3>
+<p class="mut" style="font-size:12px;margin:0">画面の上から順に並んでいます。右のスイッチでカードごと出し入れ、下のボタンでカードの中身を選べます。</p>
 <div id="shBody"></div>
 <div class="shb"><button id="shReset">初期設定に戻す</button><button class="pri" id="shOk">閉じる</button></div>
 </div>
@@ -385,10 +414,12 @@ const SPOTS = [
   { id:'kugunari', name:'十八成浜', area:'牡鹿', lat:38.3105, lon:141.4938, tide:'鮎川', city:'0420200' },
   { id:'fukkiura', name:'福貴浦', area:'牡鹿', lat:38.3522, lon:141.4502, tide:'石巻', city:'0420200' },
   { id:'takehama', name:'竹浜', area:'牡鹿', lat:38.3595, lon:141.4314, tide:'石巻', city:'0420200' },
-  { id:'ishinomaki', name:'石巻', area:'', lat:38.40, lon:141.28, tide:'石巻', city:'0420200' },
-  { id:'onagawa', name:'女川', area:'', lat:38.44, lon:141.46, tide:'鮎川', city:'0458100' },
+  { id:'ishinomaki', name:'石巻港', area:'石巻', lat:38.40, lon:141.28, tide:'石巻', city:'0420200' },
+  { id:'onagawa', name:'女川港', area:'女川', lat:38.44, lon:141.46, tide:'鮎川', city:'0458100' },
   { id:'ayukawa', name:'鮎川', area:'牡鹿', lat:38.30, lon:141.50, tide:'鮎川', city:'0420200' },
 ];
+const AREAS = ['雄勝','女川','牡鹿','石巻'];
+const lastByArea = {};
 const AYH = parse(AY_HARM);
 const STATIONS = {
   '鮎川': { z0:88, lon:141 + 30/60 + 19/3600, harm:AYH },
@@ -398,15 +429,22 @@ const STATIONS = {
 // ===== 設定（表示項目と判定基準） =====
 const ITEMS = {
   sec: [['summary','まとめ'],['hourly','1時間ごと'],['windchart','風の変化グラフ'],['tide','潮位'],['radar','雨雲レーダー'],['jma','気象庁の予報']],
-  tile: [['wind','最大風速'],['gust','最大突風'],['wave','波の高さ'],['swell','うねり'],['sst','水温'],['temp','気温'],['rain','雨量'],['pop','降水確率'],['tide','満潮・干潮'],['sun','日の出・日の入り'],['mazume','マズメ'],['moon','月齢・潮名'],['pres','気圧']],
+  tile: [['verdict','判定（釣りやすさ）'],['wind','最大風速'],['gust','最大突風'],['wave','波の高さ'],['swell','うねり'],['sst','水温'],['temp','気温'],['rain','雨量'],['pop','降水確率'],['tide','満潮・干潮'],['sun','日の出・日の入り'],['mazume','マズメ'],['moon','月齢・潮名'],['pres','気圧']],
   row: [['wx','天気'],['temp','気温'],['feel','体感温度'],['precip','降水量'],['pop','降水確率'],['cloud','雲量'],['wdir','風向'],['ws','風速'],['gust','突風'],['wave','波の高さ'],['wper','波の周期'],['wvdir','波の向き'],['swell','うねり'],['tide','潮位'],['tmove','潮の動き'],['pres','気圧'],['hum','湿度'],['vis','見通し'],['judge','判定']],
   week: [['wx','天気'],['wind','最大風速'],['pop','降水確率'],['moon','潮名']],
 };
 const DEF_TH = { ws0:5, ws1:8, g0:8, g1:12, wv0:1, wv1:2 };
-function defCfg() { const c = { th: { ...DEF_TH } }; for (const g in ITEMS) c[g] = Object.fromEntries(ITEMS[g].map(([k]) => [k, true])); return c; }
+// 初期表示：場所・天気・風速・最大風速・水温・気温・雨量・降水確率・潮名・潮位
+const DEF_ON = {
+  sec: ['summary','hourly','tide'],
+  tile: ['wind','sst','temp','rain','pop','moon'],
+  row: ['wx','temp','precip','pop','wdir','ws','tide'],
+  week: ['wx','wind','pop','moon'],
+};
+function defCfg() { const c = { th: { ...DEF_TH } }; for (const g in ITEMS) c[g] = Object.fromEntries(ITEMS[g].map(([k]) => [k, DEF_ON[g].includes(k)])); return c; }
 let cfg = defCfg();
-try { const s = JSON.parse(localStorage.getItem('cfg') || 'null'); if (s) for (const g in cfg) Object.assign(cfg[g], s[g] || {}); } catch (e) {}
-const saveCfg = () => { try { localStorage.setItem('cfg', JSON.stringify(cfg)); } catch (e) {} };
+try { const s = JSON.parse(localStorage.getItem('cfg3') || 'null'); if (s) for (const g in cfg) Object.assign(cfg[g], s[g] || {}); } catch (e) {}
+const saveCfg = () => { try { localStorage.setItem('cfg3', JSON.stringify(cfg)); } catch (e) {} };
 
 // ===== 共通 =====
 const H = 3600e3, DAYS = 7;
@@ -583,7 +621,8 @@ function jmaWeekPop(d) {
 
 // ===== 描画：釣り場・日付 =====
 function drawTabs() {
-  tabs.innerHTML = SPOTS.map(s => `<button data-id="${s.id}" class="${s === spot ? 'on' : ''}">${s.area ? `<small>${s.area}</small>` : ''}${s.name}</button>`).join('');
+  areas.innerHTML = AREAS.map(a => `<button data-a="${a}" class="${a === spot.area ? 'on' : ''}">${a}</button>`).join('');
+  tabs.innerHTML = SPOTS.filter(s => s.area === spot.area).map(s => `<button data-id="${s.id}" class="${s === spot ? 'on' : ''}">${s.name}</button>`).join('');
   const on = tabs.querySelector('.on'); if (on) tabs.scrollLeft = Math.max(0, on.offsetLeft - 60);
 }
 function daySummary(d) {
@@ -618,11 +657,13 @@ function ranges(hours) {
 }
 function drawSummary(td, sd) {
   const d = dates()[dayIdx], rows = dayRows(d) || [], age = moonAge(day0(d) + 12 * H);
-  sumTitle.textContent = `${spot.area ? spot.area + ' ' : ''}${spot.name}　${Number(d.slice(5, 7))}月${Number(d.slice(8))}日（${WD[jst(day0(d)).getUTCDay()]}）`;
+  sumTitle.textContent = `${spot.area} ${spot.name}　${Number(d.slice(5, 7))}月${Number(d.slice(8))}日（${WD[jst(day0(d)).getUTCDay()]}）`;
   sumSub.textContent = `${tideName(age)}・月齢${age.toFixed(1)}`;
   const day = rows.filter(([h]) => h >= 4 && h <= 19);
   const lv = day.map(([h, r]) => [h, level(r)]).filter(([, l]) => l != null);
+  verdict.hidden = !cfg.tile.verdict;
   if (!rows.length) {
+    verdict.hidden = false;
     verdict.innerHTML = `<div class="big" style="background:var(--line);color:var(--sub)">-</div><div><b>${wxErr[spot.id] ? '予報を取得できませんでした' : wx[spot.id] ? 'この日の予報はまだありません' : '読み込み中…'}</b><span>${wxErr[spot.id] ? '電波を確認して、ページを開き直してください。' : ''}</span></div>`;
   } else {
     const best = Math.min(...lv.map(x => x[1])), hrs = lv.filter(x => x[1] === best).map(x => x[0]);
@@ -779,7 +820,12 @@ function drawSrc() {
 }
 
 // ===== 全体 =====
-function applySections() { for (const [k] of ITEMS.sec) { const el = document.getElementById('sec-' + k); if (el) el.hidden = !cfg.sec[k]; } }
+function applySections() {
+  for (const [k] of ITEMS.sec) { const el = document.getElementById('sec-' + k); if (el) el.hidden = !cfg.sec[k]; }
+  const off = ITEMS.sec.filter(([k]) => !cfg.sec[k]);
+  more.hidden = !off.length;
+  moreBtns.innerHTML = off.map(([k]) => `<button class="pill" data-k="${k}">＋ ${SECNAME[k]}</button>`).join('');
+}
 function render() {
   const d = dates()[dayIdx], st = STATIONS[spot.tide], td = tideDay(st, d), sd = sunDay(d);
   applySections(); drawTabs(); drawDays();
@@ -790,32 +836,53 @@ function render() {
   if (cfg.sec.jma) drawJma();
   drawSrc();
 }
-tabs.addEventListener('click', async e => {
-  const b = e.target.closest('button'); if (!b) return;
-  spot = SPOTS.find(s => s.id === b.dataset.id); try { localStorage.setItem('spot', spot.id); } catch (er) {}
+async function setSpot(sp) {
+  spot = sp; lastByArea[sp.area] = sp; try { localStorage.setItem('spot', spot.id); } catch (er) {}
   render(); drawMap(); await loadWx(spot); render();
-});
+}
+tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSpot(SPOTS.find(s => s.id === b.dataset.id)); });
+areas.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a; setSpot(lastByArea[a] || SPOTS.find(s => s.area === a)); });
 days.addEventListener('click', e => { const b = e.target.closest('.day'); if (!b) return; dayIdx = +b.dataset.i; render(); });
 
 // ===== 設定画面 =====
+const BLOCKS = [
+  { id:'week', title:'日付の欄', where:'いちばん上、日付を選ぶところ', g:'week' },
+  { id:'summary', title:'まとめ', where:'日付のすぐ下のカード', g:'tile' },
+  { id:'hourly', title:'1時間ごと', where:'時間ごとの表（中身＝表の行）', g:'row' },
+  { id:'windchart', title:'風の変化グラフ', where:'風速と突風の棒グラフ' },
+  { id:'tide', title:'潮位グラフ', where:'潮位の曲線と満潮・干潮の時刻' },
+  { id:'radar', title:'雨雲レーダー', where:'気象庁の雨雲の地図' },
+  { id:'jma', title:'気象庁の予報', where:'予報文と6時間ごとの降水確率' },
+];
+const SECNAME = Object.fromEntries(BLOCKS.map(b => [b.id, b.title]));
 function drawSheet() {
-  const grp = (g, title) => `<h4>${title}</h4><div class="chk">${ITEMS[g].map(([k, l]) => `<label><input type="checkbox" data-g="${g}" data-k="${k}"${cfg[g][k] ? ' checked' : ''}>${l}</label>`).join('')}</div>`;
   const t = cfg.th;
-  shBody.innerHTML = grp('sec', '表示するまとまり') + grp('tile', 'まとめに出す項目') + grp('row', '1時間ごとの表に出す行') + grp('week', '日付の欄に出す項目') +
-    `<h4>判定の基準（この値より小さいと◎・△）</h4><div class="th"><span></span><span class="hd">◎の上限</span><span class="hd">△の上限</span>
+  shBody.innerHTML = BLOCKS.map((b, i) => {
+    const hasSw = b.id in cfg.sec, on = hasSw ? cfg.sec[b.id] : true;
+    return `<div class="blk${on ? '' : ' off'}" id="blk-${b.id}">
+      <div class="bh"><span class="no">${i + 1}</span><b>${b.title}<small>${b.where}</small></b>
+      ${hasSw ? `<label class="sw"><input type="checkbox" data-g="sec" data-k="${b.id}"${on ? ' checked' : ''} aria-label="${b.title}を表示"><span></span></label>` : ''}</div>
+      ${b.g ? `<div class="chk">${ITEMS[b.g].map(([k, l]) => `<label><input type="checkbox" data-g="${b.g}" data-k="${k}"${cfg[b.g][k] ? ' checked' : ''}>${l}</label>`).join('')}</div>` : ''}
+    </div>`;
+  }).join('') +
+    `<div class="blk"><div class="bh"><span class="no">◎</span><b>判定の基準<small>この値より小さいと◎・△。まとめの判定、表の色、グラフの色に使います</small></b></div>
+    <div class="th" style="margin-top:10px"><span></span><span class="hd">◎の上限</span><span class="hd">△の上限</span>
     <span>平均風速 m/s</span><input type="number" inputmode="decimal" step="0.5" data-t="ws0" value="${t.ws0}"><input type="number" inputmode="decimal" step="0.5" data-t="ws1" value="${t.ws1}">
     <span>突風 m/s</span><input type="number" inputmode="decimal" step="0.5" data-t="g0" value="${t.g0}"><input type="number" inputmode="decimal" step="0.5" data-t="g1" value="${t.g1}">
-    <span>波の高さ m</span><input type="number" inputmode="decimal" step="0.1" data-t="wv0" value="${t.wv0}"><input type="number" inputmode="decimal" step="0.1" data-t="wv1" value="${t.wv1}"></div>`;
+    <span>波の高さ m</span><input type="number" inputmode="decimal" step="0.1" data-t="wv0" value="${t.wv0}"><input type="number" inputmode="decimal" step="0.1" data-t="wv1" value="${t.wv1}"></div></div>`;
 }
 shBody.addEventListener('change', e => {
   const i = e.target;
-  if (i.dataset.g) cfg[i.dataset.g][i.dataset.k] = i.checked;
+  if (i.dataset.g) { cfg[i.dataset.g][i.dataset.k] = i.checked; if (i.dataset.g === 'sec') i.closest('.blk').classList.toggle('off', !i.checked); }
   if (i.dataset.t) { const v = parseFloat(i.value); if (num(v) && v >= 0) cfg.th[i.dataset.t] = v; else i.value = cfg.th[i.dataset.t]; }
   saveCfg(); render();
 });
-const openSheet = () => { drawSheet(); sheet.hidden = false; };
+const openSheet = blk => { drawSheet(); sheet.hidden = false; const el = blk && document.getElementById('blk-' + blk);
+  if (el) { el.scrollIntoView({ block: 'start' }); el.classList.add('flash'); } else shBody.parentElement.scrollTop = 0; };
+document.addEventListener('click', e => { const b = e.target.closest('.eb'); if (b) openSheet(b.dataset.blk); });
+moreBtns.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cfg.sec[b.dataset.k] = true; saveCfg(); render(); document.getElementById('sec-' + b.dataset.k).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 const closeSheet = () => { sheet.hidden = true; if (cfg.sec.radar) drawMap(); };
-setBtn.addEventListener('click', openSheet);
+setBtn.addEventListener('click', () => openSheet());
 shClose.addEventListener('click', closeSheet); shOk.addEventListener('click', closeSheet);
 sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
 shReset.addEventListener('click', () => { cfg = defCfg(); saveCfg(); drawSheet(); render(); });
