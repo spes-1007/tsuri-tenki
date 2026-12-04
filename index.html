@@ -463,7 +463,7 @@ const STATIONS = {
 const ITEMS = {
   sec: [['week','日付の欄（くわしく）'],['summary','まとめ'],['hourly','1時間ごと'],['windchart','風の変化グラフ'],['tide','潮位'],['radar','雨雲レーダー'],['jma','気象庁の予報']],
   tile: [['verdict','判定（釣りやすさ）'],['wind','風速（最小〜最大）'],['gust','突風'],['wave','波の高さ'],['swell','うねり'],['sst','水温'],['temp','気温'],['rain','雨量'],['pop','降水確率（今）'],['tide','満潮・干潮'],['sun','日の出・日の入り'],['mazume','マズメ'],['moon','潮の名前'],['pres','気圧']],
-  row: [['wx','天気'],['temp','気温'],['feel','体感温度'],['precip','降水量'],['pop','降水確率'],['cloud','雲量'],['wdir','風向'],['ws','風速'],['gust','突風'],['wave','波の高さ'],['wper','波の周期'],['wvdir','波の向き'],['swell','うねり'],['tide','潮位'],['tmove','潮の動き'],['pres','気圧'],['hum','湿度'],['vis','見通し'],['judge','判定']],
+  row: [['wx','天気'],['temp','気温'],['feel','体感温度'],['precip','降水量'],['pop','降水確率'],['cloud','雲量'],['wdir','風向'],['ws','風速'],['gust','突風'],['wave','波の高さ'],['wper','波の周期'],['wvdir','波の向き'],['swell','うねり'],['tmove','潮の動き'],['pres','気圧'],['hum','湿度'],['vis','見通し'],['judge','判定']],
   week: [['wx','天気'],['wind','最大風速'],['pop','降水確率'],['moon','潮名']],
 };
 const DEF_TH = { ws0:5, ws1:8, g0:8, g1:12, wv0:1, wv1:2 };
@@ -472,7 +472,7 @@ const SCALES = [[0.9,'小'],[1,'標準'],[1.15,'大'],[1.3,'特大'],[1.5,'最�
 const DEF_ON = {
   sec: ['summary','hourly','windchart','tide'],
   tile: ['wind','sst','temp','rain','pop','moon'],
-  row: ['wx','temp','precip','pop','wdir','ws','tide'],
+  row: ['wx','temp','precip','pop','wdir','ws'],
   week: ['wx','wind','pop','moon'],
 };
 function defCfg() { const c = { th: { ...DEF_TH }, scale: 1 }; for (const g in ITEMS) c[g] = Object.fromEntries(ITEMS[g].map(([k]) => [k, DEF_ON[g].includes(k)])); return c; }
@@ -778,9 +778,8 @@ function drawHourly(st, S) {
   if (!rows || !rows.length) { tw.innerHTML = `<p class="mut" style="padding:0 14px">${noData()}。</p>`; return; }
   const b = S.b, ni = nowIdx(S), nowI = ni >= 0 ? Math.floor(ni) : -1;
   const tide = i => predict(st, b + i * H);
-  const tv = rows.map(([i]) => tide(i)), tlo = Math.min(...tv) - 10, thi = Math.max(...tv) + 5;
   const cls = i => { const t = b + i * H + H / 2; const c = [];
-    if (isNight(t, S)) c.push('nt'); if (mzAt(t, S)) c.push('mz');
+    if (isNight(t, S)) c.push('nt');
     if (i === nowI) c.push('nw'); if (i === 24) c.push('dl'); return c.join(' '); };
   const night = i => isNight(b + i * H + H / 2, S);
   const R = {
@@ -797,7 +796,6 @@ function drawHourly(st, S) {
     wper: ['波の周期<small>秒</small>', (i, r) => fx(r.wvp, 0)],
     wvdir: ['波の向き', (i, r) => arrow(r.wvd)],
     swell: ['うねり<small>m</small>', (i, r) => num(r.sw) ? `${fx(r.sw)}<span class="mut" style="font-size:10px"> ${fx(r.swp, 0)}秒</span>` : '-'],
-    tide: ['潮位<small>cm</small>', i => Math.round(tide(i)), i => `background-image:linear-gradient(to top,rgba(63,184,217,.3) ${Math.max(4, Math.min(100, (tide(i) - tlo) / (thi - tlo) * 100))}%,transparent 0)`],
     tmove: ['潮の動き', i => { const v = tide(i + 1) - tide(i); return `<span class="${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '↑' : '↓'}${Math.abs(v).toFixed(0)}</span>`; }],
     pres: ['気圧<small>hPa</small>', (i, r) => fx(r.ps, 0)],
     hum: ['湿度<small>%</small>', (i, r) => fx(r.hu, 0)],
@@ -806,8 +804,7 @@ function drawHourly(st, S) {
   };
   const n1 = rows.filter(([i]) => i < 24).length, n2 = rows.length - n1;
   let html = `<table class="ht"><tbody><tr class="dr"><th></th>${n1 ? `<td colspan="${n1}" class="dt"><span>${dLabel(S.d)}</span></td>` : ''}${n2 ? `<td colspan="${n2}" class="dt d2 dl"><span>${dLabel(S.d2)}</span></td>` : ''}</tr>`;
-  html += `<tr class="hh"><th>時刻</th>${rows.map(([i]) => { const mz = mzAt(b + i * H + H / 2, S);
-    return `<td class="${cls(i)}" data-h="${i}">${mz ? `<span class="tag">${mz}</span>` : i === nowI ? '<span class="ntag">いま</span>' : ''}${i % 24}時</td>`; }).join('')}</tr>`;
+  html += `<tr class="hh"><th>時刻</th>${rows.map(([i]) => `<td class="${cls(i)}" data-h="${i}">${i === nowI ? '<span class="ntag">いま</span>' : ''}${i % 24}時</td>`).join('')}</tr>`;
   for (const [k] of ITEMS.row) {
     if (!cfg.row[k]) continue;
     const [lab, fn, x] = R[k], rc = typeof x === 'string' ? x : '', bg = typeof x === 'function' ? x : null;
