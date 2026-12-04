@@ -39,6 +39,7 @@ a{color:var(--sea)}
 <header class="top">
 <div class="bar">
 <h1>宮城 釣り天気</h1>
+<button class="ib" id="zmBtn" aria-label="表示の倍率"><b style="font-size:15px;letter-spacing:-.5px">Aa</b></button>
 <button class="ib" id="setBtn" aria-label="表示する項目の設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div>
 <div class="areas" id="areas" aria-label="地域"></div>
@@ -67,18 +68,19 @@ a{color:var(--sea)}
 main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
 .card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.card h2 small{font-weight:400;color:var(--sub);font-size:12px;text-align:right;flex:1}
-.card h2>span:first-child{flex:none}
+.card h2{flex-wrap:wrap;row-gap:4px}
+.card h2 small{font-weight:400;color:var(--sub);font-size:12px;text-align:right;flex:1 0 auto;white-space:nowrap}
+.card h2>span:first-child{flex:0 1 auto}
 .eb{flex:none;width:32px;height:32px;margin:-6px -4px -6px 0;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--sub);display:grid;place-items:center;cursor:pointer;align-self:center}
 .eb svg{width:16px;height:16px}
 .verdict{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--card2);margin-bottom:10px}
 .verdict .big{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:28px;font-weight:800;color:#06141b}
 .verdict b{display:block;font-size:17px}
 .verdict span{font-size:13px;color:var(--sub)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(118px,calc(50% - 4px)),1fr));gap:8px}
 .tile{background:var(--card2);border-radius:12px;padding:8px 10px;min-height:62px}
 .tile span{display:block;font-size:11px;color:var(--sub)}
-.tile b{display:block;font-size:19px;line-height:1.25;white-space:nowrap}
+.tile b{display:block;font-size:19px;line-height:1.25;overflow-wrap:anywhere}
 .tile i{font-style:normal;font-size:12px;color:var(--sub)}
 .bg0{background:var(--ok)}.bg1{background:var(--warn)}.bg2{background:var(--bad)}
 .c0{color:var(--ok)}.c1{color:var(--warn)}.c2{color:var(--bad)}
@@ -90,30 +92,36 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 </section>
 
 <style>
-.tw{overflow-x:auto;margin:0 -14px;-webkit-overflow-scrolling:touch}
-.ht{border-collapse:separate;border-spacing:0;font-size:13px}
-.ht th,.ht td{height:30px;padding:0 3px;text-align:center;white-space:nowrap;min-width:46px}
-.ht th{position:sticky;left:0;z-index:1;background:var(--card);color:var(--sub);font-weight:400;font-size:11px;text-align:left;min-width:70px;padding:0 6px 0 14px;border-right:1px solid var(--line)}
-.ht td:last-child{padding-right:14px}
-.ht tr.hh td{font-weight:700;font-size:13px;height:34px}
-.ht tr.ic td{height:36px}
-.ht td svg{width:28px;height:28px;vertical-align:middle}
-.ht td.nt{background:rgba(0,0,0,.28);color:#a9bcc7}
-.ht td.mz{background:rgba(255,179,71,.12)}
+#sec-hourly{padding:14px 0 6px}
+#sec-hourly h2{padding:0 14px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.ht{border-collapse:separate;border-spacing:0;font-size:17px;font-variant-numeric:tabular-nums}
+.ht th,.ht td{height:44px;padding:0 2px;text-align:center;white-space:nowrap;min-width:60px;border-bottom:1px solid rgba(31,54,70,.6)}
+.ht th{position:sticky;left:0;z-index:2;background:var(--card);color:var(--sub);font-weight:400;font-size:11px;line-height:1.2;text-align:left;min-width:64px;width:64px;padding:0 4px 0 14px;box-shadow:4px 0 8px -4px rgba(0,0,0,.6)}
+.ht th small{display:block;font-size:10px;color:var(--dim)}
+.ht tr.hh td,.ht tr.hh th{position:sticky;top:0;height:48px;font-weight:800;font-size:17px;background:var(--card)}
+.ht tr.hh th{z-index:3}
+.ht tr.ic td{height:52px}
+.ht td svg{width:36px;height:36px;vertical-align:middle}
+.ht td.nt{background-color:rgba(0,0,0,.3);color:#a9bcc7}
+.ht td.mz{background-color:rgba(255,179,71,.13)}
 .ht td.nw{box-shadow:inset 2px 0 0 var(--sea),inset -2px 0 0 var(--sea)}
 .ht tr.hh td.nw{color:var(--sea)}
-.tag{display:block;font-size:9px;font-weight:700;color:var(--sun);line-height:1}
-.arw{display:inline-block;font-weight:800;font-size:15px;line-height:1}
-.lv{display:inline-block;min-width:26px;border-radius:7px;color:#06141b;font-weight:800;padding:1px 4px}
+.ht tr.hh td.dl{border-left:2px solid var(--line)}
+.tag{display:block;font-size:9px;font-weight:700;color:var(--sun);line-height:1;margin-bottom:2px}
+.ntag{display:block;font-size:9px;font-weight:700;color:var(--sea);line-height:1;margin-bottom:2px}
+.arw{display:inline-block;font-weight:900;font-size:20px;line-height:1}
+.dirt{display:block;font-size:10px;color:var(--sub);line-height:1.1}
+.chip{display:inline-block;min-width:42px;padding:3px 6px;border-radius:9px;font-weight:800}
+.k0{background:rgba(53,201,138,.18);color:#7ee2b4}.k1{background:rgba(240,180,41,.22);color:#ffd36b}.k2{background:rgba(255,95,87,.25);color:#ff9a94}
+.lv{display:inline-block;min-width:32px;border-radius:9px;color:#06141b;font-weight:900;padding:2px 6px}
 .mut{color:var(--dim)}
 .up{color:#6fd3f0}.dn{color:#f3a26b}
-.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--sub);margin-top:8px}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.rain{color:#6cc3ff;font-weight:800}
 </style>
 <section class="card" id="sec-hourly">
-<h2>1時間ごと<small>左右にスクロール</small><button class="eb" data-blk="hourly" aria-label="このカードの表示を変える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></h2>
+<h2>1時間ごと<small id="hrDate"></small><button class="eb" data-blk="hourly" aria-label="このカードの表示を変える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></h2>
 <div class="tw" id="tw"><p class="mut">読み込み中…</p></div>
-<div class="legend"><span><i style="background:rgba(255,179,71,.35)"></i>マズメ（日の出・日の入りの前後1時間）</span><span><i style="background:rgba(0,0,0,.5);border:1px solid var(--line)"></i>夜</span><span><i style="background:var(--sea)"></i>今</span></div>
 </section>
 
 <style>
@@ -182,23 +190,14 @@ html{scroll-padding-top:150px}
 </section>
 
 <style>
-.foot{font-size:12px;color:var(--sub);margin:16px 4px}
-.foot p{margin:6px 0}
-.src{display:flex;flex-wrap:wrap;gap:4px 10px}
-.src span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;background:var(--dim)}
-.src .ok::before{background:var(--ok)}.src .ng::before{background:var(--bad)}
+.credit{font-size:11px;color:var(--dim);text-align:center;margin:18px 0 4px}
+.credit a{color:var(--sub)}
 </style>
 <section class="card" id="more">
-<h2>ほかの情報<small>押すと表示されます</small></h2>
+<h2>ほかの情報</h2>
 <div class="links" id="moreBtns"></div>
 </section>
-<div class="foot">
-<p class="src" id="src"></p>
-<p>判定は、平均風速・突風・波の高さのうち一番悪いものを使います。基準は設定で変えられます。</p>
-<p>釣り場の位置は国土地理院の住所検索の代表点です。風と天気の予報は約5km四方ごとなので、近い釣り場どうしは同じ値になることがあります。</p>
-<p>潮位は気象庁の調和定数から計算した天文潮位です（潮位表基準面からの高さ。気圧や風による変化は入っていません）。石巻は主要4分潮だけの公表値から補正しています。潮名は月齢（計算値）からの目安です。日の出・日の入りは計算値です（誤差1〜2分）。</p>
-<p>データ：風・天気は気象庁モデル、突風・降水確率・視程はGFSモデル、波・水温は海洋モデル（いずれも <a href="https://open-meteo.com/">Open-Meteo.com</a>、CC BY 4.0）。予報文・雨雲は<a href="https://www.jma.go.jp/">気象庁</a>。地図は<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>。</p>
-</div>
+<p class="credit">出典：<a href="https://www.jma.go.jp/">気象庁</a>／<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>／<a href="https://open-meteo.com/">Open-Meteo.com</a>（CC BY 4.0）</p>
 </main>
 
 <style>
@@ -230,6 +229,15 @@ html{scroll-padding-top:150px}
 .th{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px;gap:6px 8px;align-items:center;font-size:13px}
 .th .hd{font-size:11px;color:var(--sub);text-align:center}
 .th input{width:100%;font:inherit;font-size:16px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);text-align:right}
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:6px 0;font-size:14px;color:var(--sub);cursor:pointer;min-height:44px;line-height:1.2}
+.seg button small{display:block;font-size:10px;color:var(--dim)}
+.seg button.on{background:var(--sea);color:#04202b;font-weight:700}.seg button.on small{color:#0b4357}
+.memo summary{cursor:pointer;font-size:14px;color:var(--sub)}
+.memo p{font-size:12px;color:var(--sub);margin:8px 0 0}
+.src{display:flex;flex-wrap:wrap;gap:4px 12px}
+.src span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--dim)}
+.src .ok::before{background:var(--ok)}.src .ng::before{background:var(--bad)}
 .shb{display:flex;gap:8px;margin-top:18px}
 .shb button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);cursor:pointer}
 .shb .pri{background:var(--sea);border-color:var(--sea);color:#04202b;font-weight:700}
@@ -239,6 +247,14 @@ html{scroll-padding-top:150px}
 <h3>表示の設定<button class="ib" id="shClose" aria-label="閉じる">✕</button></h3>
 <p class="mut" style="font-size:12px;margin:0">画面の上から順に並んでいます。右のスイッチでカードごと出し入れ、下のボタンでカードの中身を選べます。</p>
 <div id="shBody"></div>
+<div class="blk"><div class="bh"><span class="no">●</span><b>データの取得状況<small>緑＝取れた、赤＝取れなかった</small></b></div><p class="src" id="src" style="margin:10px 0 0;font-size:13px"></p></div>
+<details class="blk memo"><summary>計算のしかたのメモ</summary>
+<p>判定：平均風速・突風・波の高さのうち一番悪いもの。</p>
+<p>釣り場の位置：国土地理院の住所検索の代表点。風と天気の予報は約5km四方ごと。</p>
+<p>潮位：気象庁の調和定数から計算した天文潮位（潮位表基準面から。気圧・風の影響なし）。石巻は主要4分潮から補正。</p>
+<p>潮名：月齢（計算値）からの目安。日の出・日の入り：計算値（誤差1〜2分）。マズメ：日の出・日の入りの前後1時間。</p>
+<p>データ元：風・天気＝気象庁モデル、突風・降水確率・見通し＝GFSモデル、波・水温＝海洋モデル（Open-Meteo経由）。予報文・雨雲＝気象庁。</p>
+</details>
 <div class="shb"><button id="shReset">初期設定に戻す</button><button class="pri" id="shOk">閉じる</button></div>
 </div>
 </div>
@@ -434,6 +450,7 @@ const ITEMS = {
   week: [['wx','天気'],['wind','最大風速'],['pop','降水確率'],['moon','潮名']],
 };
 const DEF_TH = { ws0:5, ws1:8, g0:8, g1:12, wv0:1, wv1:2 };
+const SCALES = [[0.9,'小'],[1,'標準'],[1.15,'大'],[1.3,'特大'],[1.5,'最大']];
 // 初期表示：場所・天気・風速・最大風速・水温・気温・雨量・降水確率・潮名・潮位
 const DEF_ON = {
   sec: ['summary','hourly','tide'],
@@ -441,9 +458,9 @@ const DEF_ON = {
   row: ['wx','temp','precip','pop','wdir','ws','tide'],
   week: ['wx','wind','pop','moon'],
 };
-function defCfg() { const c = { th: { ...DEF_TH } }; for (const g in ITEMS) c[g] = Object.fromEntries(ITEMS[g].map(([k]) => [k, DEF_ON[g].includes(k)])); return c; }
+function defCfg() { const c = { th: { ...DEF_TH }, scale: 1 }; for (const g in ITEMS) c[g] = Object.fromEntries(ITEMS[g].map(([k]) => [k, DEF_ON[g].includes(k)])); return c; }
 let cfg = defCfg();
-try { const s = JSON.parse(localStorage.getItem('cfg3') || 'null'); if (s) for (const g in cfg) Object.assign(cfg[g], s[g] || {}); } catch (e) {}
+try { const s = JSON.parse(localStorage.getItem('cfg3') || 'null'); if (s) { for (const g in cfg) if (typeof cfg[g] === 'object') Object.assign(cfg[g], s[g] || {}); if (Number.isFinite(+s.scale) && +s.scale > 0) cfg.scale = +s.scale; } } catch (e) {}
 const saveCfg = () => { try { localStorage.setItem('cfg3', JSON.stringify(cfg)); } catch (e) {} };
 
 // ===== 共通 =====
@@ -703,10 +720,13 @@ function presTrend(day) {
 // ===== 描画：1時間ごと =====
 function drawHourly(st, sd) {
   const d = dates()[dayIdx], rows = dayRows(d);
-  if (!rows) { tw.innerHTML = `<p class="mut">${wxErr[spot.id] ? '予報を取得できませんでした。' : '読み込み中…'}</p>`; return; }
-  if (!rows.length) { tw.innerHTML = '<p class="mut">この日の予報はまだありません。</p>'; return; }
+  hrDate.textContent = '';
+  if (!rows) { tw.innerHTML = `<p class="mut" style="padding:0 14px">${wxErr[spot.id] ? '予報を取得できませんでした。' : '読み込み中…'}</p>`; return; }
+  if (!rows.length) { tw.innerHTML = '<p class="mut" style="padding:0 14px">この日の予報はまだありません。</p>'; return; }
   const b = day0(d), nowH = dayIdx === 0 ? jst(Date.now()).getUTCHours() : -1;
   const tide = h => predict(st, b + h * H);
+  const tv = rows.map(([h]) => tide(h)), tlo = Math.min(...tv) - 10, thi = Math.max(...tv) + 5;
+  hrDate.textContent = `${Number(d.slice(5, 7))}/${Number(d.slice(8))}（${WD[jst(b).getUTCDay()]}）`;
   const cls = h => { const t = b + h * H + H / 2; const c = [];
     if (sd.rise && sd.set && (t < sd.rise || t > sd.set)) c.push('nt');
     if ((t >= sd.m1[0] && t <= sd.m1[1]) || (t >= sd.m2[0] && t <= sd.m2[1])) c.push('mz');
@@ -714,36 +734,36 @@ function drawHourly(st, sd) {
   const night = h => { const t = b + h * H + H / 2; return sd.rise && sd.set && (t < sd.rise || t > sd.set); };
   const R = {
     wx: ['天気', (h, r) => icon(r.wc, night(h)), 'ic'],
-    temp: ['気温 ℃', (h, r) => fx(r.tp, 0)],
-    feel: ['体感 ℃', (h, r) => fx(r.ft, 0)],
-    precip: ['降水量 mm', (h, r) => num(r.pr) && r.pr > 0 ? `<b style="color:#4fb3ff">${fx(r.pr)}</b>` : '<span class="mut">0</span>'],
-    pop: ['降水確率 %', (h, r) => num(r.pop) ? fx(r.pop, 0) : '-'],
-    cloud: ['雲量 %', (h, r) => fx(r.cc, 0)],
-    wdir: ['風向', (h, r) => `${arrow(r.wd)}<div style="font-size:10px;color:var(--sub)">${dir16(r.wd)}</div>`, 'ic'],
-    ws: ['風速 m/s', (h, r) => { const t = cfg.th; const c = r.ws < t.ws0 ? '' : r.ws < t.ws1 ? 'c1' : 'c2'; return `<b class="${c}">${fx(r.ws)}</b>`; }],
-    gust: ['突風 m/s', (h, r) => { if (!num(r.g)) return '-'; const t = cfg.th; return `<span class="${r.g < t.g0 ? '' : r.g < t.g1 ? 'c1' : 'c2'}">${fx(r.g)}</span>`; }],
-    wave: ['波 m', (h, r) => { if (!num(r.wv)) return '-'; const t = cfg.th; return `<b class="${r.wv < t.wv0 ? '' : r.wv < t.wv1 ? 'c1' : 'c2'}">${fx(r.wv)}</b>`; }],
-    wper: ['波の周期 秒', (h, r) => fx(r.wvp, 0)],
+    temp: ['気温<small>℃</small>', (h, r) => `<b>${fx(r.tp, 0)}°</b>`],
+    feel: ['体感<small>℃</small>', (h, r) => fx(r.ft, 0)],
+    precip: ['降水量<small>mm</small>', (h, r) => num(r.pr) && r.pr > 0 ? `<span class="rain">${fx(r.pr)}</span>` : '<span class="mut">·</span>', (h, r) => num(r.pr) && r.pr > 0 ? `background-image:linear-gradient(to top,rgba(79,179,255,.3) ${Math.min(100, r.pr * 20)}%,transparent 0)` : ''],
+    pop: ['降水確率<small>%</small>', (h, r) => num(r.pop) ? fx(r.pop, 0) : '-', (h, r) => num(r.pop) ? `background-image:linear-gradient(to top,rgba(79,179,255,.22) ${r.pop}%,transparent 0)` : ''],
+    cloud: ['雲量<small>%</small>', (h, r) => fx(r.cc, 0)],
+    wdir: ['風向', (h, r) => `${arrow(r.wd)}<span class="dirt">${dir16(r.wd)}</span>`, 'ic'],
+    ws: ['風速<small>m/s</small>', (h, r) => { const t = cfg.th; return `<span class="chip k${r.ws < t.ws0 ? 0 : r.ws < t.ws1 ? 1 : 2}">${fx(r.ws)}</span>`; }],
+    gust: ['突風<small>m/s</small>', (h, r) => { if (!num(r.g)) return '-'; const t = cfg.th; return `<span class="chip k${r.g < t.g0 ? 0 : r.g < t.g1 ? 1 : 2}">${fx(r.g)}</span>`; }],
+    wave: ['波<small>m</small>', (h, r) => { if (!num(r.wv)) return '-'; const t = cfg.th; return `<span class="chip k${r.wv < t.wv0 ? 0 : r.wv < t.wv1 ? 1 : 2}">${fx(r.wv)}</span>`; }],
+    wper: ['波の周期<small>秒</small>', (h, r) => fx(r.wvp, 0)],
     wvdir: ['波の向き', (h, r) => arrow(r.wvd)],
-    swell: ['うねり m', (h, r) => num(r.sw) ? `${fx(r.sw)}<span class="mut" style="font-size:10px"> ${fx(r.swp, 0)}秒</span>` : '-'],
-    tide: ['潮位 cm', h => Math.round(tide(h))],
+    swell: ['うねり<small>m</small>', (h, r) => num(r.sw) ? `${fx(r.sw)}<span class="mut" style="font-size:10px"> ${fx(r.swp, 0)}秒</span>` : '-'],
+    tide: ['潮位<small>cm</small>', h => Math.round(tide(h)), h => `background-image:linear-gradient(to top,rgba(63,184,217,.3) ${Math.max(4, Math.min(100, (tide(h) - tlo) / (thi - tlo) * 100))}%,transparent 0)`],
     tmove: ['潮の動き', h => { const v = tide(h + 1) - tide(h); return `<span class="${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '↑' : '↓'}${Math.abs(v).toFixed(0)}</span>`; }],
-    pres: ['気圧 hPa', (h, r) => fx(r.ps, 0)],
-    hum: ['湿度 %', (h, r) => fx(r.hu, 0)],
-    vis: ['見通し km', (h, r) => num(r.vis) ? (r.vis >= 10000 ? '10+' : (r.vis / 1000).toFixed(1)) : '-'],
+    pres: ['気圧<small>hPa</small>', (h, r) => fx(r.ps, 0)],
+    hum: ['湿度<small>%</small>', (h, r) => fx(r.hu, 0)],
+    vis: ['見通し<small>km</small>', (h, r) => num(r.vis) ? (r.vis >= 10000 ? '10+' : (r.vis / 1000).toFixed(1)) : '-'],
     judge: ['判定', (h, r) => { const l = level(r); return l == null ? '-' : `<span class="lv bg${l}">${LV[l]}</span>`; }],
   };
   let html = `<table class="ht"><tbody><tr class="hh"><th>時刻</th>${rows.map(([h]) => {
     const t = b + h * H + H / 2, mz = (t >= sd.m1[0] && t <= sd.m1[1]) ? '朝マズメ' : (t >= sd.m2[0] && t <= sd.m2[1]) ? '夕マズメ' : '';
-    return `<td class="${cls(h)}" data-h="${h}">${mz ? `<span class="tag">${mz}</span>` : ''}${h}時</td>`; }).join('')}</tr>`;
+    return `<td class="${cls(h)}" data-h="${h}">${mz ? `<span class="tag">${mz}</span>` : h === nowH ? '<span class="ntag">いま</span>' : ''}${h}時</td>`; }).join('')}</tr>`;
   for (const [k] of ITEMS.row) {
     if (!cfg.row[k]) continue;
-    const [lab, fn, rc] = R[k];
-    html += `<tr class="${rc || ''}"><th>${lab}</th>${rows.map(([h, r]) => `<td class="${cls(h)}">${fn(h, r)}</td>`).join('')}</tr>`;
+    const [lab, fn, x] = R[k], rc = typeof x === 'string' ? x : '', bg = typeof x === 'function' ? x : null;
+    html += `<tr class="${rc}"><th>${lab}</th>${rows.map(([h, r]) => { const st = bg ? bg(h, r) : ''; return `<td class="${cls(h)}"${st ? ` style="${st}"` : ''}>${fn(h, r)}</td>`; }).join('')}</tr>`;
   }
   tw.innerHTML = html + '</tbody></table>';
   const tgt = tw.querySelector(`td[data-h="${nowH >= 0 ? nowH : 4}"]`), th = tw.querySelector('th');
-  if (tgt && th) tw.scrollLeft = tgt.offsetLeft - th.offsetWidth;
+  if (tgt && th) tw.scrollLeft = tgt.offsetLeft - th.offsetWidth - (nowH >= 0 ? 60 : 0);
 }
 
 // ===== 描画：風グラフ =====
@@ -820,6 +840,7 @@ function drawSrc() {
 }
 
 // ===== 全体 =====
+function applyScale() { document.documentElement.style.zoom = cfg.scale === 1 ? '' : String(cfg.scale); }
 function applySections() {
   for (const [k] of ITEMS.sec) { const el = document.getElementById('sec-' + k); if (el) el.hidden = !cfg.sec[k]; }
   const off = ITEMS.sec.filter(([k]) => !cfg.sec[k]);
@@ -828,7 +849,7 @@ function applySections() {
 }
 function render() {
   const d = dates()[dayIdx], st = STATIONS[spot.tide], td = tideDay(st, d), sd = sunDay(d);
-  applySections(); drawTabs(); drawDays();
+  applyScale(); applySections(); drawTabs(); drawDays();
   if (cfg.sec.summary) drawSummary(td, sd);
   if (cfg.sec.hourly) drawHourly(st, sd);
   if (cfg.sec.windchart) drawWindChart(sd);
@@ -857,7 +878,8 @@ const BLOCKS = [
 const SECNAME = Object.fromEntries(BLOCKS.map(b => [b.id, b.title]));
 function drawSheet() {
   const t = cfg.th;
-  shBody.innerHTML = BLOCKS.map((b, i) => {
+  shBody.innerHTML = `<div class="blk" id="blk-scale"><div class="bh"><span class="no">Aa</span><b>表示の倍率<small>文字と表をまとめて大きく・小さくします</small></b></div>
+    <div class="seg" style="margin-top:10px">${SCALES.map(([v, l]) => `<button data-sc="${v}" class="${v === cfg.scale ? 'on' : ''}">${l}<small>${Math.round(v * 100)}%</small></button>`).join('')}</div></div>` + BLOCKS.map((b, i) => {
     const hasSw = b.id in cfg.sec, on = hasSw ? cfg.sec[b.id] : true;
     return `<div class="blk${on ? '' : ' off'}" id="blk-${b.id}">
       <div class="bh"><span class="no">${i + 1}</span><b>${b.title}<small>${b.where}</small></b>
@@ -877,12 +899,14 @@ shBody.addEventListener('change', e => {
   if (i.dataset.t) { const v = parseFloat(i.value); if (num(v) && v >= 0) cfg.th[i.dataset.t] = v; else i.value = cfg.th[i.dataset.t]; }
   saveCfg(); render();
 });
-const openSheet = blk => { drawSheet(); sheet.hidden = false; const el = blk && document.getElementById('blk-' + blk);
+const openSheet = blk => { drawSheet(); drawSrc(); sheet.hidden = false; const el = blk && document.getElementById('blk-' + blk);
   if (el) { el.scrollIntoView({ block: 'start' }); el.classList.add('flash'); } else shBody.parentElement.scrollTop = 0; };
 document.addEventListener('click', e => { const b = e.target.closest('.eb'); if (b) openSheet(b.dataset.blk); });
 moreBtns.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cfg.sec[b.dataset.k] = true; saveCfg(); render(); document.getElementById('sec-' + b.dataset.k).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 const closeSheet = () => { sheet.hidden = true; if (cfg.sec.radar) drawMap(); };
 setBtn.addEventListener('click', () => openSheet());
+zmBtn.addEventListener('click', () => openSheet('scale'));
+shBody.addEventListener('click', e => { const b = e.target.closest('[data-sc]'); if (!b) return; cfg.scale = +b.dataset.sc; saveCfg(); shBody.querySelectorAll('[data-sc]').forEach(x => x.classList.toggle('on', x === b)); render(); });
 shClose.addEventListener('click', closeSheet); shOk.addEventListener('click', closeSheet);
 sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
 shReset.addEventListener('click', () => { cfg = defCfg(); saveCfg(); drawSheet(); render(); });
