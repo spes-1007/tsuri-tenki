@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="釣り天気">
+<meta name="theme-color" content="#0b2a3c">
+<title>宮城 釣り天気</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef5f7,#071a26);--card:light-dark(#fff,#0d2534);--ink:light-dark(#0b2a3c,#e3eef3);--sub:light-dark(#557080,#8fa9b6);--line:light-dark(#d5e3e8,#1d3a4b);--sea:#1f8fb8;--sea2:light-dark(#cfe9f3,#123a4f);--ok:#2e9d5b;--warn:#d99a1e;--bad:#d2452f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{background:#0b2a3c;color:#e8f4f8;padding:14px 16px 10px}
+h1{font-size:20px;margin:0 0 8px}
+.tabs,.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.tabs button,.days button{flex:none;border:1px solid #2b5a72;background:transparent;color:inherit;border-radius:20px;padding:8px 14px;font:inherit;font-size:15px;min-height:40px}
+.tabs button.on{background:#e8f4f8;color:#0b2a3c;font-weight:700}
+.days{padding:10px 16px 4px}
+.days button{border-color:var(--line);color:var(--ink);background:var(--card);line-height:1.2;font-size:14px}
+.days button.on{background:var(--sea);border-color:var(--sea);color:#fff;font-weight:700}
+main{padding:8px 12px 24px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:10px 0;border:1px solid var(--line)}
+.card h2{font-size:16px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card h2 small{font-weight:400;color:var(--sub);font-size:13px}
+.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sum div{background:var(--sea2);border-radius:10px;padding:8px 10px}
+.sum b{display:block;font-size:20px}
+.sum span{font-size:13px;color:var(--sub)}
+.fig{position:relative;height:190px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.hl{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:15px}
+.hl em{font-style:normal;font-weight:700}
+.hr{display:flex;font-size:14px}
+.lab,.col{flex:none;display:grid;grid-template-rows:24px 36px 22px 22px 26px 24px 22px 28px;align-items:center}
+.lab{width:42px;color:var(--sub);font-size:11px;line-height:1.1}
+.strip{display:flex;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.col{width:54px;justify-items:center;border-left:1px solid var(--line);scroll-snap-align:start;white-space:nowrap}
+.col.now{background:var(--sea2)}
+.col .t{font-weight:700}.col.now .t{color:var(--sea)}
+.col svg{width:30px;height:30px}
+.pr{color:#2a7fd4;font-size:12px}
+.arw{display:inline-block;font-size:16px;font-weight:700}
+.ws{font-weight:700}.g{color:var(--sub);font-size:13px}
+.lv{display:inline-block;min-width:2.4em;text-align:center;border-radius:6px;color:#fff;font-size:13px;padding:1px 4px}
+.l0{background:var(--ok)}.l1{background:var(--warn)}.l2{background:var(--bad)}
+.zm{display:flex;gap:6px;margin-bottom:8px}
+.zm button,.rc button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:6px 14px;font:inherit;font-size:14px;min-height:36px}
+.zm button.on{background:var(--sea);color:#fff;border-color:var(--sea)}
+.map{position:relative;height:320px;overflow:hidden;border-radius:10px;background:#cfe3ea}
+.map>div{position:absolute;inset:0}
+.map img{position:absolute;width:256px;height:256px;max-width:none}
+#mapRad img{opacity:.75}
+.pin{position:absolute;transform:translate(-50%,-50%);font-size:12px;font-weight:700;color:#0b2a3c;text-shadow:0 0 3px #fff,0 0 3px #fff;white-space:nowrap}
+.pin::before{content:"";display:block;width:10px;height:10px;margin:0 auto 1px;border-radius:50%;background:var(--bad);border:2px solid #fff}
+.rc{display:flex;gap:10px;align-items:center;margin-top:8px}
+.rc input{flex:1;height:36px;accent-color:var(--sea)}
+.leg{display:flex;flex-wrap:wrap;gap:2px;margin-top:6px;font-size:11px}
+.leg span{flex:1 0 auto;text-align:center;padding:1px 3px;border-radius:3px;color:#111}
+.note{font-size:13px;color:var(--sub);margin:6px 2px}
+.err{color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+<h1>宮城 釣り天気</h1>
+<div class="tabs" id="tabs"></div>
+</header>
+<div class="days" id="days"></div>
+<main>
+<section class="card" id="sumCard">
+<h2><span id="sumTitle">今日</span><small id="tideNm"></small></h2>
+<div class="sum" id="sum"></div>
+</section>
+<section class="card">
+<h2>1時間ごとの天気と風<small>左右にスクロール</small></h2>
+<div id="wind"><p class="note">読み込み中…</p></div>
+</section>
+<section class="card">
+<h2>潮位<small id="tideSt"></small></h2>
+<div class="fig"><svg id="tideSvg"></svg></div>
+<div class="hl" id="hl"></div>
+</section>
+<section class="card">
+<h2>雨雲レーダー<small id="radT"></small></h2>
+<div class="zm" id="zm"><button data-z="6">広域</button><button data-z="8" class="on">宮城</button><button data-z="10">釣り場</button></div>
+<div class="map" id="map"><div id="mapBase"></div><div id="mapRad"></div><div id="mapPin"></div></div>
+<div class="rc"><button id="play" aria-label="再生">▶</button><input type="range" id="rng" min="0" max="0" value="0" aria-label="時刻"></div>
+<div class="leg" id="leg"></div>
+<p class="note" id="radMsg"></p>
+</section>
+<p class="note">判定の目安：平均風速 5m/s 未満かつ突風 8m/s 未満＝◎、平均 8m/s 未満かつ突風 12m/s 未満＝△、それ以上＝×。</p>
+<p class="note">潮位は気象庁の調和定数から計算した天文潮位（潮位表基準面からの高さ）。気圧や風による変化は入っていません。石巻は主要4分潮のみの公表値から補正しています。潮名は月齢からの目安です。</p>
+<p class="note">雨雲：<a href="https://www.jma.go.jp/bosai/nowc/">気象庁 雨雲の動き</a>（過去1時間と1時間先の予報）。地図：<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>。</p>
+<p class="note">風：気象庁モデル（Open-Meteo 経由）。突風：GFS モデル。データ提供 <a href="https://open-meteo.com/">Open-Meteo.com</a>（CC BY 4.0）。</p>
+</main>
+<script>
+// 調和定数による天文潮位の計算（気象庁の分潮表・現地子午線基準の遅角）
+const AY_HARM = `Sa,8.29,168.15
+Ssa,2.59,268.88
+Mm,0.56,129.55
+MSf,0.53,250.85
+Mf,0.89,141.15
+2Q1,0.55,131.37
+sig1,0.70,135.52
+Q1,4.07,142.73
+rho1,0.75,145.54
+O1,19.36,152.31
+MP1,0.28,152.27
+M1,0.93,161.17
+chi1,0.22,162.68
+pi1,0.38,170.59
+P1,7.78,167.34
+S1,0.43,359.64
+K1,24.02,169.14
+psi1,0.23,162.29
+phi1,0.27,157.29
+the1,0.23,179.00
+J1,1.28,184.15
+SO1,0.08,241.04
+OO1,0.73,203.98
+OQ2,0.03,88.87
+MNS2,0.16,125.42
+2N2,0.38,119.15
+mu2,0.70,126.67
+N2,4.14,99.74
+nu2,0.85,95.72
+OP2,0.07,118.49
+M2,31.59,114.16
+MKS2,0.04,334.03
+lam2,0.30,116.08
+L2,1.11,131.00
+T2,0.90,146.36
+S2,14.71,149.35
+R2,0.07,201.95
+K2,4.14,144.18
+MSN2,0.05,352.99
+KJ2,0.26,337.00
+2SM2,0.08,16.40
+MO3,0.02,13.73
+M3,0.59,107.87
+SO3,0.04,54.88
+MK3,0.05,90.43
+SK3,0.26,62.22
+MN4,0.05,313.64
+M4,0.16,87.03
+SN4,0.01,179.53
+MS4,0.12,250.85
+MK4,0.01,171.37
+S4,0.10,196.82
+SK4,0.04,57.75
+2MN6,0.02,162.18
+M6,0.02,233.55
+MSN6,0.01,332.32
+2MS6,0.03,60.04
+2MK6,0.00,17.11
+2SM6,0.01,113.50
+MSK6,0.00,78.05`;
+
+// 基本分潮: [τ, s, h, p, N', p1, 位相], 節補正の種類
+const BASE = {
+  Sa:[[0,0,1,0,0,0,0],'1'], Ssa:[[0,0,2,0,0,0,0],'1'],
+  Mm:[[0,1,0,-1,0,0,0],'Mm'], Mf:[[0,2,0,0,0,0,0],'Mf'],
+  '2Q1':[[1,-4,1,2,0,0,-90],'O1'], sig1:[[1,-4,3,0,0,0,-90],'O1'],
+  Q1:[[1,-3,1,1,0,0,-90],'O1'], rho1:[[1,-3,3,-1,0,0,-90],'O1'],
+  O1:[[1,-2,1,0,0,0,-90],'O1'], M1:[[1,-1,1,0,0,0,90],'1'],
+  chi1:[[1,-1,3,-1,0,0,90],'J1'], pi1:[[1,0,-2,0,0,1,-90],'1'],
+  P1:[[1,0,-1,0,0,0,-90],'1'], S1:[[1,0,0,0,0,0,90],'1'],
+  K1:[[1,0,1,0,0,0,90],'K1'], psi1:[[1,0,2,0,0,-1,90],'1'],
+  phi1:[[1,0,3,0,0,0,90],'1'], the1:[[1,1,-1,1,0,0,90],'J1'],
+  J1:[[1,1,1,-1,0,0,90],'J1'], OO1:[[1,2,1,0,0,0,90],'OO1'],
+  '2N2':[[2,-4,2,2,0,0,0],'M2'], mu2:[[2,-4,4,0,0,0,0],'M2'],
+  N2:[[2,-3,2,1,0,0,0],'M2'], nu2:[[2,-3,4,-1,0,0,0],'M2'],
+  M2:[[2,-2,2,0,0,0,0],'M2'], lam2:[[2,-1,0,1,0,0,180],'M2'],
+  L2:[[2,-1,2,-1,0,0,180],'M2'], T2:[[2,0,-1,0,0,1,0],'1'],
+  S2:[[2,0,0,0,0,0,0],'1'], R2:[[2,0,1,0,0,-1,180],'1'],
+  K2:[[2,0,2,0,0,0,0],'K2'], M3:[[3,-3,3,0,0,0,180],'M3'],
+};
+// 複合分潮: 構成分潮と係数
+const COMP = {
+  MSf:{S2:1,M2:-1}, MP1:{M2:1,P1:-1}, SO1:{S2:1,O1:-1}, OQ2:{O1:1,Q1:1},
+  MNS2:{M2:1,N2:1,S2:-1}, OP2:{O1:1,P1:1}, MKS2:{M2:1,K2:1,S2:-1},
+  MSN2:{M2:1,S2:1,N2:-1}, KJ2:{K1:1,J1:1}, '2SM2':{S2:2,M2:-1},
+  MO3:{M2:1,O1:1}, SO3:{S2:1,O1:1}, MK3:{M2:1,K1:1}, SK3:{S2:1,K1:1},
+  MN4:{M2:1,N2:1}, M4:{M2:2}, SN4:{S2:1,N2:1}, MS4:{M2:1,S2:1},
+  MK4:{M2:1,K2:1}, S4:{S2:2}, SK4:{S2:1,K2:1}, '2MN6':{M2:2,N2:1},
+  M6:{M2:3}, MSN6:{M2:1,S2:1,N2:1}, '2MS6':{M2:2,S2:1}, '2MK6':{M2:2,K2:1},
+  '2SM6':{S2:2,M2:1}, MSK6:{M2:1,S2:1,K2:1},
+};
+const RATE = [15.0, 0.5490165, 0.0410686, 0.0046418, 0.0022064, 0.0000020];
+const D = Math.PI / 180;
+
+function astro(ms) {
+  const T = (ms / 86400000 + 2440587.5 - 2451545.0) / 36525;
+  const uth = ((ms / 3600000) % 24 + 24) % 24;
+  const s = 218.3164 + 481267.8812 * T, h = 280.4661 + 36000.7698 * T;
+  const p = 83.3535 + 4069.0137 * T, N = 125.0445 - 1934.1362 * T;
+  const p1 = 282.9384 + 1.7195 * T;
+  const tau = 15 * uth; // 気象庁の潮位表と照合して決めた基準
+  return { v: [tau, s, h, p, -N, p1], N: N * D };
+}
+function nodal(kind, N) {
+  const c = Math.cos, s = Math.sin;
+  switch (kind) {
+    case 'Mm': return [1 - 0.130 * c(N), 0];
+    case 'Mf': return [1.043 + 0.414 * c(N), -23.7 * s(N) + 2.7 * s(2*N) - 0.4 * s(3*N)];
+    case 'O1': return [1.009 + 0.187 * c(N) - 0.015 * c(2*N), 10.8 * s(N) - 1.3 * s(2*N) + 0.2 * s(3*N)];
+    case 'K1': return [1.006 + 0.115 * c(N) - 0.009 * c(2*N), -8.9 * s(N) + 0.7 * s(2*N)];
+    case 'J1': return [1.013 + 0.168 * c(N) - 0.017 * c(2*N), -12.9 * s(N) + 1.3 * s(2*N) - 0.2 * s(3*N)];
+    case 'OO1': return [1.1027 + 0.6504 * c(N) + 0.0317 * c(2*N), -36.68 * s(N) + 4.02 * s(2*N) - 0.57 * s(3*N)];
+    case 'M2': return [1.0004 - 0.0373 * c(N) + 0.0002 * c(2*N), -2.14 * s(N)];
+    case 'K2': return [1.0241 + 0.2863 * c(N) + 0.0083 * c(2*N) - 0.0015 * c(3*N), -17.74 * s(N) + 0.68 * s(2*N) - 0.04 * s(3*N)];
+    case 'M3': { const [f, u] = nodal('M2', N); return [f ** 1.5, 1.5 * u]; }
+    default: return [1, 0];
+  }
+}
+// 分潮の [引数(度), f, u, 速度, 位相数a]
+function arg(name, A) {
+  if (BASE[name]) {
+    const [d, kind] = BASE[name];
+    let v = d[6], sp = 0;
+    for (let i = 0; i < 6; i++) { v += d[i] * A.v[i]; sp += d[i] * RATE[i]; }
+    const [f, u] = nodal(kind, A.N);
+    return [v, f, u, sp, d[0]];
+  }
+  let v = 0, f = 1, u = 0, sp = 0, a = 0;
+  for (const [k, n] of Object.entries(COMP[name])) {
+    const r = arg(k, A);
+    v += n * r[0]; f *= r[1] ** Math.abs(n); u += n * r[2]; sp += n * r[3]; a += n * r[4];
+  }
+  return [v, f, u, sp, a];
+}
+function parse(txt) {
+  return txt.trim().split('\n').map(l => { const [n, H, k] = l.split(','); return { n, H: +H, k: +k }; });
+}
+// 石巻: 主要4分潮だけ公表 → 鮎川の他の分潮を半日/日周ごとに比率で補正
+function derive(base, four) {
+  const by = Object.fromEntries(base.map(c => [c.n, c]));
+  const rs = four.M2.H / by.M2.H, ps = four.M2.k - by.M2.k;
+  const rd = four.K1.H / by.K1.H, pd = four.K1.k - by.K1.k;
+  return base.map(c => {
+    if (four[c.n]) return { n: c.n, H: four[c.n].H, k: four[c.n].k };
+    const a = arg(c.n, astro(0))[4];
+    if (a === 1) return { n: c.n, H: c.H * rd, k: c.k + pd };
+    if (a === 2) return { n: c.n, H: c.H * rs, k: c.k + ps };
+    return c;
+  });
+}
+function predict(st, ms) {
+  const A = astro(ms);
+  let h = st.z0;
+  for (const c of st.harm) {
+    const [v, f, u, , a] = arg(c.n, A);
+    h += f * c.H * Math.cos((v + u + a * st.lon - c.k) * D);
+  }
+  return h;
+}
+
+{
+const SPOTS = [
+  { id:'ishinomaki', name:'石巻', lat:38.40, lon:141.28, tide:'石巻' },
+  { id:'onagawa', name:'女川', lat:38.44, lon:141.46, tide:'鮎川' },
+  { id:'ayukawa', name:'鮎川・牡鹿', lat:38.30, lon:141.50, tide:'鮎川' },
+];
+const AYH = parse(AY_HARM);
+const STATIONS = {
+  '鮎川': { z0:88, lon:141 + 30/60 + 19/3600, harm:AYH },
+  '石巻': { z0:90, lon:141 + 16/60, harm:derive(AYH, { M2:{H:32.92,k:114.57}, S2:{H:15.37,k:149.44}, K1:{H:24.26,k:169.43}, O1:{H:19.54,k:152.87} }) },
+};
+const H = 3600e3, DAYS = 7;
+const WD = ['日','月','火','水','木','金','土'];
+const DIR16 = ['北','北北東','北東','東北東','東','東南東','南東','南南東','南','南南西','南西','西南西','西','西北西','北西','北北西'];
+const jst = ms => new Date(ms + 9 * H);
+const ymd = ms => jst(ms).toISOString().slice(0, 10);
+const hm = ms => jst(ms).toISOString().slice(11, 16);
+const day0 = s => Date.parse(s + 'T00:00:00+09:00');
+let spot = SPOTS[0], dayIdx = 0, wx = {}, wxErr = {};
+try { const s = localStorage.getItem('spot'); if (s) spot = SPOTS.find(x => x.id === s) || spot; } catch (e) {}
+
+function dates() { const t = day0(ymd(Date.now())); return Array.from({length:DAYS}, (_, i) => ymd(t + i * 24 * H + 2 * H)); }
+
+// 月齢と潮名（気象庁の区分の目安）
+function moonAge(ms) { const syn = 29.530588853, ref = Date.UTC(2000, 0, 6, 18, 14); return (((ms - ref) / 86400000) % syn + syn) % syn; }
+function tideName(age) {
+  const a = age;
+  if (a < 1.5 || a >= 27.5) return '大潮';
+  if (a < 5.5) return '中潮'; if (a < 8.5) return '小潮'; if (a < 9.5) return '長潮'; if (a < 10.5) return '若潮';
+  if (a < 12.5) return '中潮'; if (a < 16.5) return '大潮'; if (a < 20.5) return '中潮'; if (a < 23.5) return '小潮';
+  if (a < 24.5) return '長潮'; if (a < 25.5) return '若潮'; return '中潮';
+}
+function tideDay(st, d) {
+  const b = day0(d), pts = [];
+  for (let m = -10; m <= 1450; m += 5) pts.push([b + m * 60e3, predict(st, b + m * 60e3)]);
+  const ex = [];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [p, c, n] = [pts[i-1][1], pts[i][1], pts[i+1][1]];
+    if ((c > p && c >= n) || (c < p && c <= n)) {
+      let t = pts[i][0], best = c;
+      for (let s = -5; s <= 5; s++) { const v = predict(st, pts[i][0] + s * 60e3); if (c > p ? v > best : v < best) { best = v; t = pts[i][0] + s * 60e3; } }
+      if (t >= b && t < b + 24 * H) ex.push({ t, v: best, hi: c > p });
+    }
+  }
+  return { pts: pts.filter(p => p[0] >= b && p[0] <= b + 24 * H), ex };
+}
+function level(ws, g) {
+  const gg = g ?? ws * 1.5;
+  if (ws < 5 && gg < 8) return 0; if (ws < 8 && gg < 12) return 1; return 2;
+}
+const LV = ['◎','△','×'];
+function wcode(c) {
+  if (c == null) return '';
+  if (c === 0) return '快晴'; if (c <= 2) return '晴れ'; if (c === 3) return 'くもり'; if (c <= 48) return '霧';
+  if (c <= 57) return '霧雨'; if (c <= 67) return '雨'; if (c <= 77) return '雪'; if (c <= 82) return 'にわか雨';
+  if (c <= 86) return 'にわか雪'; return '雷雨';
+}
+const pick = (h, k, m) => h[k + '_' + m] ?? h[k];
+
+async function loadWind(sp) {
+  if (wx[sp.id]) return;
+  const q = `latitude=${sp.lat}&longitude=${sp.lon}&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=${DAYS}`;
+  try {
+    const [a, g] = await Promise.all([
+      fetch(`https://api.open-meteo.com/v1/forecast?${q}&hourly=wind_speed_10m,wind_direction_10m,weather_code,precipitation,temperature_2m&models=jma_seamless`).then(r => r.ok ? r.json() : Promise.reject(r.status)),
+      fetch(`https://api.open-meteo.com/v1/forecast?${q}&hourly=wind_gusts_10m&models=gfs_seamless`).then(r => r.ok ? r.json() : null).catch(() => null),
+    ]);
+    const h = a.hourly, gh = g?.hourly, gm = {};
+    if (gh) gh.time.forEach((t, i) => gm[t] = pick(gh, 'wind_gusts_10m', 'gfs_seamless')[i]);
+    const rows = {};
+    h.time.forEach((t, i) => {
+      const ws = pick(h, 'wind_speed_10m', 'jma_seamless')[i];
+      if (ws == null) return;
+      rows[t] = { ws, wd: pick(h, 'wind_direction_10m', 'jma_seamless')[i], g: gm[t] ?? null,
+        wc: pick(h, 'weather_code', 'jma_seamless')[i], pr: pick(h, 'precipitation', 'jma_seamless')[i], tp: pick(h, 'temperature_2m', 'jma_seamless')[i] };
+    });
+    wx[sp.id] = rows; delete wxErr[sp.id];
+  } catch (e) { wxErr[sp.id] = String(e); }
+}
+
+function drawTabs() {
+  tabs.innerHTML = SPOTS.map(s => `<button data-id="${s.id}" class="${s === spot ? 'on' : ''}">${s.name}</button>`).join('');
+  const ds = dates();
+  days.innerHTML = ds.map((d, i) => { const w = WD[new Date(d + 'T12:00:00+09:00').getUTCDay() === undefined ? 0 : jst(day0(d)).getUTCDay()];
+    return `<button data-i="${i}" class="${i === dayIdx ? 'on' : ''}">${i === 0 ? '今日' : i === 1 ? '明日' : Number(d.slice(8))+'日'}<br>${Number(d.slice(5,7))}/${Number(d.slice(8))}(${w})</button>`; }).join('');
+}
+
+function drawTide() {
+  const d = dates()[dayIdx], st = STATIONS[spot.tide], td = tideDay(st, d), svg = tideSvg;
+  tideSt.textContent = `${spot.tide}の潮位表で計算`;
+  hl.innerHTML = td.ex.map(e => `<span>${e.hi ? '満潮' : '干潮'} <em>${hm(e.t)}</em> ${Math.round(e.v)}cm</span>`).join('');
+  const W = svg.clientWidth || 340, Ht = svg.clientHeight || 190, L = 34, R = 8, T = 16, B = 22;
+  const vs = td.pts.map(p => p[1]), lo = Math.floor((Math.min(...vs) - 10) / 20) * 20, hi = Math.ceil((Math.max(...vs) + 10) / 20) * 20;
+  const b = day0(d), x = t => L + (t - b) / (24 * H) * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (Ht - T - B);
+  let s = '';
+  for (let v = lo; v <= hi; v += 40) s += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-4}" y="${y(v)+4}" font-size="11" fill="var(--sub)" text-anchor="end">${v}</text>`;
+  for (let h = 0; h <= 24; h += 3) s += `<text x="${x(b+h*H)}" y="${Ht-6}" font-size="11" fill="var(--sub)" text-anchor="middle">${h}</text>`;
+  const path = td.pts.map((p, i) => `${i ? 'L' : 'M'}${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join('');
+  s += `<path d="${path}L${x(b+24*H)},${Ht-B}L${L},${Ht-B}Z" fill="var(--sea)" opacity=".18"/><path d="${path}" fill="none" stroke="var(--sea)" stroke-width="2.5"/>`;
+  td.ex.forEach(e => s += `<circle cx="${x(e.t)}" cy="${y(e.v)}" r="4" fill="${e.hi ? 'var(--sea)' : 'var(--card)'}" stroke="var(--sea)" stroke-width="2"/>`);
+  const now = Date.now();
+  if (now >= b && now < b + 24 * H) { const v = predict(st, now); s += `<line x1="${x(now)}" x2="${x(now)}" y1="${T}" y2="${Ht-B}" stroke="var(--bad)" stroke-dasharray="3 3"/><circle cx="${x(now)}" cy="${y(v)}" r="4" fill="var(--bad)"/>`; }
+  svg.innerHTML = s;
+  return td;
+}
+
+// 天気アイコン（簡単なSVG）
+function icon(c) {
+  const sun = '<circle cx="15" cy="15" r="6" fill="#f5a623"/><g stroke="#f5a623" stroke-width="2" stroke-linecap="round"><path d="M15 3v3M15 24v3M3 15h3M24 15h3M6.5 6.5l2 2M21.5 21.5l2-2M6.5 23.5l2-2M21.5 6.5l2 2"/></g>';
+  const cloud = (y, col) => `<path d="M8 ${y+8}a5 5 0 0 1 1-9.9A7 7 0 0 1 22.5 ${y}A4.5 4.5 0 0 1 22 ${y+8}z" fill="${col}"/>`;
+  let g;
+  if (c == null) g = '';
+  else if (c === 0) g = sun;
+  else if (c <= 2) g = '<g transform="translate(-4 -4) scale(.8)">' + sun + '</g>' + cloud(14, '#b9c6ce');
+  else if (c === 3) g = cloud(10, '#9aa9b2');
+  else if (c <= 48) g = '<g stroke="#9aa9b2" stroke-width="2.5" stroke-linecap="round"><path d="M5 10h20M3 15h24M5 20h20"/></g>';
+  else if (c <= 67 || (c >= 80 && c <= 82)) g = cloud(6, '#7f8f99') + '<g stroke="#2a7fd4" stroke-width="2" stroke-linecap="round"><path d="M10 20l-2 5M16 20l-2 5M22 20l-2 5"/></g>';
+  else if (c <= 86) g = cloud(6, '#7f8f99') + '<g fill="#7fb7e6"><circle cx="9" cy="23" r="2"/><circle cx="15" cy="25" r="2"/><circle cx="21" cy="23" r="2"/></g>';
+  else g = cloud(6, '#5f6d75') + '<path d="M16 18l-4 6h4l-2 5 6-8h-4l2-3z" fill="#f5c518"/>';
+  return `<svg viewBox="0 0 30 30" aria-hidden="true">${g}</svg>`;
+}
+
+function drawWind() {
+  const d = dates()[dayIdx], rows = wx[spot.id];
+  if (!rows) { wind.innerHTML = wxErr[spot.id] ? `<p class="note err">予報を取得できませんでした（電波を確認して再読み込み）。</p>` : '<p class="note">読み込み中…</p>'; return []; }
+  const list = [];
+  for (let h = 0; h < 24; h++) { const k = `${d}T${String(h).padStart(2, '0')}:00`; if (rows[k]) list.push([h, rows[k]]); }
+  if (!list.length) { wind.innerHTML = '<p class="note">この日の予報はまだありません。</p>'; return list; }
+  const nowH = dayIdx === 0 ? jst(Date.now()).getUTCHours() : -1;
+  const cols = list.map(([h, r]) => { const lv = level(r.ws, r.g);
+    return `<div class="col${h === nowH ? ' now' : ''}" data-h="${h}"><span class="t">${h}時</span>${icon(r.wc)}<span>${r.tp == null ? '-' : Math.round(r.tp) + '°'}</span><span class="pr">${r.pr > 0 ? r.pr.toFixed(1) : ''}</span><span class="arw" style="transform:rotate(${r.wd + 180}deg)">↑</span><span class="ws">${r.ws.toFixed(1)}</span><span class="g">${r.g == null ? '-' : r.g.toFixed(1)}</span><span class="lv l${lv}">${LV[lv]}</span></div>`; }).join('');
+  wind.innerHTML = `<div class="hr"><div class="lab"><span>時刻</span><span>天気</span><span>気温</span><span>雨mm</span><span>風向</span><span>風速m/s</span><span>突風</span><span>判定</span></div><div class="strip" id="strip">${cols}</div></div>`;
+  const st = document.getElementById('strip'), tgt = st.querySelector(`[data-h="${nowH >= 0 ? nowH : 4}"]`);
+  if (tgt) st.scrollLeft = tgt.offsetLeft - st.offsetLeft;
+  return list;
+}
+
+function drawSum(td, list) {
+  const d = dates()[dayIdx], age = moonAge(day0(d) + 12 * H);
+  sumTitle.textContent = `${spot.name}　${Number(d.slice(5,7))}月${Number(d.slice(8))}日`;
+  tideNm.textContent = `${tideName(age)}（月齢 ${age.toFixed(1)}）`;
+  const day = list.filter(([h]) => h >= 4 && h <= 19);
+  let wTxt = '-', gTxt = '-', okTxt = '-';
+  if (day.length) {
+    const mx = Math.max(...day.map(([, r]) => r.ws)), gs = day.map(([, r]) => r.g).filter(v => v != null);
+    wTxt = mx.toFixed(1) + 'm/s'; gTxt = gs.length ? Math.max(...gs).toFixed(1) + 'm/s' : '-';
+    const ok = day.filter(([, r]) => level(r.ws, r.g) === 0).map(([h]) => h);
+    okTxt = ok.length ? `${ok.length}時間` : 'なし';
+  }
+  const hiT = td.ex.filter(e => e.hi).map(e => hm(e.t)).join(' / ') || '-';
+  sum.innerHTML = `<div><span>最大風速（4〜19時）</span><b>${wTxt}</b></div><div><span>最大突風（4〜19時）</span><b>${gTxt}</b></div><div><span>◎の時間（4〜19時）</span><b>${okTxt}</b></div><div><span>満潮</span><b>${hiT}</b></div>`;
+}
+
+function render() { drawTabs(); const td = drawTide(); const list = drawWind(); drawSum(td, list); }
+
+tabs.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  spot = SPOTS.find(s => s.id === b.dataset.id); try { localStorage.setItem('spot', spot.id); } catch (er) {}
+  render(); if (zoom === 10) drawMap(); await loadWind(spot); render();
+});
+days.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; dayIdx = +b.dataset.i; render(); });
+new ResizeObserver(() => drawTide()).observe(tideSvg);
+// 雨雲レーダー（気象庁ナウキャストのタイル）
+const NOWC = 'https://www.jma.go.jp/bosai/jmatile/data/nowc/';
+const RC = [['#f2f2ff','1未満'],['#a0d2ff','1'],['#218cff','5'],['#0041ff','10'],['#faf500','20'],['#ff9900','30'],['#ff2800','50'],['#b40068','80〜']];
+let frames = [], fi = 0, zoom = 8, radImgs = [], timer = null;
+const tx = (lon, z) => (lon + 180) / 360 * 2 ** z;
+const ty = (lat, z) => (1 - Math.log(Math.tan(lat * D) + 1 / Math.cos(lat * D)) / Math.PI) / 2 * 2 ** z;
+const t2ms = s => Date.UTC(+s.slice(0,4), +s.slice(4,6) - 1, +s.slice(6,8), +s.slice(8,10), +s.slice(10,12));
+const ms2t = ms => new Date(ms).toISOString().replace(/\D/g, '').slice(0, 14);
+const radUrl = (f, z, x, y) => `${NOWC}${f.b}/none/${f.v}/surf/hrpns/${z}/${x}/${y}.png`;
+leg.innerHTML = '<span style="color:var(--sub)">mm/h</span>' + RC.map(([c, t]) => `<span style="background:${c}">${t}</span>`).join('');
+
+async function loadFrames() {
+  const ok = e => !e.elements || e.elements.includes('hrpns');
+  try {
+    const [n1, n2] = await Promise.all(['targetTimes_N1.json', 'targetTimes_N2.json'].map(f => fetch(NOWC + f).then(r => r.ok ? r.json() : Promise.reject(r.status))));
+    const past = n1.filter(ok).map(e => ({ b: e.basetime, v: e.validtime })).sort((a, b) => a.v.localeCompare(b.v));
+    const last = past[past.length - 1];
+    const lt = t2ms(last.v);
+    const fut = n2.filter(ok).filter(e => e.basetime === last.b && e.validtime > last.v).map(e => ({ b: e.basetime, v: e.validtime }));
+    frames = [...past.filter(f => lt - t2ms(f.v) <= 60 * 60e3 && (lt - t2ms(f.v)) % (10 * 60e3) === 0),
+              ...fut.filter(f => (t2ms(f.v) - lt) % (10 * 60e3) === 0)].sort((a, b) => a.v.localeCompare(b.v));
+    radMsg.textContent = '';
+  } catch (e) {
+    // 時刻一覧が取れないときは、5分ごとの更新から推定する
+    const lt = Math.floor((Date.now() - 8 * 60e3) / 300e3) * 300e3, b = ms2t(lt);
+    frames = [];
+    for (let m = -60; m <= 60; m += 10) frames.push({ b: m <= 0 ? ms2t(lt + m * 60e3) : b, v: ms2t(lt + m * 60e3) });
+    radMsg.innerHTML = '時刻一覧を取得できなかったので推定で表示しています。映らないときは <a href="https://www.jma.go.jp/bosai/nowc/">気象庁 雨雲の動き</a> を開いてください。';
+  }
+  frames.forEach(f => f.ms = t2ms(f.v));
+  const nowF = frames.reduce((k, f, i) => f.b === f.v ? i : k, 0);
+  fi = nowF; rng.max = frames.length - 1; rng.value = fi;
+  drawMap(); setFrame(fi);
+  frames.forEach(f => radImgs.forEach(im => { new Image().src = radUrl(f, im.z, im.x, im.y); }));
+}
+function drawMap() {
+  const W = map.clientWidth || 340, Hh = map.clientHeight || 320;
+  const c = zoom === 10 ? { lat: spot.lat, lon: spot.lon } : zoom === 8 ? { lat: 38.4, lon: 141.1 } : { lat: 38.6, lon: 140.6 };
+  const x0 = tx(c.lon, zoom) * 256 - W / 2, y0 = ty(c.lat, zoom) * 256 - Hh / 2;
+  let bh = '', rh = '';
+  radImgs = [];
+  for (let x = Math.floor(x0 / 256); x * 256 < x0 + W; x++) for (let y = Math.floor(y0 / 256); y * 256 < y0 + Hh; y++) {
+    const st = `left:${Math.round(x * 256 - x0)}px;top:${Math.round(y * 256 - y0)}px`;
+    bh += `<img alt="" style="${st}" src="https://cyberjapandata.gsi.go.jp/xyz/pale/${zoom}/${x}/${y}.png">`;
+    rh += `<img alt="" style="${st}" data-x="${x}" data-y="${y}" onerror="this.style.visibility='hidden'" onload="this.style.visibility=''">`;
+    radImgs.push({ z: zoom, x, y });
+  }
+  mapBase.innerHTML = bh; mapRad.innerHTML = rh;
+  mapPin.innerHTML = SPOTS.map(s => `<div class="pin" style="left:${tx(s.lon, zoom) * 256 - x0}px;top:${ty(s.lat, zoom) * 256 - y0}px">${s.name}</div>`).join('');
+  if (frames.length) setFrame(fi);
+}
+function setFrame(i) {
+  fi = i; rng.value = i;
+  const f = frames[i]; if (!f) return;
+  mapRad.querySelectorAll('img').forEach(im => { im.src = radUrl(f, zoom, im.dataset.x, im.dataset.y); });
+  radT.textContent = `${hm(f.ms)}（${f.b === f.v ? '実況' : '予報'}）`;
+}
+zm.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; zoom = +b.dataset.z; zm.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); drawMap(); });
+rng.addEventListener('input', () => { stop(); setFrame(+rng.value); });
+function stop() { clearInterval(timer); timer = null; play.textContent = '▶'; }
+play.addEventListener('click', () => {
+  if (timer) return stop();
+  play.textContent = '■';
+  timer = setInterval(() => setFrame((fi + 1) % frames.length), 700);
+});
+new ResizeObserver(() => drawMap()).observe(map);
+loadFrames();
+
+render();
+loadWind(spot).then(render);
+}
+</script>
+</body>
+</html>
