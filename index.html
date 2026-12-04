@@ -58,6 +58,11 @@ a{color:var(--sea)}
 .day .p{font-size:11px;color:var(--sub)}
 .day .k{font-size:11px;color:var(--sea)}
 .day .lvb{width:70%;height:4px;border-radius:2px;background:var(--line)}
+.week.mini{gap:4px;padding:8px 12px 2px}
+.dm{flex:1 0 auto;min-width:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:4px 6px;font-size:15px;font-weight:700;cursor:pointer;line-height:1.15;display:grid;justify-items:center}
+.dm span{font-size:10px;font-weight:400;color:var(--sub)}
+.dm .sat{color:#7fb4ff}.dm .sun{color:#ff8a80}
+.dm.on{background:var(--sea);border-color:var(--sea);color:#04202b}.dm.on span{color:#0b4357}
 .day.on{border-color:var(--sea);background:var(--sea2);box-shadow:0 0 0 1px var(--sea) inset}
 </style>
 <nav class="week" id="days" aria-label="日付"></nav>
@@ -78,7 +83,7 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 .verdict b{display:block;font-size:17px}
 .verdict span{font-size:13px;color:var(--sub)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(118px,calc(50% - 4px)),1fr));gap:8px}
-.tile{background:var(--card2);border-radius:12px;padding:8px 10px;min-height:62px}
+.tile{background:var(--card2);border-radius:12px;padding:7px 10px 8px}
 .tile span{display:block;font-size:11px;color:var(--sub)}
 .tile b{display:block;font-size:19px;line-height:1.25;overflow-wrap:anywhere}
 .tile i{font-style:normal;font-size:12px;color:var(--sub)}
@@ -107,7 +112,11 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 .ht td.mz{background-color:rgba(255,179,71,.13)}
 .ht td.nw{box-shadow:inset 2px 0 0 var(--sea),inset -2px 0 0 var(--sea)}
 .ht tr.hh td.nw{color:var(--sea)}
-.ht tr.hh td.dl{border-left:2px solid var(--line)}
+.ht td.dl{border-left:2px solid #5d7584}
+.ht tr.dr th,.ht tr.dr td{height:34px;border-bottom:0}
+.ht td.dt{text-align:left;padding:0;font-size:15px;font-weight:800;color:var(--ink);background:rgba(63,184,217,.10)}
+.ht td.dt.d2{background:rgba(255,255,255,.05)}
+.ht td.dt span{position:sticky;left:72px;display:inline-block;padding:0 10px}
 .tag{display:block;font-size:9px;font-weight:700;color:var(--sun);line-height:1;margin-bottom:2px}
 .ntag{display:block;font-size:9px;font-weight:700;color:var(--sea);line-height:1;margin-bottom:2px}
 .arw{display:inline-block;font-weight:900;font-size:20px;line-height:1}
@@ -125,19 +134,27 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 </section>
 
 <style>
-.fig{position:relative;height:200px}
+.fig{position:relative;height:clamp(260px,62vw,380px);margin:0 4px}
+#sec-windchart,#sec-tide{padding:14px 0 12px}
+#sec-windchart h2,#sec-tide h2,#sec-tide .hl,.tnow,.wleg{padding:0 14px}
+.rng{font-size:14px;color:var(--ink);font-weight:700;white-space:nowrap}
+.tnow{margin:-4px 0 0;font-size:14px;color:#ff8a80;min-height:0}.tnow:empty{display:none}.tnow b{font-size:18px}
+.wleg{display:flex;gap:14px;font-size:12px;color:var(--sub);margin:4px 0 0}.wleg i{display:inline-block;width:12px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.hl .nx{opacity:.75}
 .fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .hl{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:14px}
 .hl em{font-style:normal;font-weight:700;font-size:16px}
 .hl .tg{font-size:11px;color:var(--sub);margin-right:3px}
 </style>
 <section class="card" id="sec-windchart">
-<h2>風の変化<small>棒＝平均風速、線＝突風（m/s）</small><button class="eb" data-blk="windchart" aria-label="このカードの表示を変える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></h2>
+<h2>風の変化<small id="wDate"></small><button class="eb" data-blk="windchart" aria-label="このカードの表示を変える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></h2>
 <div class="fig"><svg id="wSvg"></svg></div>
+<p class="wleg"><span><i style="background:#f0b429"></i>平均風速</span><span><i style="background:#e4eef3;height:2px"></i>突風</span><span>単位 m/s</span></p>
 </section>
 
 <section class="card" id="sec-tide">
 <h2>潮位<small id="tideSt"></small><button class="eb" data-blk="tide" aria-label="このカードの表示を変える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></h2>
+<p class="tnow" id="tideNow"></p>
 <div class="fig"><svg id="tSvg"></svg></div>
 <div class="hl" id="hl"></div>
 </section>
@@ -444,8 +461,8 @@ const STATIONS = {
 
 // ===== 設定（表示項目と判定基準） =====
 const ITEMS = {
-  sec: [['summary','まとめ'],['hourly','1時間ごと'],['windchart','風の変化グラフ'],['tide','潮位'],['radar','雨雲レーダー'],['jma','気象庁の予報']],
-  tile: [['verdict','判定（釣りやすさ）'],['wind','最大風速'],['gust','最大突風'],['wave','波の高さ'],['swell','うねり'],['sst','水温'],['temp','気温'],['rain','雨量'],['pop','降水確率'],['tide','満潮・干潮'],['sun','日の出・日の入り'],['mazume','マズメ'],['moon','月齢・潮名'],['pres','気圧']],
+  sec: [['week','日付の欄（くわしく）'],['summary','まとめ'],['hourly','1時間ごと'],['windchart','風の変化グラフ'],['tide','潮位'],['radar','雨雲レーダー'],['jma','気象庁の予報']],
+  tile: [['verdict','判定（釣りやすさ）'],['wind','風速（最小〜最大）'],['gust','突風'],['wave','波の高さ'],['swell','うねり'],['sst','水温'],['temp','気温'],['rain','雨量'],['pop','降水確率（今）'],['tide','満潮・干潮'],['sun','日の出・日の入り'],['mazume','マズメ'],['moon','潮の名前'],['pres','気圧']],
   row: [['wx','天気'],['temp','気温'],['feel','体感温度'],['precip','降水量'],['pop','降水確率'],['cloud','雲量'],['wdir','風向'],['ws','風速'],['gust','突風'],['wave','波の高さ'],['wper','波の周期'],['wvdir','波の向き'],['swell','うねり'],['tide','潮位'],['tmove','潮の動き'],['pres','気圧'],['hum','湿度'],['vis','見通し'],['judge','判定']],
   week: [['wx','天気'],['wind','最大風速'],['pop','降水確率'],['moon','潮名']],
 };
@@ -453,15 +470,16 @@ const DEF_TH = { ws0:5, ws1:8, g0:8, g1:12, wv0:1, wv1:2 };
 const SCALES = [[0.9,'小'],[1,'標準'],[1.15,'大'],[1.3,'特大'],[1.5,'最大']];
 // 初期表示：場所・天気・風速・最大風速・水温・気温・雨量・降水確率・潮名・潮位
 const DEF_ON = {
-  sec: ['summary','hourly','tide'],
+  sec: ['summary','hourly','windchart','tide'],
   tile: ['wind','sst','temp','rain','pop','moon'],
   row: ['wx','temp','precip','pop','wdir','ws','tide'],
   week: ['wx','wind','pop','moon'],
 };
 function defCfg() { const c = { th: { ...DEF_TH }, scale: 1 }; for (const g in ITEMS) c[g] = Object.fromEntries(ITEMS[g].map(([k]) => [k, DEF_ON[g].includes(k)])); return c; }
 let cfg = defCfg();
-try { const s = JSON.parse(localStorage.getItem('cfg3') || 'null'); if (s) { for (const g in cfg) if (typeof cfg[g] === 'object') Object.assign(cfg[g], s[g] || {}); if (Number.isFinite(+s.scale) && +s.scale > 0) cfg.scale = +s.scale; } } catch (e) {}
-const saveCfg = () => { try { localStorage.setItem('cfg3', JSON.stringify(cfg)); } catch (e) {} };
+try { let s = JSON.parse(localStorage.getItem('cfg4') || 'null');
+  if (!s) { s = JSON.parse(localStorage.getItem('cfg3') || 'null'); if (s && s.sec) { s.sec.week = false; s.sec.windchart = true; } } if (s) { for (const g in cfg) if (typeof cfg[g] === 'object') Object.assign(cfg[g], s[g] || {}); if (Number.isFinite(+s.scale) && +s.scale > 0) cfg.scale = +s.scale; } } catch (e) {}
+const saveCfg = () => { try { localStorage.setItem('cfg4', JSON.stringify(cfg)); } catch (e) {} };
 
 // ===== 共通 =====
 const H = 3600e3, DAYS = 7;
@@ -528,19 +546,19 @@ function tideName(a) {
   if (a < 24.5) return '長潮'; if (a < 25.5) return '若潮'; return '中潮';
 }
 // ===== 潮位 =====
-function tideDay(st, d) {
+function tideDay(st, d, hrs = 24) {
   const b = day0(d), pts = [];
-  for (let m = -10; m <= 1450; m += 5) pts.push([b + m * 60e3, predict(st, b + m * 60e3)]);
+  for (let m = -10; m <= hrs * 60 + 10; m += 5) pts.push([b + m * 60e3, predict(st, b + m * 60e3)]);
   const ex = [];
   for (let i = 1; i < pts.length - 1; i++) {
     const [p, c, n] = [pts[i-1][1], pts[i][1], pts[i+1][1]];
     if ((c > p && c >= n) || (c < p && c <= n)) {
       let t = pts[i][0], best = c;
       for (let s = -5; s <= 5; s++) { const v = predict(st, pts[i][0] + s * 60e3); if (c > p ? v > best : v < best) { best = v; t = pts[i][0] + s * 60e3; } }
-      if (t >= b && t < b + 24 * H) ex.push({ t, v: best, hi: c > p });
+      if (t >= b && t < b + hrs * H) ex.push({ t, v: best, hi: c > p });
     }
   }
-  return { pts: pts.filter(p => p[0] >= b && p[0] <= b + 24 * H), ex };
+  return { pts: pts.filter(p => p[0] >= b && p[0] <= b + hrs * H), ex };
 }
 
 // ===== 判定 =====
@@ -625,6 +643,14 @@ function jmaPops(d) {
   } catch (e) {}
   return null;
 }
+function popNow(d) {
+  const p = jmaPops(d);
+  if (p && d === ymd(Date.now())) {
+    const now = Date.now(), cur = p.filter(([t]) => Date.parse(t) <= now).pop() || p[0];
+    if (cur && cur[1] !== '') return esc(cur[1]) + '<i> %</i>';
+  }
+  const w = jmaWeekPop(d); return w != null ? esc(w) + '<i> %</i>' : '-';
+}
 function jmaWeekPop(d) {
   if (!jmaFc) return null;
   try {
@@ -651,6 +677,12 @@ function daySummary(d) {
   return { mx, wc: codes.length ? Math.max(...codes) : null, best: lv.length ? Math.min(...lv) : null };
 }
 function drawDays() {
+  days.classList.toggle('mini', !cfg.sec.week);
+  if (!cfg.sec.week) {
+    days.innerHTML = dates().map((d, i) => { const w = jst(day0(d)).getUTCDay();
+      return `<button class="dm${i === dayIdx ? ' on' : ''}" data-i="${i}"><span class="${w === 6 ? 'sat' : w === 0 ? 'sun' : ''}">${i === 0 ? '今日' : i === 1 ? '明日' : WD[w]}</span>${Number(d.slice(8))}</button>`; }).join('');
+    return;
+  }
   days.innerHTML = dates().map((d, i) => {
     const w = jst(day0(d)).getUTCDay(), s = daySummary(d), pop = jmaWeekPop(d), tn = tideName(moonAge(day0(d) + 12 * H));
     const c = cfg.week;
@@ -675,7 +707,7 @@ function ranges(hours) {
 function drawSummary(td, sd) {
   const d = dates()[dayIdx], rows = dayRows(d) || [], age = moonAge(day0(d) + 12 * H);
   sumTitle.textContent = `${spot.area} ${spot.name}　${Number(d.slice(5, 7))}月${Number(d.slice(8))}日（${WD[jst(day0(d)).getUTCDay()]}）`;
-  sumSub.textContent = `${tideName(age)}・月齢${age.toFixed(1)}`;
+  sumSub.textContent = '';
   const day = rows.filter(([h]) => h >= 4 && h <= 19);
   const lv = day.map(([h, r]) => [h, level(r)]).filter(([, l]) => l != null);
   verdict.hidden = !cfg.tile.verdict;
@@ -686,30 +718,29 @@ function drawSummary(td, sd) {
     const best = Math.min(...lv.map(x => x[1])), hrs = lv.filter(x => x[1] === best).map(x => x[0]);
     verdict.innerHTML = `<div class="big bg${best}">${LV[best]}</div><div><b>${best === 0 ? '釣りやすい時間あり' : best === 1 ? '注意しながらなら' : '一日中厳しい'}</b><span>${best < 2 ? `${LV[best]}の時間：${ranges(hrs)}` : '風か波が基準を超えています（4〜19時）'}</span></div>`;
   }
-  const t = [], c = cfg.tile;
-  const vals = k => day.map(([, r]) => r[k]).filter(num);
+  // まとめは値だけ（補足は出さない）。風・気温・雨量はその日1日分
+  const t = [], c = cfg.tile, all = rows;
+  const vals = k => all.map(([, r]) => r[k]).filter(num);
   const mx = k => { const v = vals(k); return v.length ? Math.max(...v) : null; };
   const mn = k => { const v = vals(k); return v.length ? Math.min(...v) : null; };
-  const hAt = (k, f) => { const v = day.filter(([, r]) => num(r[k])); if (!v.length) return ''; const x = v.reduce((a, b) => f(b[1][k], a[1][k]) ? b : a); return `${x[0]}時`; };
-  if (c.wind) t.push(['最大風速（4〜19時）', mx('ws') != null ? fx(mx('ws')) + '<i> m/s</i>' : '-', hAt('ws', (a, b) => a > b)]);
-  if (c.gust) t.push(['最大突風', mx('g') != null ? fx(mx('g')) + '<i> m/s</i>' : '-', hAt('g', (a, b) => a > b)]);
-  if (c.wave) t.push(['波の高さ', mx('wv') != null ? `${fx(mn('wv'))}〜${fx(mx('wv'))}<i> m</i>` : '-', mx('wvp') != null ? `周期 ${fx(mx('wvp'), 0)}秒` : '']);
-  if (c.swell) t.push(['うねり', mx('sw') != null ? fx(mx('sw')) + '<i> m</i>' : '-', day.length && num(day[0][1].swd) ? `${dir16(day[0][1].swd)}から` : '']);
-  if (c.sst) t.push(['水温', mx('sst') != null ? fx(mx('sst')) + '<i> ℃</i>' : '-', '']);
-  if (c.temp) t.push(['気温', mx('tp') != null ? `${fx(mn('tp'), 0)}〜${fx(mx('tp'), 0)}<i> ℃</i>` : '-', mn('ft') != null ? `体感 最低${fx(mn('ft'), 0)}℃` : '']);
-  if (c.rain) { const s = vals('pr').reduce((a, b) => a + b, 0); t.push(['雨量（4〜19時）', day.length ? fx(s) + '<i> mm</i>' : '-', vals('sn').some(v => v > 0) ? '雪あり' : '']); }
-  if (c.pop) { const p = jmaPops(d), w = jmaWeekPop(d);
-    t.push(['降水確率（気象庁）', w != null ? esc(w) + '<i> %</i>' : '-', p ? p.map(([tt, v]) => `${Number(tt.slice(11, 13))}時 ${v === '' ? '-' : esc(v)}`).join('・') : w != null ? '1日の値' : '']); }
+  const rng = (k, d, u) => mx(k) == null ? '-' : (fx(mn(k), d) === fx(mx(k), d) ? fx(mx(k), d) : `${fx(mn(k), d)}〜${fx(mx(k), d)}`) + `<i> ${u}</i>`;
+  if (c.wind) t.push(['風速', rng('ws', 1, 'm/s')]);
+  if (c.gust) t.push(['突風', rng('g', 1, 'm/s')]);
+  if (c.wave) t.push(['波の高さ', rng('wv', 1, 'm')]);
+  if (c.swell) t.push(['うねり', rng('sw', 1, 'm')]);
+  if (c.sst) t.push(['水温', mx('sst') != null ? fx(mx('sst')) + '<i> ℃</i>' : '-']);
+  if (c.temp) t.push(['気温', rng('tp', 0, '℃')]);
+  if (c.rain) t.push(['雨量', all.length ? fx(vals('pr').reduce((a, b) => a + b, 0)) + '<i> mm</i>' : '-']);
+  if (c.pop) t.push(['降水確率', popNow(d)]);
   if (c.tide) {
-    const hi = td.ex.filter(e => e.hi), lo = td.ex.filter(e => !e.hi);
-    t.push(['満潮', hi.map(e => hm(e.t)).join(' ') || '-', hi.map(e => Math.round(e.v) + 'cm').join(' ')]);
-    t.push(['干潮', lo.map(e => hm(e.t)).join(' ') || '-', lo.map(e => Math.round(e.v) + 'cm').join(' ')]);
+    t.push(['満潮', td.ex.filter(e => e.hi).map(e => hm(e.t)).join(' ') || '-']);
+    t.push(['干潮', td.ex.filter(e => !e.hi).map(e => hm(e.t)).join(' ') || '-']);
   }
-  if (c.sun) t.push(['日の出・日の入り', `${sd.rise ? hm(sd.rise) : '-'}<i> / </i>${sd.set ? hm(sd.set) : '-'}`, sd.dawn ? `薄明 ${hm(sd.dawn)}〜${hm(sd.dusk)}` : '']);
-  if (c.mazume) t.push(['マズメ', `${hm(sd.m1[0])}<i>〜</i>${hm(sd.m1[1])}`, `夕 ${hm(sd.m2[0])}〜${hm(sd.m2[1])}`]);
-  if (c.moon) t.push(['月齢・潮名', `${tideName(age)}`, `月齢 ${age.toFixed(1)}`]);
-  if (c.pres) t.push(['気圧', mn('ps') != null ? `${fx(mn('ps'), 0)}〜${fx(mx('ps'), 0)}<i> hPa</i>` : '-', presTrend(day)]);
-  tiles.innerHTML = t.map(([a, b, i]) => `<div class="tile"><span>${a}</span><b>${b}</b>${i ? `<i>${i}</i>` : ''}</div>`).join('');
+  if (c.sun) t.push(['日の出・日の入り', `${sd.rise ? hm(sd.rise) : '-'}<i> / </i>${sd.set ? hm(sd.set) : '-'}`]);
+  if (c.mazume) t.push(['マズメ', `<i>朝</i>${hm(sd.m1[0])}<i> 夕</i>${hm(sd.m2[0])}`]);
+  if (c.moon) t.push(['潮', tideName(age)]);
+  if (c.pres) t.push(['気圧', rng('ps', 0, 'hPa')]);
+  tiles.innerHTML = t.map(([a, b]) => `<div class="tile"><span>${a}</span><b>${b}</b></div>`).join('');
 }
 function presTrend(day) {
   const v = day.filter(([, r]) => num(r.ps)); if (v.length < 2) return '';
@@ -717,101 +748,142 @@ function presTrend(day) {
   return Math.abs(dlt) < 1 ? '横ばい' : dlt > 0 ? `上がる（+${dlt.toFixed(0)}）` : `下がる（${dlt.toFixed(0)}）`;
 }
 
+// ===== 表示する時間の幅：選んだ日の0時〜翌日12時 =====
+const SPAN = 36;
+const dLabel = d => `${Number(d.slice(5, 7))}/${Number(d.slice(8))}（${WD[jst(day0(d)).getUTCDay()]}）`;
+function spanInfo(d) {
+  const b = day0(d), d2 = ymd(b + 26 * H);
+  return { b, d, d2, sd: sunDay(d), sd2: sunDay(d2) };
+}
+const sunAt = (t, S) => t < S.b + 24 * H ? S.sd : S.sd2;
+const isNight = (t, S) => { const s = sunAt(t, S); return s.rise && s.set && (t < s.rise || t > s.set); };
+const mzAt = (t, S) => { const s = sunAt(t, S); return t >= s.m1[0] && t <= s.m1[1] ? '朝マズメ' : t >= s.m2[0] && t <= s.m2[1] ? '夕マズメ' : ''; };
+function spanRows(S) {
+  const rows = wx[spot.id]; if (!rows) return null;
+  const out = [];
+  for (let i = 0; i <= SPAN; i++) {
+    const ms = S.b + i * H, k = `${ymd(ms)}T${String(jst(ms).getUTCHours()).padStart(2, '0')}:00`, r = rows[k];
+    if (r && num(r.ws)) out.push([i, r]);
+  }
+  return out;
+}
+const nowIdx = S => { const v = (Date.now() - S.b) / H; return v >= 0 && v < SPAN + 1 ? v : -1; };
+const noData = () => wxErr[spot.id] ? '予報を取得できませんでした' : wx[spot.id] ? 'この日の予報はまだありません' : '読み込み中…';
+const rangeTxt = S => `<b class="rng">${dLabel(S.d)} 0時〜${dLabel(S.d2)} 12時</b>`;
+
 // ===== 描画：1時間ごと =====
-function drawHourly(st, sd) {
-  const d = dates()[dayIdx], rows = dayRows(d);
-  hrDate.textContent = '';
-  if (!rows) { tw.innerHTML = `<p class="mut" style="padding:0 14px">${wxErr[spot.id] ? '予報を取得できませんでした。' : '読み込み中…'}</p>`; return; }
-  if (!rows.length) { tw.innerHTML = '<p class="mut" style="padding:0 14px">この日の予報はまだありません。</p>'; return; }
-  const b = day0(d), nowH = dayIdx === 0 ? jst(Date.now()).getUTCHours() : -1;
-  const tide = h => predict(st, b + h * H);
-  const tv = rows.map(([h]) => tide(h)), tlo = Math.min(...tv) - 10, thi = Math.max(...tv) + 5;
-  hrDate.textContent = `${Number(d.slice(5, 7))}/${Number(d.slice(8))}（${WD[jst(b).getUTCDay()]}）`;
-  const cls = h => { const t = b + h * H + H / 2; const c = [];
-    if (sd.rise && sd.set && (t < sd.rise || t > sd.set)) c.push('nt');
-    if ((t >= sd.m1[0] && t <= sd.m1[1]) || (t >= sd.m2[0] && t <= sd.m2[1])) c.push('mz');
-    if (h === nowH) c.push('nw'); return c.join(' '); };
-  const night = h => { const t = b + h * H + H / 2; return sd.rise && sd.set && (t < sd.rise || t > sd.set); };
+function drawHourly(st, S) {
+  const rows = spanRows(S);
+  hrDate.innerHTML = rangeTxt(S);
+  if (!rows || !rows.length) { tw.innerHTML = `<p class="mut" style="padding:0 14px">${noData()}。</p>`; return; }
+  const b = S.b, ni = nowIdx(S), nowI = ni >= 0 ? Math.floor(ni) : -1;
+  const tide = i => predict(st, b + i * H);
+  const tv = rows.map(([i]) => tide(i)), tlo = Math.min(...tv) - 10, thi = Math.max(...tv) + 5;
+  const cls = i => { const t = b + i * H + H / 2; const c = [];
+    if (isNight(t, S)) c.push('nt'); if (mzAt(t, S)) c.push('mz');
+    if (i === nowI) c.push('nw'); if (i === 24) c.push('dl'); return c.join(' '); };
+  const night = i => isNight(b + i * H + H / 2, S);
   const R = {
-    wx: ['天気', (h, r) => icon(r.wc, night(h)), 'ic'],
-    temp: ['気温<small>℃</small>', (h, r) => `<b>${fx(r.tp, 0)}°</b>`],
-    feel: ['体感<small>℃</small>', (h, r) => fx(r.ft, 0)],
-    precip: ['降水量<small>mm</small>', (h, r) => num(r.pr) && r.pr > 0 ? `<span class="rain">${fx(r.pr)}</span>` : '<span class="mut">·</span>', (h, r) => num(r.pr) && r.pr > 0 ? `background-image:linear-gradient(to top,rgba(79,179,255,.3) ${Math.min(100, r.pr * 20)}%,transparent 0)` : ''],
-    pop: ['降水確率<small>%</small>', (h, r) => num(r.pop) ? fx(r.pop, 0) : '-', (h, r) => num(r.pop) ? `background-image:linear-gradient(to top,rgba(79,179,255,.22) ${r.pop}%,transparent 0)` : ''],
-    cloud: ['雲量<small>%</small>', (h, r) => fx(r.cc, 0)],
-    wdir: ['風向', (h, r) => `${arrow(r.wd)}<span class="dirt">${dir16(r.wd)}</span>`, 'ic'],
-    ws: ['風速<small>m/s</small>', (h, r) => { const t = cfg.th; return `<span class="chip k${r.ws < t.ws0 ? 0 : r.ws < t.ws1 ? 1 : 2}">${fx(r.ws)}</span>`; }],
-    gust: ['突風<small>m/s</small>', (h, r) => { if (!num(r.g)) return '-'; const t = cfg.th; return `<span class="chip k${r.g < t.g0 ? 0 : r.g < t.g1 ? 1 : 2}">${fx(r.g)}</span>`; }],
-    wave: ['波<small>m</small>', (h, r) => { if (!num(r.wv)) return '-'; const t = cfg.th; return `<span class="chip k${r.wv < t.wv0 ? 0 : r.wv < t.wv1 ? 1 : 2}">${fx(r.wv)}</span>`; }],
-    wper: ['波の周期<small>秒</small>', (h, r) => fx(r.wvp, 0)],
-    wvdir: ['波の向き', (h, r) => arrow(r.wvd)],
-    swell: ['うねり<small>m</small>', (h, r) => num(r.sw) ? `${fx(r.sw)}<span class="mut" style="font-size:10px"> ${fx(r.swp, 0)}秒</span>` : '-'],
-    tide: ['潮位<small>cm</small>', h => Math.round(tide(h)), h => `background-image:linear-gradient(to top,rgba(63,184,217,.3) ${Math.max(4, Math.min(100, (tide(h) - tlo) / (thi - tlo) * 100))}%,transparent 0)`],
-    tmove: ['潮の動き', h => { const v = tide(h + 1) - tide(h); return `<span class="${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '↑' : '↓'}${Math.abs(v).toFixed(0)}</span>`; }],
-    pres: ['気圧<small>hPa</small>', (h, r) => fx(r.ps, 0)],
-    hum: ['湿度<small>%</small>', (h, r) => fx(r.hu, 0)],
-    vis: ['見通し<small>km</small>', (h, r) => num(r.vis) ? (r.vis >= 10000 ? '10+' : (r.vis / 1000).toFixed(1)) : '-'],
-    judge: ['判定', (h, r) => { const l = level(r); return l == null ? '-' : `<span class="lv bg${l}">${LV[l]}</span>`; }],
+    wx: ['天気', (i, r) => icon(r.wc, night(i)), 'ic'],
+    temp: ['気温<small>℃</small>', (i, r) => `<b>${fx(r.tp, 0)}°</b>`],
+    feel: ['体感<small>℃</small>', (i, r) => fx(r.ft, 0)],
+    precip: ['降水量<small>mm</small>', (i, r) => num(r.pr) && r.pr > 0 ? `<span class="rain">${fx(r.pr)}</span>` : '<span class="mut">·</span>', (i, r) => num(r.pr) && r.pr > 0 ? `background-image:linear-gradient(to top,rgba(79,179,255,.3) ${Math.min(100, r.pr * 20)}%,transparent 0)` : ''],
+    pop: ['降水確率<small>%</small>', (i, r) => num(r.pop) ? fx(r.pop, 0) : '-', (i, r) => num(r.pop) ? `background-image:linear-gradient(to top,rgba(79,179,255,.22) ${r.pop}%,transparent 0)` : ''],
+    cloud: ['雲量<small>%</small>', (i, r) => fx(r.cc, 0)],
+    wdir: ['風向', (i, r) => `${arrow(r.wd)}<span class="dirt">${dir16(r.wd)}</span>`, 'ic'],
+    ws: ['風速<small>m/s</small>', (i, r) => { const t = cfg.th; return `<span class="chip k${r.ws < t.ws0 ? 0 : r.ws < t.ws1 ? 1 : 2}">${fx(r.ws)}</span>`; }],
+    gust: ['突風<small>m/s</small>', (i, r) => { if (!num(r.g)) return '-'; const t = cfg.th; return `<span class="chip k${r.g < t.g0 ? 0 : r.g < t.g1 ? 1 : 2}">${fx(r.g)}</span>`; }],
+    wave: ['波<small>m</small>', (i, r) => { if (!num(r.wv)) return '-'; const t = cfg.th; return `<span class="chip k${r.wv < t.wv0 ? 0 : r.wv < t.wv1 ? 1 : 2}">${fx(r.wv)}</span>`; }],
+    wper: ['波の周期<small>秒</small>', (i, r) => fx(r.wvp, 0)],
+    wvdir: ['波の向き', (i, r) => arrow(r.wvd)],
+    swell: ['うねり<small>m</small>', (i, r) => num(r.sw) ? `${fx(r.sw)}<span class="mut" style="font-size:10px"> ${fx(r.swp, 0)}秒</span>` : '-'],
+    tide: ['潮位<small>cm</small>', i => Math.round(tide(i)), i => `background-image:linear-gradient(to top,rgba(63,184,217,.3) ${Math.max(4, Math.min(100, (tide(i) - tlo) / (thi - tlo) * 100))}%,transparent 0)`],
+    tmove: ['潮の動き', i => { const v = tide(i + 1) - tide(i); return `<span class="${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '↑' : '↓'}${Math.abs(v).toFixed(0)}</span>`; }],
+    pres: ['気圧<small>hPa</small>', (i, r) => fx(r.ps, 0)],
+    hum: ['湿度<small>%</small>', (i, r) => fx(r.hu, 0)],
+    vis: ['見通し<small>km</small>', (i, r) => num(r.vis) ? (r.vis >= 10000 ? '10+' : (r.vis / 1000).toFixed(1)) : '-'],
+    judge: ['判定', (i, r) => { const l = level(r); return l == null ? '-' : `<span class="lv bg${l}">${LV[l]}</span>`; }],
   };
-  let html = `<table class="ht"><tbody><tr class="hh"><th>時刻</th>${rows.map(([h]) => {
-    const t = b + h * H + H / 2, mz = (t >= sd.m1[0] && t <= sd.m1[1]) ? '朝マズメ' : (t >= sd.m2[0] && t <= sd.m2[1]) ? '夕マズメ' : '';
-    return `<td class="${cls(h)}" data-h="${h}">${mz ? `<span class="tag">${mz}</span>` : h === nowH ? '<span class="ntag">いま</span>' : ''}${h}時</td>`; }).join('')}</tr>`;
+  const n1 = rows.filter(([i]) => i < 24).length, n2 = rows.length - n1;
+  let html = `<table class="ht"><tbody><tr class="dr"><th></th>${n1 ? `<td colspan="${n1}" class="dt"><span>${dLabel(S.d)}</span></td>` : ''}${n2 ? `<td colspan="${n2}" class="dt d2 dl"><span>${dLabel(S.d2)}</span></td>` : ''}</tr>`;
+  html += `<tr class="hh"><th>時刻</th>${rows.map(([i]) => { const mz = mzAt(b + i * H + H / 2, S);
+    return `<td class="${cls(i)}" data-h="${i}">${mz ? `<span class="tag">${mz}</span>` : i === nowI ? '<span class="ntag">いま</span>' : ''}${i % 24}時</td>`; }).join('')}</tr>`;
   for (const [k] of ITEMS.row) {
     if (!cfg.row[k]) continue;
     const [lab, fn, x] = R[k], rc = typeof x === 'string' ? x : '', bg = typeof x === 'function' ? x : null;
-    html += `<tr class="${rc}"><th>${lab}</th>${rows.map(([h, r]) => { const st = bg ? bg(h, r) : ''; return `<td class="${cls(h)}"${st ? ` style="${st}"` : ''}>${fn(h, r)}</td>`; }).join('')}</tr>`;
+    html += `<tr class="${rc}"><th>${lab}</th>${rows.map(([i, r]) => { const sty = bg ? bg(i, r) : ''; return `<td class="${cls(i)}"${sty ? ` style="${sty}"` : ''}>${fn(i, r)}</td>`; }).join('')}</tr>`;
   }
   tw.innerHTML = html + '</tbody></table>';
-  const tgt = tw.querySelector(`td[data-h="${nowH >= 0 ? nowH : 4}"]`), th = tw.querySelector('th');
-  if (tgt && th) tw.scrollLeft = tgt.offsetLeft - th.offsetWidth - (nowH >= 0 ? 60 : 0);
+  const tgt = tw.querySelector(`td[data-h="${nowI >= 0 ? nowI : 4}"]`), th = tw.querySelector('tr.hh th');
+  if (tgt && th) tw.scrollLeft = tgt.offsetLeft - th.offsetWidth - (nowI >= 0 ? 60 : 0);
 }
 
-// ===== 描画：風グラフ =====
-function drawWindChart(sd) {
-  const d = dates()[dayIdx], rows = dayRows(d) || [], svg = wSvg;
-  const W = svg.clientWidth || 340, Hh = svg.clientHeight || 200, L = 28, Rr = 6, T = 10, B = 40;
-  if (!rows.length) { svg.innerHTML = `<text x="${W/2}" y="${Hh/2}" fill="#8ba3b1" font-size="13" text-anchor="middle">${wxErr[spot.id] ? '予報を取得できませんでした' : wx[spot.id] ? 'この日の予報はまだありません' : '読み込み中…'}</text>`; return; }
-  const b = day0(d), vmax = Math.max(cfg.th.g1 + 2, ...rows.map(([, r]) => Math.max(r.ws, num(r.g) ? r.g : 0)));
-  const top = Math.ceil(vmax / 5) * 5, x = h => L + h / 24 * (W - L - Rr), y = v => T + (top - v) / top * (Hh - T - B), bw = (W - L - Rr) / 24;
+// ===== グラフ共通：夜・マズメの帯と日付の区切り =====
+function bands(S, X, y0, y1) {
   let s = '';
-  s += bands(sd, b, x, T, Hh - B);
-  for (let v = 0; v <= top; v += 5) s += `<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="#1f3646"/><text x="${L-5}" y="${y(v)+4}" font-size="10" fill="#8ba3b1" text-anchor="end">${v}</text>`;
+  const rect = (a, c, fill, op) => { const xa = X(Math.max(S.b, a)), xc = X(Math.min(S.b + SPAN * H, c)); if (xc > xa) s += `<rect x="${xa}" y="${y0}" width="${xc - xa}" height="${y1 - y0}" fill="${fill}" opacity="${op}"/>`; };
+  const A = S.sd, B2 = S.sd2;
+  if (A.rise) rect(S.b, A.rise, '#000', .25);
+  if (A.set && B2.rise) rect(A.set, B2.rise, '#000', .25);
+  if (B2.set) rect(B2.set, S.b + SPAN * H, '#000', .25);
+  [A.m1, A.m2, B2.m1, B2.m2].forEach(m => rect(m[0], m[1], '#ffb347', .1));
+  return s;
+}
+function dayMark(S, X, y0, y1) {
+  const x1 = X(S.b), x2 = X(S.b + 24 * H);
+  return `<line x1="${x2}" x2="${x2}" y1="${y0 - 18}" y2="${y1}" stroke="#5d7584" stroke-width="1.5"/>
+    <text x="${x1 + 4}" y="${y0 - 6}" font-size="13" font-weight="800" fill="#e4eef3">${dLabel(S.d)}</text>
+    <text x="${x2 + 5}" y="${y0 - 6}" font-size="13" font-weight="800" fill="#e4eef3">${dLabel(S.d2)}</text>`;
+}
+const timeAxis = (S, X, y, W) => { let s = ''; const step = W < 520 ? 6 : 3;
+  for (let i = 0; i <= SPAN; i += step) s += `<text x="${X(S.b + i * H)}" y="${y}" font-size="12" fill="#8ba3b1" text-anchor="middle">${i % 24}時</text>`; return s; };
+
+// ===== 描画：風グラフ =====
+function drawWindChart(S) {
+  const rows = spanRows(S) || [], svg = wSvg;
+  wDate.innerHTML = rangeTxt(S);
+  const W = svg.clientWidth || 340, Hh = svg.clientHeight || 260, L = 30, Rr = 14, T = 30, B = 46;
+  if (!rows.length) { svg.innerHTML = `<text x="${W/2}" y="${Hh/2}" fill="#8ba3b1" font-size="13" text-anchor="middle">${noData()}</text>`; return; }
+  const vmax = Math.max(cfg.th.g1 + 2, ...rows.map(([, r]) => Math.max(r.ws, num(r.g) ? r.g : 0)));
+  const top = Math.ceil(vmax / 5) * 5, pw = W - L - Rr, X = t => L + (t - S.b) / H / SPAN * pw, xc = i => X(S.b + i * H), y = v => T + (top - v) / top * (Hh - T - B), bw = pw / SPAN;
+  let s = bands(S, X, T, Hh - B);
+  for (let v = 0; v <= top; v += 5) s += `<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="#1f3646"/><text x="${L-5}" y="${y(v)+4}" font-size="12" fill="#8ba3b1" text-anchor="end">${v}</text>`;
   [['ws0','#35c98a'],['ws1','#f0b429']].forEach(([k, c]) => s += `<line x1="${L}" x2="${W-Rr}" y1="${y(cfg.th[k])}" y2="${y(cfg.th[k])}" stroke="${c}" stroke-dasharray="4 4" opacity=".6"/>`);
   const t = cfg.th, col = v => v < t.ws0 ? '#35c98a' : v < t.ws1 ? '#f0b429' : '#ff5f57';
-  rows.forEach(([h, r]) => s += `<rect x="${x(h) + bw * .15}" y="${y(r.ws)}" width="${bw * .7}" height="${Math.max(0, y(0) - y(r.ws))}" rx="2" fill="${col(r.ws)}" opacity=".85"/>`);
-  const gp = rows.filter(([, r]) => num(r.g)).map(([h, r], i) => `${i ? 'L' : 'M'}${(x(h) + bw / 2).toFixed(1)},${y(r.g).toFixed(1)}`).join('');
-  if (gp) s += `<path d="${gp}" fill="none" stroke="#e4eef3" stroke-width="1.6" opacity=".85"/>`;
-  rows.forEach(([h, r]) => { if (h % (W < 420 ? 3 : 2) === 0) s += `<g transform="translate(${x(h) + bw / 2},${Hh - B + 14}) rotate(${r.wd + 180})"><path d="M0 -6 L4 4 L0 1 L-4 4 Z" fill="#8ba3b1"/></g><text x="${x(h) + bw / 2}" y="${Hh - 6}" font-size="10" fill="#8ba3b1" text-anchor="middle">${h}</text>`; });
-  const nowH = dayIdx === 0 ? (Date.now() - b) / H : -1;
-  if (nowH >= 0 && nowH < 24) s += `<line x1="${x(nowH)}" x2="${x(nowH)}" y1="${T}" y2="${Hh - B}" stroke="#3fb8d9" stroke-width="1.5"/>`;
+  rows.forEach(([i, r]) => s += `<rect x="${xc(i) - bw * .38}" y="${y(r.ws)}" width="${bw * .76}" height="${Math.max(0, y(0) - y(r.ws))}" rx="1.5" fill="${col(r.ws)}" opacity=".85"/>`);
+  const gr = rows.filter(([, r]) => num(r.g));
+  if (gr.length) s += `<path d="${gr.map(([i, r], k) => `${k ? 'L' : 'M'}${xc(i).toFixed(1)},${y(r.g).toFixed(1)}`).join('')}" fill="none" stroke="#e4eef3" stroke-width="2" opacity=".9"/>` + gr.map(([i, r]) => `<circle cx="${xc(i)}" cy="${y(r.g)}" r="2" fill="#e4eef3"/>`).join('');
+  rows.forEach(([i, r]) => { if (i % 3 === 0) s += `<g transform="translate(${xc(i)},${Hh - B + 16}) rotate(${r.wd + 180})"><path d="M0 -7 L4.5 4.5 L0 1.5 L-4.5 4.5 Z" fill="#c9d8df"/></g>`; });
+  s += timeAxis(S, X, Hh - 6, W);
+  [rows.filter(([i]) => i < 24), rows.filter(([i]) => i >= 24)].forEach(g => { if (!g.length) return;
+    const m = g.reduce((a, c) => c[1].ws > a[1].ws ? c : a);
+    s += `<text x="${xc(m[0])}" y="${y(m[1].ws) - 6}" font-size="12" font-weight="800" fill="#e4eef3" text-anchor="middle">${fx(m[1].ws)}</text>`; });
+  s += dayMark(S, X, T, Hh - B);
+  const ni = nowIdx(S);
+  if (ni >= 0) s += `<line x1="${X(Date.now())}" x2="${X(Date.now())}" y1="${T}" y2="${Hh - B}" stroke="#3fb8d9" stroke-width="1.5"/>`;
   svg.innerHTML = s;
-}
-function bands(sd, b, x, y0, y1) {
-  let s = '';
-  const X = t => x(Math.min(24, Math.max(0, (t - b) / H)));
-  if (sd.rise) s += `<rect x="${X(b)}" y="${y0}" width="${X(sd.rise) - X(b)}" height="${y1 - y0}" fill="#000" opacity=".25"/>`;
-  if (sd.set) s += `<rect x="${X(sd.set)}" y="${y0}" width="${X(b + 24 * H) - X(sd.set)}" height="${y1 - y0}" fill="#000" opacity=".25"/>`;
-  [sd.m1, sd.m2].forEach(m => s += `<rect x="${X(m[0])}" y="${y0}" width="${X(m[1]) - X(m[0])}" height="${y1 - y0}" fill="#ffb347" opacity=".1"/>`);
-  return s;
 }
 
 // ===== 描画：潮位 =====
-function drawTide(st, td, sd) {
-  const d = dates()[dayIdx], svg = tSvg;
-  tideSt.textContent = `${spot.tide}の潮位表で計算`;
-  hl.innerHTML = td.ex.map(e => `<span><span class="tg">${e.hi ? '満潮' : '干潮'}</span><em>${hm(e.t)}</em> ${Math.round(e.v)}cm</span>`).join('');
-  const W = svg.clientWidth || 340, Hh = svg.clientHeight || 200, L = 32, Rr = 6, T = 14, B = 22;
-  const vs = td.pts.map(p => p[1]), lo = Math.floor((Math.min(...vs) - 10) / 20) * 20, hi = Math.ceil((Math.max(...vs) + 10) / 20) * 20;
-  const b = day0(d), x = h => L + h / 24 * (W - L - Rr), xt = t => x((t - b) / H), y = v => T + (hi - v) / (hi - lo) * (Hh - T - B);
-  let s = bands(sd, b, x, T, Hh - B);
-  for (let v = lo; v <= hi; v += 40) s += `<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="#1f3646"/><text x="${L-5}" y="${y(v)+4}" font-size="10" fill="#8ba3b1" text-anchor="end">${v}</text>`;
-  for (let h = 0; h <= 24; h += 3) s += `<text x="${x(h)}" y="${Hh-6}" font-size="10" fill="#8ba3b1" text-anchor="middle">${h}</text>`;
-  const path = td.pts.map((p, i) => `${i ? 'L' : 'M'}${xt(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join('');
+function drawTide(st, S) {
+  const svg = tSvg, td = tideDay(st, S.d, SPAN);
+  const nxt = e => e.t >= S.b + 24 * H;
+  hl.innerHTML = td.ex.map(e => `<span${nxt(e) ? ' class="nx"' : ''}><span class="tg">${nxt(e) ? '翌 ' : ''}${e.hi ? '満潮' : '干潮'}</span><em>${hm(e.t)}</em> ${Math.round(e.v)}cm</span>`).join('');
+  const W = svg.clientWidth || 340, Hh = svg.clientHeight || 260, L = 34, Rr = 14, T = 30, B = 24;
+  const vs = td.pts.map(p => p[1]), lo = Math.floor((Math.min(...vs) - 10) / 20) * 20, hi = Math.ceil((Math.max(...vs) + 20) / 20) * 20;
+  const X = t => L + (t - S.b) / H / SPAN * (W - L - Rr), y = v => T + (hi - v) / (hi - lo) * (Hh - T - B);
+  let s = bands(S, X, T, Hh - B);
+  for (let v = lo; v <= hi; v += 40) s += `<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="#1f3646"/><text x="${L-5}" y="${y(v)+4}" font-size="12" fill="#8ba3b1" text-anchor="end">${v}</text>`;
+  s += timeAxis(S, X, Hh - 6, W);
+  const path = td.pts.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join('');
   s += `<defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fb8d9" stop-opacity=".45"/><stop offset="1" stop-color="#3fb8d9" stop-opacity=".02"/></linearGradient></defs>`;
-  s += `<path d="${path}L${x(24)},${Hh-B}L${L},${Hh-B}Z" fill="url(#tg)"/><path d="${path}" fill="none" stroke="#3fb8d9" stroke-width="2.5"/>`;
-  td.ex.forEach(e => s += `<circle cx="${xt(e.t)}" cy="${y(e.v)}" r="4.5" fill="${e.hi ? '#3fb8d9' : '#0f1e28'}" stroke="#3fb8d9" stroke-width="2"/><text x="${xt(e.t)}" y="${e.hi ? y(e.v) - 9 : y(e.v) + 16}" font-size="10" fill="#c9d8df" text-anchor="middle">${hm(e.t)}</text>`);
+  s += `<path d="${path}L${X(S.b + SPAN * H)},${Hh-B}L${L},${Hh-B}Z" fill="url(#tg)"/><path d="${path}" fill="none" stroke="#3fb8d9" stroke-width="3"/>`;
+  td.ex.forEach(e => s += `<circle cx="${X(e.t)}" cy="${y(e.v)}" r="4.5" fill="${e.hi ? '#3fb8d9' : '#0f1e28'}" stroke="#3fb8d9" stroke-width="2"/><text x="${X(e.t)}" y="${e.hi ? y(e.v) - 10 : y(e.v) + 18}" font-size="12" font-weight="700" fill="#e4eef3" text-anchor="middle">${hm(e.t)}</text>`);
+  s += dayMark(S, X, T, Hh - B);
   const now = Date.now();
-  if (now >= b && now < b + 24 * H) { const v = predict(st, now); s += `<line x1="${xt(now)}" x2="${xt(now)}" y1="${T}" y2="${Hh-B}" stroke="#ff5f57" stroke-dasharray="3 3"/><circle cx="${xt(now)}" cy="${y(v)}" r="5" fill="#ff5f57"/>`; tideSt.innerHTML = `<span style="color:#ff8a80">今 ${Math.round(v)}cm（${predict(st, now + 6e5) >= v ? '上げ' : '下げ'}）</span>　${spot.tide}の潮位表で計算`; }
+  tideSt.innerHTML = rangeTxt(S);
+  if (nowIdx(S) >= 0) { const v = predict(st, now); s += `<line x1="${X(now)}" x2="${X(now)}" y1="${T}" y2="${Hh-B}" stroke="#ff5f57" stroke-dasharray="3 3"/><circle cx="${X(now)}" cy="${y(v)}" r="5" fill="#ff5f57"/>`;
+    tideNow.innerHTML = `今 <b>${Math.round(v)}cm</b>（${predict(st, now + 6e5) >= v ? '上げ' : '下げ'}）`; } else tideNow.textContent = '';
   svg.innerHTML = s;
 }
 
@@ -851,9 +923,10 @@ function render() {
   const d = dates()[dayIdx], st = STATIONS[spot.tide], td = tideDay(st, d), sd = sunDay(d);
   applyScale(); applySections(); drawTabs(); drawDays();
   if (cfg.sec.summary) drawSummary(td, sd);
-  if (cfg.sec.hourly) drawHourly(st, sd);
-  if (cfg.sec.windchart) drawWindChart(sd);
-  if (cfg.sec.tide) drawTide(st, td, sd);
+  const S = spanInfo(d);
+  if (cfg.sec.hourly) drawHourly(st, S);
+  if (cfg.sec.windchart) drawWindChart(S);
+  if (cfg.sec.tide) drawTide(st, S);
   if (cfg.sec.jma) drawJma();
   drawSrc();
 }
@@ -863,11 +936,11 @@ async function setSpot(sp) {
 }
 tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSpot(SPOTS.find(s => s.id === b.dataset.id)); });
 areas.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a; setSpot(lastByArea[a] || SPOTS.find(s => s.area === a)); });
-days.addEventListener('click', e => { const b = e.target.closest('.day'); if (!b) return; dayIdx = +b.dataset.i; render(); });
+days.addEventListener('click', e => { const b = e.target.closest('.day,.dm'); if (!b) return; dayIdx = +b.dataset.i; render(); });
 
 // ===== 設定画面 =====
 const BLOCKS = [
-  { id:'week', title:'日付の欄', where:'いちばん上、日付を選ぶところ', g:'week' },
+  { id:'week', title:'日付の欄（くわしく）', where:'いちばん上の日付。オフのときは日付だけの小さいボタンになります', g:'week' },
   { id:'summary', title:'まとめ', where:'日付のすぐ下のカード', g:'tile' },
   { id:'hourly', title:'1時間ごと', where:'時間ごとの表（中身＝表の行）', g:'row' },
   { id:'windchart', title:'風の変化グラフ', where:'風速と突風の棒グラフ' },
@@ -902,7 +975,7 @@ shBody.addEventListener('change', e => {
 const openSheet = blk => { drawSheet(); drawSrc(); sheet.hidden = false; const el = blk && document.getElementById('blk-' + blk);
   if (el) { el.scrollIntoView({ block: 'start' }); el.classList.add('flash'); } else shBody.parentElement.scrollTop = 0; };
 document.addEventListener('click', e => { const b = e.target.closest('.eb'); if (b) openSheet(b.dataset.blk); });
-moreBtns.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cfg.sec[b.dataset.k] = true; saveCfg(); render(); document.getElementById('sec-' + b.dataset.k).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+moreBtns.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cfg.sec[b.dataset.k] = true; saveCfg(); render(); (document.getElementById('sec-' + b.dataset.k) || days).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 const closeSheet = () => { sheet.hidden = true; if (cfg.sec.radar) drawMap(); };
 setBtn.addEventListener('click', () => openSheet());
 zmBtn.addEventListener('click', () => openSheet('scale'));
@@ -974,7 +1047,7 @@ play.addEventListener('click', () => {
 });
 
 // ===== 起動 =====
-const ro = new ResizeObserver(() => { const d = dates()[dayIdx]; const sd = sunDay(d); if (cfg.sec.windchart) drawWindChart(sd); if (cfg.sec.tide) drawTide(STATIONS[spot.tide], tideDay(STATIONS[spot.tide], d), sd); });
+const ro = new ResizeObserver(() => { const S = spanInfo(dates()[dayIdx]); if (cfg.sec.windchart) drawWindChart(S); if (cfg.sec.tide) drawTide(STATIONS[spot.tide], S); });
 ro.observe(wSvg); ro.observe(tSvg);
 const rm = new ResizeObserver(() => drawMap()); rm.observe(map);
 render();
