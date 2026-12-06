@@ -9,8 +9,82 @@
   "桂島",
   "亘理"
  ],
- "history": [],
- "checked": "2026-12-06T23:56+09:00",
- "error": "取得できませんでした: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1081)>",
- "debug": ""
+ "history": [
+  {
+   "date": "2026-12-06",
+   "st": "気仙沼",
+   "t10": null,
+   "t15": null
+  },
+  {
+   "date": "2026-12-06",
+   "st": "歌津",
+   "t10": null,
+   "t15": null
+  },
+  {
+   "date": "2026-12-06",
+   "st": "江島",
+   "t10": null,
+   "t15": null
+  },
+  {
+   "date": "2026-12-06",
+   "st": "田代島",
+   "t10": null,
+   "t15": null
+  },
+  {
+   "date": "2026-12-06",
+   "st": "佐須浜",
+   "t10": null,
+   "t15": null
+  },
+  {
+   "date": "2026-12-06",
+   "st": "桂島",
+   "t10": null,
+   "t15": null
+  },
+  {
+   "date": "2026-12-06",
+   "st": "亘理",
+   "t10": null,
+   "t15": null
+  }
+ ],
+ "checked": "2026-12-06T23:58+09:00",
+ "latest": {
+  "date": "2026-12-06",
+  "values": {
+   "気仙沼": {
+    "10": null,
+    "15": null
+   },
+   "歌津": {
+    "10": null,
+    "15": null
+   },
+   "江島": {
+    "10": null,
+    "15": null
+   },
+   "田代島": {
+    "10": null,
+    "15": null
+   },
+   "佐須浜": {
+    "10": null,
+    "15": null
+   },
+   "桂島": {
+    "10": null,
+    "15": null
+   },
+   "亘理": {
+    "10": null,
+    "15": null
+   }
+  }
+ }
 }
