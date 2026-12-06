@@ -94,12 +94,14 @@ def main():
     now = datetime.datetime.now(JST)
     data['checked'] = now.isoformat(timespec='minutes')
     try:
-        text = to_text(fetch(URL))
+        raw_html = fetch(URL)
+        text = to_text(raw_html)
         date, vals = parse(text)
     except Exception as e:
         data['error'] = f'取得できませんでした: {e}'
-        date, vals, text = None, None, ''
-    if vals and len(vals) >= 4:
+        date, vals, text, raw_html = None, None, '', ''
+    ok = vals and sum(1 for v in vals.values() if v['10'] is not None or v['15'] is not None) >= 3
+    if ok:
         date = date or now.strftime('%Y-%m-%d')
         data.pop('error', None)
         data.pop('debug', None)
@@ -113,6 +115,12 @@ def main():
         data.setdefault('error', '表を読み取れませんでした')
         i = text.find('定地水温')
         data['debug'] = text[max(0, i - 200): i + 1500] if text else ''
+        try:
+            j = raw_html.find('江島')
+            data['debug_html'] = raw_html[max(0, j - 3000): j + 3000]
+            data['debug_links'] = sorted(set(re.findall(r'(?:src|href)=["\']([^"\']+)', raw_html)))[:200]
+        except Exception:
+            pass
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8') as fp:
         json.dump(data, fp, ensure_ascii=False, indent=1)
