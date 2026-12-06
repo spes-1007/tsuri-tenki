@@ -143,6 +143,7 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 #sec-windchart,#sec-tide{padding:14px 0 12px}
 #sec-windchart h2,#sec-tide h2,#sec-tide .hl,.tnow,.wleg{padding:0 14px}
 .rng{font-size:14px;color:var(--ink);font-weight:700;white-space:nowrap}
+.tob{color:#ffd36b;margin-left:10px;white-space:nowrap}.tob b{font-size:16px}
 .tnow{margin:-4px 0 0;font-size:14px;color:#ff8a80;min-height:0}.tnow:empty{display:none}.tnow b{font-size:18px}
 .wleg{display:flex;gap:14px;font-size:12px;color:var(--sub);margin:4px 0 0}.wleg i{display:inline-block;width:12px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
 .hl .nx{opacity:.75}
@@ -273,6 +274,7 @@ html{scroll-padding-top:150px}
 <details class="blk memo"><summary>計算のしかたのメモ</summary>
 <p>判定：平均風速で決める（設定で突風・波も足せる）。</p>
 <p>※参考：粗いモデルや推定から出しているので、目安として見る値。突風＝ECMWF（約9km）の突風率×気象庁の平均風速（1.2〜2.0倍）。波・うねり・水温＝世界全体用の海のモデルで、入り江の中は外海の値に近くなりがち。1時間ごとの降水確率・見通し＝GFS（約25km）。まとめの降水確率は気象庁の値。</p>
+<p>実際の潮位（黄色の線）：気象庁の潮位観測情報（石巻・鮎川）。5分ごとの平均。観測の基準を計算潮位にそろえて描いているので、黄色と青の差が、気圧や風で潮が上下している分。</p>
 <p>釣り場の位置：国土地理院の住所検索の代表点。風と天気の予報は約5km四方ごと。</p>
 <p>潮位：気象庁の調和定数から計算した天文潮位（潮位表基準面から。気圧・風の影響なし）。石巻は主要4分潮から補正。</p>
 <p>潮名：月齢（計算値）からの目安。日の出・日の入り：計算値（誤差1〜2分）。マズメ：日の出・日の入りの前後1時間。</p>
@@ -461,8 +463,8 @@ const AREAS = ['雄勝','女川','牡鹿','石巻'];
 const lastByArea = {};
 const AYH = parse(AY_HARM);
 const STATIONS = {
-  '鮎川': { z0:88, lon:141 + 30/60 + 19/3600, harm:AYH },
-  '石巻': { z0:90, lon:141 + 16/60, harm:derive(AYH, { M2:{H:32.92,k:114.57}, S2:{H:15.37,k:149.44}, K1:{H:24.26,k:169.43}, O1:{H:19.54,k:152.87} }) },
+  '鮎川': { code:'113431', z0:88, lon:141 + 30/60 + 19/3600, harm:AYH },
+  '石巻': { code:'113404', z0:90, lon:141 + 16/60, harm:derive(AYH, { M2:{H:32.92,k:114.57}, S2:{H:15.37,k:149.44}, K1:{H:24.26,k:169.43}, O1:{H:19.54,k:152.87} }) },
 };
 
 // ===== 設定（表示項目と判定基準） =====
@@ -650,6 +652,31 @@ async function loadWx(sp) {
   }
   wx[sp.id] = rows; delete wxErr[sp.id]; delete wxStale[sp.id];
   saveCache(cacheKey(sp.id), rows);
+}
+// ===== 実際の潮位（気象庁の潮位観測情報。15秒ごと、約5分おきに更新） =====
+// 観測値は東京湾平均海面(TP)基準なので、気象庁の天文潮位(観測−偏差)と計算潮位の差の中央値で、計算潮位と同じ基準にそろえる
+const obs = {};
+async function loadObs(name, force) {
+  const st = STATIONS[name], o = obs[name];
+  if (!st || !st.code) return;
+  if (o && !force && Date.now() - o.at < 10 * 60e3) return;
+  try {
+    const j = await getJSON(`https://www.jma.go.jp/bosai/tidelevel/data/tide/tide_obs_${ymd(Date.now()).replace(/-/g, '')}_${st.code}.json`);
+    const t0 = Date.parse(j.time), dt = (j.interval || 15) * 1e3, tide = j.tide || [], dep = j.departure || [];
+    const pts = [], offs = [];
+    for (let i = 0; i < tide.length; i += 20) {            // 5分ごとの平均
+      let sv = 0, sd = 0, n = 0;
+      for (let k = i; k < Math.min(i + 20, tide.length); k++) if (num(tide[k]) && num(dep[k])) { sv += tide[k]; sd += dep[k]; n++; }
+      if (!n) continue;
+      const t = t0 + (i + (n - 1) / 2) * dt, v = sv / n;
+      pts.push([t, v]); offs.push(predict(st, t) - (v - sd / n));
+    }
+    if (pts.length < 3) { obs[name] = { at: Date.now(), pts: [] }; return; }   // 日付が変わった直後はまだ少ない
+    offs.sort((a, b) => a - b);
+    const off = offs[offs.length >> 1];
+    obs[name] = { at: Date.now(), pts: pts.map(([t, v]) => [t, v + off]) };
+    srcSt['実際の潮位'] = true;
+  } catch (e) { if (!o) obs[name] = { at: Date.now(), pts: [] }; srcSt['実際の潮位'] = false; }
 }
 async function loadJma() {
   try { jmaFc = await getJSON('https://www.jma.go.jp/bosai/forecast/data/forecast/040000.json'); srcSt['気象庁の予報'] = true; saveCache('jma', jmaFc); }
@@ -907,8 +934,19 @@ function drawTide(st, S) {
   s += dayMark(S, X, T, Hh - B);
   const now = Date.now();
   tideSt.innerHTML = rangeTxt(S);
+  const op = (obs[spot.tide]?.pts || []).filter(p => p[0] >= S.b && p[0] <= S.b + SPAN * H && p[0] <= now + 6e5);
+  if (op.length > 1) {
+    s += `<path d="${op.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join('')}" fill="none" stroke="#ffd36b" stroke-width="2"/>`;
+    const lp = op[op.length - 1]; s += `<circle cx="${X(lp[0])}" cy="${y(lp[1])}" r="3.5" fill="#ffd36b"/>`;
+  }
   if (nowIdx(S) >= 0) { const v = predict(st, now); s += `<line x1="${X(now)}" x2="${X(now)}" y1="${T}" y2="${Hh-B}" stroke="#ff5f57" stroke-dasharray="3 3"/><circle cx="${X(now)}" cy="${y(v)}" r="5" fill="#ff5f57"/>`;
-    tideNow.innerHTML = `今 <b>${Math.round(v)}cm</b>（${predict(st, now + 6e5) >= v ? '上げ' : '下げ'}）`; } else tideNow.textContent = '';
+    let ob = '';
+    const lp = op[op.length - 1];
+    if (lp && now - lp[0] < 90 * 60e3) {
+      const dv = Math.round(lp[1] - predict(st, lp[0]));
+      ob = `<span class="tob">実際は <b>${dv >= 0 ? '+' : '−'}${Math.abs(dv)}cm</b>（${hm(lp[0])}）</span>`;
+    }
+    tideNow.innerHTML = `今 <b>${Math.round(v)}cm</b>（${predict(st, now + 6e5) >= v ? '上げ' : '下げ'}）${ob}`; } else tideNow.textContent = '';
   svg.innerHTML = s;
 }
 
@@ -959,7 +997,7 @@ function render() {
 }
 async function setSpot(sp) {
   spot = sp; lastByArea[sp.area] = sp; try { localStorage.setItem('spot', spot.id); } catch (er) {}
-  render(); drawMap(); await loadWx(spot); render();
+  render(); drawMap(); loadObs(spot.tide).then(render); await loadWx(spot); render();
 }
 tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSpot(SPOTS.find(s => s.id === b.dataset.id)); });
 areas.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a; setSpot(lastByArea[a] || SPOTS.find(s => s.area === a)); });
@@ -1080,6 +1118,8 @@ ro.observe(wSvg); ro.observe(tSvg);
 const rm = new ResizeObserver(() => drawMap()); rm.observe(map);
 render();
 loadJma().then(render);
+loadObs(spot.tide).then(render);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadObs(spot.tide).then(render); });
 loadWx(spot).then(render);
 loadFrames();
 // 他の釣り場の予報も裏で先に取っておく（切り替えを速くする）
