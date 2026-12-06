@@ -1,6 +1,6 @@
 # 宮城水産NAVIの「定地水温情報」（県内7か所・10時と15時）を読み取り、data/suion.json に貯める
 # GitHub Actions から数時間おきに動かす。読み取りに失敗しても、前のデータは消さない
-import json, re, html, os, sys, datetime, urllib.request
+import json, re, html, os, sys, datetime, urllib.request, urllib.error, urllib.parse
 
 URL = 'https://suisan-navi.pref.miyagi.jp/'
 OUT = os.path.join(os.path.dirname(__file__), '..', 'data', 'suion.json')
@@ -8,9 +8,34 @@ STATIONS = ['気仙沼', '歌津', '江島', '田代島', '佐須浜', '桂島',
 JST = datetime.timezone(datetime.timedelta(hours=9))
 KEEP_DAYS = 400
 
+def intermediate_context(host):
+    # 県のサーバーが中間証明書を送ってこないときは、証明書に書かれた発行元(AIA)から中間証明書を取り寄せて
+    # 検証つきで読み直す（検証を切ることはしない）
+    import ssl, subprocess, tempfile
+    pem = ssl.get_server_certificate((host, 443))
+    info = subprocess.run(['openssl', 'x509', '-noout', '-text'], input=pem, capture_output=True, text=True).stdout
+    m = re.search(r'CA Issuers - URI:(\S+)', info)
+    if not m:
+        raise RuntimeError('中間証明書の場所が分かりませんでした')
+    der = urllib.request.urlopen(m.group(1), timeout=60).read()
+    inter = ssl.DER_cert_to_PEM_cert(der) if not der.startswith(b'-----') else der.decode()
+    ctx = ssl.create_default_context()
+    with tempfile.NamedTemporaryFile('w', suffix='.pem', delete=False) as fp:
+        fp.write(inter)
+    ctx.load_verify_locations(fp.name)
+    return ctx
+
 def fetch(url):
+    import ssl
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (tsuri-tenki; personal fishing weather page)'})
-    with urllib.request.urlopen(req, timeout=60) as r:
+    try:
+        r = urllib.request.urlopen(req, timeout=60)
+    except urllib.error.URLError as e:
+        if not isinstance(getattr(e, 'reason', None), ssl.SSLCertVerificationError):
+            raise
+        host = urllib.parse.urlparse(url).hostname
+        r = urllib.request.urlopen(req, timeout=60, context=intermediate_context(host))
+    with r:
         raw = r.read()
         cs = r.headers.get_content_charset()
     m = re.search(rb'charset=["\']?([\w-]+)', raw[:3000])
