@@ -135,6 +135,32 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 .ht th .ref{display:block}
 .tile span.ref{display:inline;color:var(--warn);font-size:10px}
 </style>
+<style>
+.wt{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.wt b{font-size:30px;line-height:1.1}.wt b i{font-style:normal;font-size:15px;color:var(--sub)}
+.wt .dl{font-size:14px;font-weight:700}.wt .dl.up{color:#ff9a94}.wt .dl.dn{color:#7fb4ff}
+.wt select{margin-left:auto;font:inherit;font-size:14px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);max-width:56%}
+.wsub{font-size:12px;color:var(--sub);margin:2px 0 8px}.wsub.old{color:var(--warn)}
+.fl2{display:grid;gap:6px}
+.fr{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--card2);border-radius:12px;padding:8px 10px;cursor:pointer;border:0;color:inherit;font:inherit;text-align:left;width:100%}
+.fr .mk{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-weight:900;font-size:17px;color:#06141b}
+.fr .mk.n{background:var(--line);color:var(--sub)}
+.fr .nm{font-size:15px;font-weight:700}.fr .nm small{display:block;font-weight:400;font-size:11px;color:var(--sub)}
+.fr .rg{font-size:12px;color:var(--sub);text-align:right;white-space:nowrap}
+.gr{display:inline-block;font-size:10px;padding:1px 6px;border-radius:6px;margin-left:4px;vertical-align:1px;background:var(--line);color:var(--sub)}
+.gr.p{background:rgba(53,201,138,.18);color:#7ee2b4}.gr.d{background:rgba(63,184,217,.18);color:#8fd8ec}.gr.e{background:rgba(240,180,41,.18);color:#ffd36b}
+.fd{background:var(--bg);border-radius:12px;padding:10px 12px;margin:-2px 0 4px;font-size:13px;color:#c9d8df}
+.fd p{margin:0 0 6px}.fd a{word-break:break-all}
+.fd .ed{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.fd .ed input{width:64px;font:inherit;font-size:16px;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--ink);text-align:right}
+.fd .ed .rgx{white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.fd .ed button{font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card2);cursor:pointer}
+</style>
+<section class="card" id="sec-fish">
+<h2><span>水温と魚</span><small id="fishSub"></small><button class="eb" data-blk="fish" aria-label="このカードの表示を変える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></h2>
+<div id="fishBody"><p class="mut">読み込み中…</p></div>
+</section>
+
 <section class="card" id="sec-hourly">
 <h2>1時間ごと<small id="hrDate"></small><button class="eb" data-blk="hourly" aria-label="このカードの表示を変える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></h2>
 <div class="tw" id="tw"><p class="mut">読み込み中…</p></div>
@@ -318,7 +344,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/6 23:33';
+const APP_VER = '12/7 00:07';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -488,14 +514,14 @@ function predict(st, ms) {
 // ===== 釣り場 =====
 const SPOTS = [
   // 緯度経度は国土地理院の住所検索の値（集落の代表点）
-  { id:'myojin', name:'明神', area:'雄勝', lat:38.5216, lon:141.4815, tide:'鮎川', city:'0420200' },
-  { id:'nafuri', name:'名振西', area:'雄勝', lat:38.5313, lon:141.4917, tide:'鮎川', city:'0420200' },
-  { id:'kugunari', name:'十八成浜', area:'牡鹿', lat:38.3105, lon:141.4938, tide:'鮎川', city:'0420200' },
-  { id:'fukkiura', name:'福貴浦', area:'牡鹿', lat:38.3522, lon:141.4502, tide:'石巻', city:'0420200' },
-  { id:'takehama', name:'竹浜', area:'牡鹿', lat:38.3595, lon:141.4314, tide:'石巻', city:'0420200' },
-  { id:'ishinomaki', name:'石巻港', area:'石巻', lat:38.40, lon:141.28, tide:'石巻', city:'0420200' },
-  { id:'onagawa', name:'女川港', area:'女川', lat:38.44, lon:141.46, tide:'鮎川', city:'0458100' },
-  { id:'ayukawa', name:'鮎川', area:'牡鹿', lat:38.30, lon:141.50, tide:'鮎川', city:'0420200' },
+  { id:'myojin', name:'明神', area:'雄勝', lat:38.5216, lon:141.4815, tide:'鮎川', ws:'江島', city:'0420200' },
+  { id:'nafuri', name:'名振西', area:'雄勝', lat:38.5313, lon:141.4917, tide:'鮎川', ws:'江島', city:'0420200' },
+  { id:'kugunari', name:'十八成浜', area:'牡鹿', lat:38.3105, lon:141.4938, tide:'鮎川', ws:'田代島', city:'0420200' },
+  { id:'fukkiura', name:'福貴浦', area:'牡鹿', lat:38.3522, lon:141.4502, tide:'石巻', ws:'田代島', city:'0420200' },
+  { id:'takehama', name:'竹浜', area:'牡鹿', lat:38.3595, lon:141.4314, tide:'石巻', ws:'田代島', city:'0420200' },
+  { id:'ishinomaki', name:'石巻港', area:'石巻', lat:38.40, lon:141.28, tide:'石巻', ws:'田代島', city:'0420200' },
+  { id:'onagawa', name:'女川港', area:'女川', lat:38.44, lon:141.46, tide:'鮎川', ws:'江島', city:'0458100' },
+  { id:'ayukawa', name:'鮎川', area:'牡鹿', lat:38.30, lon:141.50, tide:'鮎川', ws:'田代島', city:'0420200' },
 ];
 const AREAS = ['雄勝','女川','牡鹿','石巻'];
 const lastByArea = {};
@@ -507,7 +533,7 @@ const STATIONS = {
 
 // ===== 設定（表示項目と判定基準） =====
 const ITEMS = {
-  sec: [['week','日付の欄（くわしく）'],['summary','まとめ'],['hourly','1時間ごと'],['windchart','風の変化グラフ'],['tide','潮位'],['radar','雨雲レーダー'],['jma','気象庁の予報']],
+  sec: [['week','日付の欄（くわしく）'],['summary','まとめ'],['fish','水温と魚'],['hourly','1時間ごと'],['windchart','風の変化グラフ'],['tide','潮位'],['radar','雨雲レーダー'],['jma','気象庁の予報']],
   tile: [['verdict','判定（釣りやすさ）'],['wind','風速（最小〜最大）'],['gust','突風 ※参考'],['wave','波の高さ ※参考'],['swell','うねり ※参考'],['sst','水温 ※参考'],['temp','気温'],['rain','雨量'],['pop','降水確率（今）'],['tide','満潮・干潮'],['sun','日の出・日の入り'],['mazume','マズメ'],['moon','潮の名前'],['pres','気圧']],
   row: [['wx','天気'],['temp','気温'],['feel','体感温度'],['precip','降水量'],['pop','降水確率 ※参考'],['cloud','雲量'],['wdir','風向'],['ws','風速'],['gust','突風 ※参考'],['wave','波の高さ ※参考'],['wper','波の周期 ※参考'],['wvdir','波の向き ※参考'],['swell','うねり ※参考'],['tmove','潮の動き'],['pres','気圧'],['hum','湿度'],['vis','見通し ※参考'],['judge','判定']],
   week: [['wx','天気'],['wind','最大風速'],['pop','降水確率'],['moon','潮名']],
@@ -516,12 +542,12 @@ const DEF_TH = { ws0:5, ws1:8, g0:8, g1:12, wv0:1, wv1:2 };
 const SCALES = [[0.9,'小'],[1,'標準'],[1.15,'大'],[1.3,'特大'],[1.5,'最大']];
 // 初期表示：場所・天気・風速・最大風速・水温・気温・雨量・降水確率・潮名・潮位
 const DEF_ON = {
-  sec: ['summary','hourly','windchart','tide'],
+  sec: ['summary','fish','hourly','windchart','tide'],
   tile: ['wind','sst','temp','rain','pop','moon'],
   row: ['wx','temp','precip','pop','wdir','ws'],
   week: ['wx','wind','pop','moon'],
 };
-function defCfg() { const c = { th: { ...DEF_TH }, scale: 1, judge: { gust: false, wave: false } }; for (const g in ITEMS) c[g] = Object.fromEntries(ITEMS[g].map(([k]) => [k, DEF_ON[g].includes(k)])); return c; }
+function defCfg() { const c = { th: { ...DEF_TH }, scale: 1, judge: { gust: false, wave: false }, fishSt: {}, fishT: {} }; for (const g in ITEMS) c[g] = Object.fromEntries(ITEMS[g].map(([k]) => [k, DEF_ON[g].includes(k)])); return c; }
 let cfg = defCfg();
 try { let s = JSON.parse(localStorage.getItem('cfg4') || 'null');
   if (!s) { s = JSON.parse(localStorage.getItem('cfg3') || 'null'); if (s && s.sec) { s.sec.week = false; s.sec.windchart = true; } } if (s) { for (const g in cfg) if (typeof cfg[g] === 'object') Object.assign(cfg[g], s[g] || {}); if (Number.isFinite(+s.scale) && +s.scale > 0) cfg.scale = +s.scale; } } catch (e) {}
@@ -1048,6 +1074,7 @@ function render() {
   const ts = wxStale[spot.id]; stale.hidden = !ts;
   if (ts) stale.textContent = `電波がないため、${Number(ymd(ts).slice(5, 7))}/${Number(ymd(ts).slice(8))} ${hm(ts)} に取った予報を出しています`;
   if (cfg.sec.summary) drawSummary(td, sd);
+  if (cfg.sec.fish) drawFish();
   const S = spanInfo(d);
   if (cfg.sec.hourly) drawHourly(st, S);
   if (cfg.sec.windchart) drawWindChart(S);
@@ -1063,10 +1090,128 @@ tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (
 areas.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a; setSpot(lastByArea[a] || SPOTS.find(s => s.area === a)); });
 days.addEventListener('click', e => { const b = e.target.closest('.day,.dm'); if (!b) return; dayIdx = +b.dataset.i; render(); });
 
+// ===== 水温と魚（県の定地水温 × 魚ごとの適水温） =====
+// 水温は GitHub の係が数時間おきに宮城水産NAVIから取ってきて data/suion.json に置いている
+const WST = ['気仙沼','歌津','江島','田代島','佐須浜','桂島','亘理'];
+let suion = null, fishOpen = null;
+async function loadSuion() {
+  try { suion = await getJSON('data/suion.json?t=' + Math.floor(Date.now() / 600e3)); saveCache('suion', suion); srcSt['定地水温'] = true; }
+  catch (e) { const c = readCache('suion'); suion = c ? c.v : false; srcSt['定地水温'] = false; }
+}
+// 魚ごとの適水温。ok=◎（よく食べる・活発）、fair=△の外側の境目。g=根拠の種類
+const FISH_T = [
+  { n:'メバル', sp:'シロメバル', ok:[12,16], fair:[10,18], g:'e', gl:'釣りの目安',
+    b:'14℃前後で最も活発、夏は深場へ移り、10℃以下の厳冬期は活性が下がるとされる。宮城のメバルはほぼシロメバル。論文は見つからなかった。',
+    src:[['TSURI HACK「適水温」','https://tsurihack.com/3700']] },
+  { n:'ソイ', sp:'クロソイ', ok:[17,23], fair:[8,27], g:'p', gl:'実験（幼魚）',
+    b:'クロソイ幼魚が自分から選ぶ水温は17.8〜22.8℃（最も好むのは約20.5℃）。高い側の致死水温は28.1〜30.5℃。青森の飼育では3〜8℃の時期に摂餌が停滞。',
+    src:[['土田・瀬戸熊（1997）クロソイ幼魚の温度反応. 日本水産学会誌63(3)','https://www.jstage.jst.go.jp/article/suisan1932/63/3/63_3_317/_article/-char/ja/'],['青森県水産増殖センター クロソイ幼魚加温飼育試験','https://www.aomori-itc.or.jp/_files/00075596/198-199.pdf']] },
+  { n:'アイナメ', sp:'', ok:[10,20], fair:[6,23], g:'e', gl:'目安（資料少）',
+    b:'水温が10℃を下回る冬は成長が止まる（＝あまり食べない）。高い側のはっきりした資料は見つからなかったので仮の値。',
+    src:[['ダイワ「4コマ水産学 アイナメ」','https://www.daiwa.com/dyfc/manabu/suisangaku/ainame/']] },
+  { n:'ドンコ', sp:'チゴダラ', ok:null, fair:null, g:'n', gl:'資料なし',
+    b:'釣りに使える水温の資料が見つからなかった。記録がたまったら、あなたが実際に釣った水温で判定できるようにする。', src:[] },
+  { n:'スズキ', sp:'シーバス', ok:[14,25], fair:[10,28], g:'e', gl:'釣りの目安',
+    b:'一般に10〜25℃で活性があり、15℃以下では食い渋るという説も。水温が上がっている間は特に活発。',
+    src:[['TSURI HACK「適水温」','https://tsurihack.com/3700']] },
+  { n:'アナゴ', sp:'マアナゴ', ok:[14,23], fair:[7,27], g:'d', gl:'研究の紹介＋県報告',
+    b:'14〜23℃で甲殻類などをよく食べる。最低6.7℃・最高27.6℃の時期は成長が止まり体重が減る。島根県の調査では底の水温7℃で摂餌が低く不漁だった。',
+    src:[['ダイワ「4コマ水産学 マアナゴ」','https://www.daiwa.com/dyfc/manabu/suisangaku/maanago'],['島根県水産技術センター研究報告','https://www1.pref.shimane.lg.jp/industry/suisan/shinkou/suigi/publish/kenkyuhou/023/index.data/04_maanago.pdf']] },
+  { n:'カレイ', sp:'マコガレイ', ok:[5,24], fair:[3,26], g:'p', gl:'実験',
+    b:'マコガレイは約24℃まで水温が上がるほどよく食べ、約25℃以上で急に食べなくなる。約3℃以下で摂餌が落ち、1.6〜1.9℃で止まる。',
+    src:[['高橋・富永・前田（1987）マガレイおよびマコガレイの摂餌と生存に及ぼす水温の影響. 日本水産学会誌53(11)','https://eprints.lib.hokudai.ac.jp/repo/huscap/all/38662/takahashi1-15.pdf']] },
+  { n:'アジ', sp:'マアジ', ok:[16,24], fair:[10,26], g:'e', gl:'目安＋幼魚調査',
+    b:'16〜26℃で活性が高く、15℃以下では深場や沖へ、10℃以下は厳しいとされる。日本海の調査でもマアジ幼魚は16〜20℃の水温帯に多かった。',
+    src:[['TSURI HACK「適水温」','https://tsurihack.com/3700'],['島根県水産技術センター トビウオ通信（マアジ新規加入量調査）','https://www.pref.shimane.lg.jp/industry/suisan/shinkou/umi_sakana/tobiuo/index.data/2021no7.pdf']] },
+  { n:'サバ', sp:'マサバ', ok:[13,17], fair:[11,22], g:'d', gl:'漁獲データ（東北沖）',
+    b:'東北海区のまき網の記録で、時期を問わずマサバが分布する水温は13〜17℃、分布全体は11〜22℃。小型の魚ほど高い水温に適応している。沖合の秋の漁場の数字なので、岸寄りの夏は外れることもある。',
+    src:[['東北区水産研究所研究報告34（1974）マサバの分布水温','https://fra.repo.nii.ac.jp/records/2007219']] },
+  { n:'ヒラメ', sp:'', ok:[12,24], fair:[8,26], g:'p', gl:'実験＋目安',
+    b:'青森の飼育試験では、3.8〜23.4℃の範囲で水温が高いほどよく食べ、8℃前後ではまれ、7.5℃以下では全く食べなかった。成長には約12℃以上が必要。釣りの目安は15〜25℃。',
+    src:[['青森県水産増殖センター（1984）ヒラメ若齢魚の越冬飼育','https://www.aomori-itc.or.jp/_files/00082266/233-236.pdf'],['TSURI HACK「適水温」','https://tsurihack.com/3700']] },
+];
+const fishRange = f => { const o = (cfg.fishT || {})[f.n]; return o && Array.isArray(o.ok) ? { ok:o.ok, fair:o.fair || f.fair, mine:true } : { ok:f.ok, fair:f.fair, mine:false }; };
+function judgeFish(f, t) {
+  const r = fishRange(f);
+  if (!num(t) || !r.ok) return null;
+  if (t >= r.ok[0] && t <= r.ok[1]) return 0;
+  if (r.fair && t >= r.fair[0] && t <= r.fair[1]) return 1;
+  return 2;
+}
+// 観測点の水温：その日の値（15時を優先）。d を省くと最新
+function suionAt(st, d) {
+  if (!suion || !suion.history) return null;
+  const h = suion.history.filter(x => x.st === st && (num(x.t15) || num(x.t10)) && (!d || x.date <= d));
+  if (!h.length) return null;
+  const x = h[h.length - 1], v = num(x.t15) ? x.t15 : x.t10;
+  const prev = suion.history.filter(y => y.st === st && y.date < x.date && (num(y.t15) || num(y.t10))).pop();
+  const pv = prev ? (num(prev.t15) ? prev.t15 : prev.t10) : null;
+  return { v, date: x.date, time: num(x.t15) ? '15時' : '10時', diff: num(pv) ? v - pv : null };
+}
+// 記録用：ある時刻にいちばん近い観測（10時か15時）
+function suionNear(st, ms) {
+  if (!suion || !suion.history) return null;
+  const d = ymd(ms), x = suion.history.find(y => y.st === st && y.date === d);
+  if (!x) return null;
+  const hh = jst(ms).getUTCHours() + jst(ms).getUTCMinutes() / 60;
+  const a = hh < 12.5 ? [x.t10, x.t15] : [x.t15, x.t10];
+  return num(a[0]) ? a[0] : num(a[1]) ? a[1] : null;
+}
+const spotWs = sp => ((cfg.fishSt || {})[sp.id]) || sp.ws;
+function drawFish() {
+  const box = fishBody;
+  if (suion === null) { box.innerHTML = '<p class="mut">読み込み中…</p>'; return; }
+  const st = spotWs(spot), w = suionAt(st);
+  const opts = WST.map(s => { const x = suionAt(s); return `<option value="${s}"${s === st ? ' selected' : ''}>${s}${x ? ' ' + x.v.toFixed(1) + '℃' : ''}</option>`; }).join('');
+  let head;
+  if (w) {
+    const old = (Date.now() - day0(w.date)) / 864e5 > 2.5;
+    const dl = num(w.diff) ? `<span class="dl ${w.diff > 0.05 ? 'up' : w.diff < -0.05 ? 'dn' : ''}">前日${Math.abs(w.diff) < 0.05 ? '±' : w.diff > 0 ? '+' : '−'}${Math.abs(w.diff).toFixed(1)}</span>` : '';
+    head = `<div class="wt"><b>${w.v.toFixed(1)}<i>℃</i></b>${dl}<select id="fishSt" aria-label="水温の観測点">${opts}</select></div>
+      <p class="wsub${old ? ' old' : ''}">${st}（県の定地水温）${Number(w.date.slice(5, 7))}/${Number(w.date.slice(8))} ${w.time}${old ? '　※しばらく更新がありません' : ''}</p>`;
+  } else {
+    head = `<div class="wt"><b>-</b><select id="fishSt" aria-label="水温の観測点">${opts}</select></div><p class="wsub old">${suion === false ? '県の水温を読み込めませんでした' : st + 'の水温が欠測しています'}</p>`;
+  }
+  fishSub.textContent = '';
+  const t = w ? w.v : null;
+  const rows = FISH_T.map((f, i) => ({ f, i, j: judgeFish(f, t) })).sort((a, b) => (a.j ?? 3) - (b.j ?? 3) || a.i - b.i);
+  box.innerHTML = head + '<div class="fl2">' + rows.map(({ f, j }) => {
+    const r = fishRange(f);
+    const mk = j == null ? '<span class="mk n">-</span>' : `<span class="mk bg${j}">${LV[j]}</span>`;
+    const rg = r.ok ? `◎ ${r.ok[0]}〜${r.ok[1]}℃${r.mine ? '<br>（自分の値）' : ''}` : '資料なし';
+    const det = fishOpen === f.n ? `<div class="fd"><p>${esc(f.b)}</p>
+      ${f.src.map(([a, u]) => `<p>出典：<a href="${esc(u)}" target="_blank" rel="noopener">${esc(a)}</a></p>`).join('')}
+      <div class="ed" data-fe="${esc(f.n)}"><span class="rgx">◎ <input type="number" inputmode="decimal" step="0.5" data-k="o0" value="${r.ok ? r.ok[0] : ''}">〜<input type="number" inputmode="decimal" step="0.5" data-k="o1" value="${r.ok ? r.ok[1] : ''}">℃</span>
+      <span class="rgx">△ <input type="number" inputmode="decimal" step="0.5" data-k="f0" value="${r.fair ? r.fair[0] : ''}">〜<input type="number" inputmode="decimal" step="0.5" data-k="f1" value="${r.fair ? r.fair[1] : ''}">℃</span>
+      <button type="button" data-fsave>自分の値にする</button>${r.mine ? '<button type="button" data-freset>資料の値に戻す</button>' : ''}</div></div>` : '';
+    return `<button type="button" class="fr" data-fn="${esc(f.n)}">${mk}<span class="nm">${esc(f.n)}${f.sp ? `<small>${esc(f.sp)}<span class="gr ${f.g}">${esc(f.gl)}</span></small>` : `<small><span class="gr ${f.g}" style="margin-left:0">${esc(f.gl)}</span></small>`}</span><span class="rg">${rg}</span></button>${det}`;
+  }).join('') + '</div>';
+}
+fishBody.addEventListener('change', e => {
+  if (e.target.id === 'fishSt') { cfg.fishSt = { ...(cfg.fishSt || {}), [spot.id]: e.target.value }; saveCfg(); drawFish(); }
+});
+fishBody.addEventListener('click', e => {
+  const sv = e.target.closest('[data-fsave]'), rs = e.target.closest('[data-freset]');
+  if (sv || rs) {
+    const ed = e.target.closest('[data-fe]'), n = ed.dataset.fe, g = k => parseFloat(ed.querySelector(`[data-k="${k}"]`).value);
+    cfg.fishT = { ...(cfg.fishT || {}) };
+    if (rs) delete cfg.fishT[n];
+    else {
+      const o = [g('o0'), g('o1')].sort((a, b) => a - b), f = [g('f0'), g('f1')];
+      if (!o.every(num)) return;
+      cfg.fishT[n] = { ok: o, fair: f.every(num) ? [Math.min(f[0], o[0]), Math.max(f[1], o[1])] : null };
+    }
+    saveCfg(); drawFish(); return;
+  }
+  const b = e.target.closest('.fr'); if (!b) return;
+  fishOpen = fishOpen === b.dataset.fn ? null : b.dataset.fn; drawFish();
+});
+
 // ===== 設定画面 =====
 const BLOCKS = [
   { id:'week', title:'日付の欄（くわしく）', where:'いちばん上の日付。オフのときは日付だけの小さいボタンになります', g:'week' },
   { id:'summary', title:'まとめ', where:'日付のすぐ下のカード', g:'tile' },
+  { id:'fish', title:'水温と魚', where:'県の定地水温と、魚ごとの適水温の判定' },
   { id:'hourly', title:'1時間ごと', where:'時間ごとの表（中身＝表の行）', g:'row' },
   { id:'windchart', title:'風の変化グラフ', where:'風速と突風の棒グラフ' },
   { id:'tide', title:'潮位グラフ', where:'潮位の曲線と満潮・干潮の時刻' },
@@ -1406,6 +1551,7 @@ async function buildRows() {
   if (e < s) e += 24 * H;                       // 日付をまたいだ夜釣り
   fish.forEach(f => { if (num(f.ms) && !f.d && f.ms < s - H) f.ms += 24 * H; });
   const d1 = ymd(s), d2 = ymd(e);
+  await loadSuion().catch(() => {});
   const [w, o1, o2] = await Promise.allSettled([wxRange(sp, d1, d2), obsDay(sp.tide, d1), d2 !== d1 ? obsDay(sp.tide, d2) : Promise.resolve([])]);
   const W = w.status === 'fulfilled' ? w.value.rows : {};
   const op = [...(o1.status === 'fulfilled' ? o1.value : []), ...(o2.status === 'fulfilled' ? o2.value : [])];
@@ -1440,6 +1586,7 @@ async function buildRows() {
       '潮位(計算cm)': Math.round(calc), '潮位(実際cm)': num(real) ? Math.round(real) : '', '潮位のずれcm': num(real) ? Math.round(real - calc) : '',
       '日の出から(分)': sun ? Math.round((t - sun) / 60e3) : '', '日の入りから(分)': set ? Math.round((t - set) / 60e3) : '',
       'その時の風速': r1(r.ws), 'その時の風向': num(r.wd) ? dir16(r.wd) : '', 'その時の気温': r1(r.tp),
+      '定地水温': (() => { const v = suionNear(spotWs(sp), t); return num(v) ? v : ''; })(), '水温の観測点': spotWs(sp),
     };
   };
   const rows = [];
@@ -1497,6 +1644,7 @@ ro.observe(wSvg); ro.observe(tSvg);
 const rm = new ResizeObserver(() => drawMap()); rm.observe(map);
 render();
 loadJma().then(render);
+loadSuion().then(() => { if (cfg.sec.fish) drawFish(); });
 loadObs(spot.tide).then(render);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadObs(spot.tide).then(render); });
 loadWx(spot).then(render);
