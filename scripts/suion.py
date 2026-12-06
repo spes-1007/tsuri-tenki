@@ -54,73 +54,68 @@ def to_text(h):
     h = html.unescape(h).replace('　', ' ')
     return re.sub(r'\s+', ' ', h)
 
-NUM = r'(-?\d{1,2}\.\d|[-－―‐]|欠測|欠)'
+NUM = r'(?:-?\d{1,2}\.\d|[―\-－‐]|欠測|欠)'
 
-def parse(text):
-    # 気仙沼から亘理までの並びがいちばん短く収まる場所を、表の部分とみなす
-    best = None
-    for m in re.finditer('気仙沼', text):
-        seg = text[m.start(): m.start() + 1500]
-        if all(s in seg for s in STATIONS):
-            end = seg.index('亘理') + 60
-            if best is None or end < len(best):
-                best = seg[:end]
-    if not best:
-        return None, None
-    before = text[: text.index(best)]
-    dates = re.findall(r'(20\d\d)\s*[/年.]\s*(\d{1,2})\s*[/月.]\s*(\d{1,2})', before[-600:])
-    date = None
-    if dates:
-        y, mo, d = map(int, dates[-1])
-        date = f'{y:04d}-{mo:02d}-{d:02d}'
-    vals = {}
-    for i, s in enumerate(STATIONS):
-        start = best.index(s)
-        stop = best.index(STATIONS[i + 1]) if i + 1 < len(STATIONS) else len(best)
-        nums = re.findall(NUM, best[start + len(s): stop])
-        f = [float(x) if re.match(r'-?\d', x) else None for x in nums[:2]]
-        while len(f) < 2:
-            f.append(None)
-        if all(v is None or -2 <= v <= 35 for v in f):
-            vals[s] = {'10': f[0], '15': f[1]}
-    return date, vals
+def parse_rows(text):
+    # 表は「年月日 気仙沼（杉ノ下） 歌津 … 亘理 10時 15時 ×7」の見出しのあとに
+    # 「2026/12/6 ― ― 13.5 13.7 …」と、地点の順に10時・15時の値が14個並ぶ
+    head = re.search(r'年月日\s*気仙沼.*?亘理\s*((?:10時\s*15時\s*){7})', text)
+    if not head:
+        return {}
+    order = re.findall(r'気仙沼|歌津|江島|田代島|佐須浜|桂島|亘理', text[head.start(): head.start(1)])
+    if order != STATIONS:
+        return {}
+    rows = {}
+    for m in re.finditer(r'(20\d\d)/(\d{1,2})/(\d{1,2})((?:\s+' + NUM + r'){14})(?![\d.])', text[head.end():]):
+        date = f'{int(m.group(1)):04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}'
+        nums = re.findall(NUM, m.group(4))
+        f = [float(x) if re.match(r'-?\d', x) else None for x in nums]
+        if len(f) != 14 or any(v is not None and not (-2 <= v <= 35) for v in f):
+            continue
+        rows[date] = {s: {'10': f[2 * k], '15': f[2 * k + 1]} for k, s in enumerate(STATIONS)}
+    return rows
 
 def main():
     try:
         with open(OUT, encoding='utf-8') as fp:
             data = json.load(fp)
     except Exception:
-        data = {'source': URL, 'stations': STATIONS, 'history': []}
+        data = {}
+    data['source'] = URL
+    data['stations'] = STATIONS
+    for k in ('debug', 'debug_html', 'debug_links', 'error'):
+        data.pop(k, None)
     now = datetime.datetime.now(JST)
     data['checked'] = now.isoformat(timespec='minutes')
-    try:
-        raw_html = fetch(URL)
-        text = to_text(raw_html)
-        date, vals = parse(text)
-    except Exception as e:
-        data['error'] = f'取得できませんでした: {e}'
-        date, vals, text, raw_html = None, None, '', ''
-    ok = vals and sum(1 for v in vals.values() if v['10'] is not None or v['15'] is not None) >= 3
-    if ok:
-        date = date or now.strftime('%Y-%m-%d')
-        data.pop('error', None)
-        data.pop('debug', None)
-        data['latest'] = {'date': date, 'values': vals}
-        hist = [h for h in data.get('history', []) if h.get('date') != date]
-        for s, v in vals.items():
-            hist.append({'date': date, 'st': s, 't10': v['10'], 't15': v['15']})
+    rows, texts = {}, []
+    # トップページ（今日）と「過去10日間」のページの両方を読む
+    for url in (URL, URL + 'suion_top'):
+        try:
+            t = to_text(fetch(url))
+            texts.append(t)
+            rows.update({d: v for d, v in parse_rows(t).items() if d not in rows or url == URL})
+        except Exception as e:
+            data['error'] = f'{url} を取得できませんでした: {e}'
+    have = {d: v for d, v in rows.items() if sum(1 for x in v.values() if x['10'] is not None or x['15'] is not None) >= 1}
+    if have:
+        hist = {(h['date'], h['st']): h for h in data.get('history', [])}
+        for d, v in have.items():
+            for st, x in v.items():
+                old = hist.get((d, st), {})
+                # 欠測で上書きして、前に取れていた値を消さない
+                hist[(d, st)] = {'date': d, 'st': st,
+                                 't10': x['10'] if x['10'] is not None else old.get('t10'),
+                                 't15': x['15'] if x['15'] is not None else old.get('t15')}
         cutoff = (now - datetime.timedelta(days=KEEP_DAYS)).strftime('%Y-%m-%d')
-        data['history'] = sorted([h for h in hist if h['date'] >= cutoff], key=lambda h: (h['date'], STATIONS.index(h['st']) if h['st'] in STATIONS else 99))
+        data['history'] = sorted([h for h in hist.values() if h['date'] >= cutoff],
+                                 key=lambda h: (h['date'], STATIONS.index(h['st'])))
+        last = max(have)
+        data['latest'] = {'date': last, 'values': have[last]}
     else:
         data.setdefault('error', '表を読み取れませんでした')
-        i = text.find('定地水温')
-        data['debug'] = text[max(0, i - 200): i + 1500] if text else ''
-        try:
-            j = raw_html.find('江島')
-            data['debug_html'] = raw_html[max(0, j - 3000): j + 3000]
-            data['debug_links'] = sorted(set(re.findall(r'(?:src|href)=["\']([^"\']+)', raw_html)))[:200]
-        except Exception:
-            pass
+        t = texts[0] if texts else ''
+        i = t.find('定地水温')
+        data['debug'] = t[max(0, i - 200): i + 1500]
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8') as fp:
         json.dump(data, fp, ensure_ascii=False, indent=1)
