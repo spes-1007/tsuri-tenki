@@ -39,6 +39,7 @@ a{color:var(--sea)}
 <header class="top">
 <div class="bar">
 <h1>宮城 釣り天気</h1>
+<button class="ib" id="recBtn" aria-label="釣果を記録"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12c3-4.5 7-6 11-6 3 0 5.5 2.5 7 6-1.5 3.5-4 6-7 6-4 0-8-1.5-11-6z"/><path d="M3 12l-1-3M3 12l-1 3"/><circle cx="16.5" cy="10.5" r=".8" fill="currentColor"/></svg></button>
 <button class="ib" id="zmBtn" aria-label="表示の倍率"><b style="font-size:15px;letter-spacing:-.5px">Aa</b></button>
 <button class="ib" id="setBtn" aria-label="表示する項目の設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div>
@@ -281,6 +282,36 @@ html{scroll-padding-top:150px}
 <p>データ元：風・天気＝気象庁モデル、突風＝ECMWFモデル、1時間ごとの降水確率・見通し＝GFSモデル、波・水温＝海洋モデル（Open-Meteo経由）。予報文・雨雲＝気象庁。</p>
 </details>
 <div class="shb"><button id="shReset">初期設定に戻す</button><button class="pri" id="shOk">閉じる</button></div>
+</div>
+</div>
+
+<style>
+.rf .fl{display:block;font-size:12px;color:var(--sub);margin:12px 0 4px}
+.rf input[type=text],.rf input[type=url],.rf input[type=password],.rf input[type=date],.rf input[type=time],.rf input[type=number],.rf select,.rf textarea{width:100%;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);min-height:42px}
+.rf textarea{min-height:64px;resize:vertical}
+.rf .r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rf .r3{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
+.rf .seg{flex-wrap:wrap}
+.rf .seg button{min-height:40px;flex:1 0 22%}
+.fish{border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:8px;background:var(--card)}
+.fish .fh{display:grid;grid-template-columns:56px minmax(0,1fr) 32px;gap:10px;align-items:end}
+.fish .ph{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--card2);display:grid;place-items:center;color:var(--dim);font-size:11px;text-align:center}
+.fish .fh .x{margin-bottom:5px}
+.fish .fl{margin-top:8px}
+.fish .x{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--card2);cursor:pointer;color:var(--sub)}
+.fish .tag2{font-size:11px;color:var(--sub)}
+.addb{display:flex;gap:8px;margin-top:10px}
+.addb label,.addb button{flex:1;display:grid;place-items:center;min-height:44px;border-radius:12px;border:1px solid var(--sea);color:var(--sea);background:none;cursor:pointer;font-size:14px}
+.addb input{display:none}
+.rmsg{margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:14px}
+.rmsg.ok{background:rgba(53,201,138,.15);color:#7ee2b4}.rmsg.ng{background:rgba(255,95,87,.15);color:#ff9a94}.rmsg.wt{background:var(--card2);color:var(--sub)}
+.pend{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(240,180,41,.15);color:#ffd36b;font-size:14px}
+.pend button{margin-left:auto;min-height:36px;border-radius:10px;border:1px solid #ffd36b;background:none;color:#ffd36b;padding:0 12px;cursor:pointer}
+</style>
+<div class="sheet" id="recSheet" hidden>
+<div class="sh rf" role="dialog" aria-label="釣果の記録">
+<h3>釣果の記録<button class="ib" id="recClose" aria-label="閉じる">✕</button></h3>
+<div id="recBody"></div>
 </div>
 </div>
 
@@ -661,7 +692,16 @@ async function loadObs(name, force) {
   if (!st || !st.code) return;
   if (o && !force && Date.now() - o.at < 10 * 60e3) return;
   try {
-    const j = await getJSON(`https://www.jma.go.jp/bosai/tidelevel/data/tide/tide_obs_${ymd(Date.now()).replace(/-/g, '')}_${st.code}.json`);
+    const pts = await obsDay(name, ymd(Date.now()));
+    obs[name] = { at: Date.now(), pts };
+    srcSt['実際の潮位'] = true;
+  } catch (e) { if (!o) obs[name] = { at: Date.now(), pts: [] }; srcSt['実際の潮位'] = false; }
+}
+// 指定した日の実際の潮位（計算潮位と同じ基準・30分でならした値）。気象庁には約7日分だけ残る
+async function obsDay(name, d) {
+  const st = STATIONS[name];
+  {
+    const j = await getJSON(`https://www.jma.go.jp/bosai/tidelevel/data/tide/tide_obs_${d.replace(/-/g, '')}_${st.code}.json`);
     const t0 = Date.parse(j.time), dt = (j.interval || 15) * 1e3, tide = j.tide || [], dep = j.departure || [];
     const pts = [], offs = [];
     for (let i = 0; i < tide.length; i += 20) {            // 5分ごとの平均
@@ -671,7 +711,7 @@ async function loadObs(name, force) {
       const t = t0 + (i + (n - 1) / 2) * dt, v = sv / n;
       pts.push([t, v]); offs.push(predict(st, t) - (v - sd / n));
     }
-    if (pts.length < 3) { obs[name] = { at: Date.now(), pts: [] }; return; }   // 日付が変わった直後はまだ少ない
+    if (pts.length < 3) return [];   // 日付が変わった直後はまだ少ない
     offs.sort((a, b) => a - b);
     const off = offs[offs.length >> 1];
     // 細かい波の揺れを消すため、前後15分（計30分）でならす。端は取れる分だけで平均
@@ -680,9 +720,8 @@ async function loadObs(name, force) {
       for (let k = Math.max(0, i - 3); k <= Math.min(pts.length - 1, i + 3); k++) { s += pts[k][1]; n++; }
       return [t, s / n + off];
     });
-    obs[name] = { at: Date.now(), pts: sm };
-    srcSt['実際の潮位'] = true;
-  } catch (e) { if (!o) obs[name] = { at: Date.now(), pts: [] }; srcSt['実際の潮位'] = false; }
+    return sm;
+  }
 }
 async function loadJma() {
   try { jmaFc = await getJSON('https://www.jma.go.jp/bosai/forecast/data/forecast/040000.json'); srcSt['気象庁の予報'] = true; saveCache('jma', jmaFc); }
@@ -1125,6 +1164,318 @@ play.addEventListener('click', () => {
   play.textContent = '■';
   timer = setInterval(() => setFrame((fi + 1) % frames.length), 700);
 });
+
+// ===== 釣果の記録（Googleスプレッドシートに送る） =====
+// 送り先と合言葉は端末ごとに設定画面で入れる（公開ページには書かない）
+const METHODS = ['サビキ','ルアー','投げ','穴釣り'];
+const PE = ['わからない','1色','2色','3色','4色','5色','6色','7色','8色','9色','10色以上'];
+const EXTRA = {
+  '投げ': [['飛距離（色）','sel',PE],['底の様子','multi',['砂','砂利','岩','海藻','泥']],['エサ','text']],
+  'ルアー': [['ルアーの種類','sel',['','メタルジグ','ミノー','ワーム','エギ','バイブ','スプーン','その他']],['重さ(g)','num'],['ルアーの色','text'],['狙った深さ','one',['表層','中層','底']],['飛距離（色）','sel',PE]],
+  'サビキ': [['タナ','one',['表層','中層','底']],['群れ','one',['いた','いなかった','わからない']]],
+  '穴釣り': [['穴の場所','one',['テトラ','岩の間','岸壁','その他']],['深さ(m)','num'],['エサ','text']],
+};
+const FISH = ['アジ','サバ','イワシ','サッパ','コノシロ','カレイ','ヒラメ','アイナメ','ソイ','クロソイ','メバル','カサゴ','ドンコ','ハゼ','シロギス','フグ','ウミタナゴ','スズキ','イナダ','サヨリ'];
+const SIZES = ['小さい','ふつう','大きい'];
+const recCfg = () => { try { return JSON.parse(localStorage.getItem('rec_cfg') || '{}'); } catch (e) { return {}; } };
+const pending = () => { try { return JSON.parse(localStorage.getItem('rec_pending') || '[]'); } catch (e) { return []; } };
+const setPending = a => { try { localStorage.setItem('rec_pending', JSON.stringify(a)); } catch (e) {} };
+let rec = null, recMsg = null, recBusy = false;
+function newRec() {
+  return { date: ymd(Date.now()), spotId: spot.id, method: '', start: '', end: '', extra: {}, memo: '', fish: [] };
+}
+let fishSeq = 0;
+
+// --- 写真の情報（撮影時刻と場所）を読む。JPEG だけ。写真そのものはどこにも送らない ---
+async function readExif(file) {
+  try {
+    const buf = await file.slice(0, 256 * 1024).arrayBuffer(), dv = new DataView(buf);
+    if (dv.byteLength < 4 || dv.getUint16(0) !== 0xFFD8) return null;
+    let p = 2;
+    while (p + 10 < dv.byteLength) {
+      const m = dv.getUint16(p), len = dv.getUint16(p + 2);
+      if ((m & 0xFF00) !== 0xFF00) break;
+      if (m === 0xFFE1 && dv.getUint32(p + 4) === 0x45786966) return parseTiff(dv, p + 10);
+      if (m === 0xFFDA) break;
+      p += 2 + len;
+    }
+  } catch (e) {}
+  return null;
+}
+function parseTiff(dv, b) {
+  const le = dv.getUint16(b) === 0x4949, L = dv.byteLength;
+  const u16 = o => dv.getUint16(b + o, le), u32 = o => dv.getUint32(b + o, le);
+  const SZ = { 1:1, 2:1, 3:2, 4:4, 5:8, 7:1, 9:4, 10:8 };
+  const ifd = o => {
+    const out = {};
+    if (!o || b + o + 2 > L) return out;
+    const n = u16(o);
+    for (let i = 0; i < n; i++) {
+      const e = o + 2 + i * 12; if (b + e + 12 > L) break;
+      const tag = u16(e), type = u16(e + 2), cnt = u32(e + 4), sz = (SZ[type] || 1) * cnt;
+      const vo = sz > 4 ? u32(e + 8) : e + 8;
+      if (b + vo + sz > L) continue;
+      if (type === 2) { let t = ''; for (let k = 0; k < cnt; k++) { const c = dv.getUint8(b + vo + k); if (!c) break; t += String.fromCharCode(c); } out[tag] = t; }
+      else if (type === 5 || type === 10) { const a = []; for (let k = 0; k < cnt; k++) { const nu = type === 5 ? u32(vo + k * 8) : dv.getInt32(b + vo + k * 8, le), de = type === 5 ? u32(vo + k * 8 + 4) : dv.getInt32(b + vo + k * 8 + 4, le); a.push(de ? nu / de : 0); } out[tag] = cnt === 1 ? a[0] : a; }
+      else if (type === 3) out[tag] = u16(vo);
+      else if (type === 4) out[tag] = u32(vo);
+      else out[tag] = dv.getUint8(b + vo);
+    }
+    return out;
+  };
+  const i0 = ifd(u32(4)), ex = ifd(i0[0x8769]), gp = ifd(i0[0x8825]);
+  const r = {};
+  const dt = ex[0x9003] || i0[0x0132];
+  const mt = /^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2})(?::(\d{2}))?/.exec(dt || '');
+  if (mt) { const off = /^[+-]\d{2}:\d{2}$/.test(ex[0x9011] || '') ? ex[0x9011] : '+09:00';
+    const ms = Date.parse(`${mt[1]}-${mt[2]}-${mt[3]}T${mt[4]}:${mt[5]}:${mt[6] || '00'}${off}`); if (num(ms)) r.t = ms; }
+  const dms = (a, ref) => Array.isArray(a) && a.length === 3 ? (a[0] + a[1] / 60 + a[2] / 3600) * (ref === 'S' || ref === 'W' ? -1 : 1) : null;
+  const la = dms(gp[2], gp[1]), lo = dms(gp[4], gp[3]);
+  if (la != null && lo != null && (la || lo)) { r.lat = la; r.lon = lo; }
+  return r;
+}
+const distKm = (a, b, c, d) => { const x = (d - b) * D * Math.cos((a + c) / 2 * D), y = (c - a) * D; return Math.hypot(x, y) * 6371; };
+const hhmm = ms => hm(ms);
+
+// --- 画面 ---
+function fld(lab, inner) { return `<label class="fl">${lab}</label>${inner}`; }
+function extraHtml() {
+  const ex = EXTRA[rec.method]; if (!ex) return '';
+  return ex.map(([k, t, opt]) => {
+    const v = rec.extra[k];
+    if (t === 'sel') return fld(esc(k), `<select data-x="${esc(k)}">${opt.map(o => `<option${o === (v ?? '') ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`);
+    if (t === 'one') return fld(esc(k), `<div class="seg" data-one="${esc(k)}">${opt.map(o => `<button type="button" data-v="${esc(o)}" class="${o === v ? 'on' : ''}">${esc(o)}</button>`).join('')}</div>`);
+    if (t === 'multi') { const set = new Set(v || []); return fld(esc(k), `<div class="chk">${opt.map(o => `<label><input type="checkbox" data-multi="${esc(k)}" value="${esc(o)}"${set.has(o) ? ' checked' : ''}>${esc(o)}</label>`).join('')}</div>`); }
+    if (t === 'num') return fld(esc(k), `<input type="number" inputmode="decimal" step="any" data-x="${esc(k)}" value="${esc(v ?? '')}">`);
+    return fld(esc(k), `<input type="text" data-x="${esc(k)}" value="${esc(v ?? '')}"${k === 'エサ' ? ' list="baitList"' : ''}>`);
+  }).join('');
+}
+function fishHtml(f) {
+  return `<div class="fish" data-f="${f.id}">
+    <div class="fh">
+      ${f.thumb ? `<img class="ph" src="${f.thumb}" alt="">` : '<div class="ph">写真<br>なし</div>'}
+      <div>${fld('魚', `<input type="text" list="fishList" data-ff="name" value="${esc(f.name)}">`)}</div>
+      <button type="button" class="x" data-del="${f.id}" aria-label="この魚を消す">✕</button>
+    </div>
+    <div class="r2"><div>${fld(`時刻 <span class="tag2">${f.src === '写真' ? '写真から' : ''}</span>`, `<input type="time" data-ff="time" value="${esc(f.time)}">`)}</div><div>${fld('数', `<input type="number" inputmode="numeric" min="1" step="1" data-ff="n" value="${esc(f.n)}">`)}</div></div>
+    ${fld('大きさ', `<div class="seg" data-fone="size">${SIZES.map(o => `<button type="button" data-v="${o}" class="${o === f.size ? 'on' : ''}">${o}</button>`).join('')}</div>`)}
+    ${fld('長さ(cm)', `<input type="number" inputmode="decimal" step="any" data-ff="cm" value="${esc(f.cm)}" placeholder="測ったときだけ">`)}
+  </div>`;
+}
+function drawRec() {
+  const c = recCfg(), pend = pending(), old = (Date.now() - day0(rec.date)) / 864e5 > 7;
+  const opts = AREAS.map(a => `<optgroup label="${a}">${SPOTS.filter(x => x.area === a).map(x => `<option value="${x.id}"${x.id === rec.spotId ? ' selected' : ''}>${x.name}</option>`).join('')}</optgroup>`).join('');
+  recBody.innerHTML = `
+  ${pend.length ? `<div class="pend">送れていない記録 ${pend.length}件<button type="button" id="recRetry">もう一度送る</button></div>` : ''}
+  <div class="blk">
+    <div class="r2"><div>${fld('日付', `<input type="date" id="rDate" value="${rec.date}" max="${ymd(Date.now())}">`)}</div><div>${fld('釣り場', `<select id="rSpot">${opts}</select>`)}</div></div>
+    ${old ? '<p class="mut" style="font-size:12px;margin:6px 0 0">7日より前は実際の潮位なし</p>' : ''}
+    ${fld('釣り方', `<div class="seg" id="rMethod">${METHODS.map(m => `<button type="button" data-v="${m}" class="${m === rec.method ? 'on' : ''}">${m}</button>`).join('')}</div>`)}
+    <div class="r2"><div>${fld('始めた時刻', `<input type="time" id="rStart" value="${rec.start}">`)}</div><div>${fld('やめた時刻', `<input type="time" id="rEnd" value="${rec.end}">`)}</div></div>
+    <div id="rExtra">${extraHtml()}</div>
+    ${fld('メモ', `<textarea id="rMemo">${esc(rec.memo)}</textarea>`)}
+  </div>
+  <div class="blk">
+    <div class="bh"><b>釣れた魚<small>${rec.fish.length ? rec.fish.reduce((a, f) => a + (+f.n || 1), 0) + '匹' : '0匹でも保存できます'}</small></b></div>
+    <div id="rFish">${rec.fish.map(fishHtml).join('')}</div>
+    <div class="addb"><label>写真から足す<input type="file" id="rPhoto" accept="image/*" multiple></label><button type="button" id="rAddFish">写真なしで足す</button></div>
+  </div>
+  <datalist id="fishList">${FISH.map(f => `<option value="${f}">`).join('')}</datalist>
+  <datalist id="baitList">${['アオイソメ','イシゴカイ','オキアミ','サンマの切り身','イカの切り身','ホタテ','練りエサ'].map(f => `<option value="${f}">`).join('')}</datalist>
+  ${recMsg ? `<p class="rmsg ${recMsg[0]}">${esc(recMsg[1])}</p>` : ''}
+  <div class="shb"><button type="button" class="pri" id="recSave"${recBusy ? ' disabled' : ''}>${recBusy ? '送っています…' : '保存してスプシに送る'}</button></div>
+  <details class="blk memo"${c.url && c.token ? '' : ' open'}><summary>送り先の設定${c.url && c.token ? '（設定ずみ）' : '（まだ）'}</summary>
+    ${fld('ウェブアプリのアドレス', `<input type="url" id="rUrl" value="${esc(c.url || '')}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">`)}
+    ${fld('合言葉', `<input type="password" id="rToken" value="${esc(c.token || '')}" autocomplete="off">`)}
+    <div class="shb" style="margin-top:10px"><button type="button" id="rCfgSave">この端末に保存</button></div>
+  </details>`;
+}
+function openRec() { if (!rec) rec = newRec(); recMsg = null; drawRec(); recSheet.hidden = false; recSheet.querySelector('.sh').scrollTop = 0; }
+recBtn.addEventListener('click', openRec);
+recClose.addEventListener('click', () => { recSheet.hidden = true; });
+recSheet.addEventListener('click', e => { if (e.target === recSheet) recSheet.hidden = true; });
+const fishOf = el => { const w = el.closest('[data-f]'); return w && rec.fish.find(f => f.id === +w.dataset.f); };
+recBody.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'rStart') rec.start = t.value; else if (t.id === 'rEnd') rec.end = t.value;
+  else if (t.id === 'rMemo') rec.memo = t.value;
+  else if (t.dataset.x) rec.extra[t.dataset.x] = t.value;
+  else if (t.dataset.ff) { const f = fishOf(t); if (f) f[t.dataset.ff] = t.value; }
+});
+recBody.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'rDate') { rec.date = t.value || ymd(Date.now()); drawRec(); }
+  else if (t.id === 'rSpot') rec.spotId = t.value;
+  else if (t.dataset.x) rec.extra[t.dataset.x] = t.value;
+  else if (t.dataset.multi) { const k = t.dataset.multi; rec.extra[k] = [...recBody.querySelectorAll(`[data-multi="${k}"]:checked`)].map(i => i.value); }
+  else if (t.id === 'rPhoto') { addPhotos([...t.files]); t.value = ''; }
+});
+recBody.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.closest('#rMethod')) { if (rec.method !== b.dataset.v) { rec.method = b.dataset.v; rec.extra = {}; } drawRec(); return; }
+  const one = b.closest('[data-one]'); if (one) { const k = one.dataset.one; rec.extra[k] = rec.extra[k] === b.dataset.v ? '' : b.dataset.v; one.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === rec.extra[k])); return; }
+  const fo = b.closest('[data-fone]'); if (fo) { const f = fishOf(b); if (f) { f.size = b.dataset.v; fo.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); } return; }
+  if (b.dataset.del) { rec.fish = rec.fish.filter(f => f.id !== +b.dataset.del); drawRec(); return; }
+  if (b.id === 'rAddFish') { rec.fish.push({ id: ++fishSeq, time: '', src: '手入力', thumb: '', name: '', size: 'ふつう', cm: '', n: 1 }); drawRec(); return; }
+  if (b.id === 'rCfgSave') { saveRecCfg(); return; }
+  if (b.id === 'recSave') { saveRec(); return; }
+  if (b.id === 'recRetry') { retryPending(); return; }
+});
+function saveRecCfg() {
+  const url = rUrl.value.trim(), token = rToken.value;
+  if (url && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) { recMsg = ['ng', 'アドレスの形が違います（https://script.google.com/macros/s/…/exec）']; drawRec(); return; }
+  try { localStorage.setItem('rec_cfg', JSON.stringify({ url, token })); } catch (e) {}
+  recMsg = ['ok', '送り先をこの端末に保存しました']; drawRec();
+}
+async function addPhotos(files) {
+  if (!files.length) return;
+  const firstEmpty = !rec.fish.length;
+  let moved = '';
+  for (const f of files) {
+    const x = await readExif(f) || {};
+    const item = { id: ++fishSeq, time: x.t ? hhmm(x.t) : '', d: x.t ? ymd(x.t) : '', src: x.t ? '写真' : '手入力', thumb: URL.createObjectURL(f), name: '', size: 'ふつう', cm: '', n: 1, lat: x.lat, lon: x.lon };
+    rec.fish.push(item);
+    if (firstEmpty && item.d && rec.fish.length === 1) rec.date = item.d;
+    if (num(x.lat) && !moved) {
+      const near = SPOTS.map(s => [s, distKm(x.lat, x.lon, s.lat, s.lon)]).sort((a, b) => a[1] - b[1])[0];
+      if (near[1] < 3) { rec.spotId = near[0].id; moved = near[0].name; }
+    }
+  }
+  rec.fish.sort((a, b) => ((a.d || rec.date) + (a.time || '99')).localeCompare((b.d || rec.date) + (b.time || '99')));
+  recMsg = moved ? ['wt', `写真の場所から「${moved}」を選びました`] : null;
+  drawRec();
+}
+
+// --- 条件を集める ---
+async function wxRange(sp, d1, d2) {
+  const q = `latitude=${sp.lat}&longitude=${sp.lon}&timezone=Asia%2FTokyo&start_date=${d1}&end_date=${d2}`;
+  const [a, m] = await Promise.allSettled([
+    getJSON(`https://api.open-meteo.com/v1/forecast?${q}&wind_speed_unit=ms&models=jma_seamless&hourly=wind_speed_10m,wind_direction_10m,weather_code,precipitation,temperature_2m,pressure_msl`),
+    getJSON(`https://marine-api.open-meteo.com/v1/marine?${q}&hourly=wave_height,sea_surface_temperature`),
+  ]);
+  const rows = {};
+  const put = (res, map) => { if (res.status !== 'fulfilled') return; const h = res.value.hourly; if (!h || !h.time) return;
+    h.time.forEach((t, i) => { const r = rows[t] || (rows[t] = {}); for (const k in map) { const v = pick(h, map[k], 'jma_seamless')[i]; if (num(v)) r[k] = v; } }); };
+  put(a, { ws:'wind_speed_10m', wd:'wind_direction_10m', wc:'weather_code', pr:'precipitation', tp:'temperature_2m', ps:'pressure_msl' });
+  put(m, { wv:'wave_height', sst:'sea_surface_temperature' });
+  // 予報の取得に失敗したら、画面用に取ってある予報で埋める
+  if (a.status !== 'fulfilled' && wx[sp.id]) for (const t in wx[sp.id]) if (!rows[t]) rows[t] = wx[sp.id][t];
+  return { rows, ok: a.status === 'fulfilled' || !!wx[sp.id] };
+}
+const hourKey = ms => { const r = Math.round(ms / H) * H; return `${ymd(r)}T${String(jst(r).getUTCHours()).padStart(2, '0')}:00`; };
+function tideStage(st, t) {
+  const td = tideDay(st, ymd(t - 24 * H), 72), ex = td.ex;
+  let pv = null, nx = null;
+  for (const e of ex) { if (e.t <= t) pv = e; else { nx = e; break; } }
+  if (!pv || !nx) return {};
+  const fr = (t - pv.t) / (nx.t - pv.t);
+  return { stage: `${pv.hi ? '下げ' : '上げ'}${Math.min(10, Math.max(1, Math.ceil(fr * 10)))}分`, from: `${pv.hi ? '満潮' : '干潮'}から${Math.round((t - pv.t) / 60e3)}分` };
+}
+function obsAt(pts, t) {
+  let best = null;
+  for (const p of pts) if (Math.abs(p[0] - t) <= 10 * 60e3 && (!best || Math.abs(p[0] - t) < Math.abs(best[0] - t))) best = p;
+  return best ? best[1] : null;
+}
+const toMs = (d, hmv) => day0(d) + (+hmv.slice(0, 2)) * H + (+hmv.slice(3, 5)) * 60e3;
+const r1 = v => num(v) ? Math.round(v * 10) / 10 : '';
+const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+function vecDir(a) { if (!a.length) return null; let x = 0, y = 0; a.forEach(([w, d]) => { x += w * Math.sin(d * D); y += w * Math.cos(d * D); }); return (Math.atan2(x, y) / D + 360) % 360; }
+
+async function buildRows() {
+  const sp = SPOTS.find(x => x.id === rec.spotId) || spot, st = STATIONS[sp.tide];
+  const fish = rec.fish.map(f => ({ ...f, ms: f.time ? toMs(f.d || rec.date, f.time) : null }));
+  // 時刻：入れてなければ魚の時刻から埋める
+  const ft = fish.map(f => f.ms).filter(num);
+  let s = rec.start ? toMs(rec.date, rec.start) : (ft.length ? Math.min(...ft) : null);
+  let e = rec.end ? toMs(rec.date, rec.end) : (ft.length ? Math.max(...ft) : null);
+  if (s == null || e == null) throw new Error('始めた時刻とやめた時刻を入れてください');
+  if (e < s) e += 24 * H;                       // 日付をまたいだ夜釣り
+  fish.forEach(f => { if (num(f.ms) && !f.d && f.ms < s - H) f.ms += 24 * H; });
+  const d1 = ymd(s), d2 = ymd(e);
+  const [w, o1, o2] = await Promise.allSettled([wxRange(sp, d1, d2), obsDay(sp.tide, d1), d2 !== d1 ? obsDay(sp.tide, d2) : Promise.resolve([])]);
+  const W = w.status === 'fulfilled' ? w.value.rows : {};
+  const op = [...(o1.status === 'fulfilled' ? o1.value : []), ...(o2.status === 'fulfilled' ? o2.value : [])];
+  const missing = [];
+  if (w.status !== 'fulfilled' || !w.value.ok) missing.push('天気');
+  if (!op.length && (Date.now() - s) / 864e5 <= 7) missing.push('実際の潮位');
+  // 釣りをしていた間のまとめ
+  const hrs = []; for (let t = Math.floor(s / H) * H; t <= e; t += H) { const r = W[hourKey(t)]; if (r) hrs.push(r); }
+  const vs = k => hrs.map(r => r[k]).filter(num);
+  const codes = vs('wc'), wsA = vs('ws');
+  const sun = sunEvent(d1, sp.lat, sp.lon, 90.833, true), set = sunEvent(d1, sp.lat, sp.lon, 90.833, false);
+  const base = {
+    '記録ID': `${d1.replace(/-/g, '')}-${sp.id}-${Date.now().toString(36)}`,
+    '日付': d1, '地域': sp.area, '釣り場': sp.name, '釣り方': rec.method,
+    '開始': hm(s), '終了': hm(e), '釣った時間(h)': r1((e - s) / H),
+  };
+  for (const [k] of (EXTRA[rec.method] || [])) { const v = rec.extra[k]; base[k] = Array.isArray(v) ? v.join('・') : (v ?? ''); }
+  base['メモ'] = rec.memo;
+  const sess = {
+    '潮名': tideName(moonAge(s)),
+    '天気（釣り中）': codes.length ? wname(Math.max(...codes)) : '',
+    '風速平均': r1(avg(wsA)), '風速最大': wsA.length ? r1(Math.max(...wsA)) : '',
+    '風向（多い向き）': dir16(vecDir(hrs.filter(r => num(r.ws) && num(r.wd)).map(r => [r.ws, r.wd]))),
+    '気温平均': r1(avg(vs('tp'))), '気圧': r1(avg(vs('ps'))), '雨量(mm)': r1(vs('pr').reduce((a, b) => a + b, 0)),
+    '水温': r1(avg(vs('sst'))), '波(m)': r1(avg(vs('wv'))),
+    '日の出': sun ? hm(sun) : '', '日の入り': set ? hm(set) : '',
+  };
+  const at = t => {
+    const r = W[hourKey(t)] || {}, calc = predict(st, t), real = obsAt(op, t), ts = tideStage(st, t);
+    return {
+      '潮の段階': ts.stage || '', '満潮・干潮から': ts.from || '',
+      '潮位(計算cm)': Math.round(calc), '潮位(実際cm)': num(real) ? Math.round(real) : '', '潮位のずれcm': num(real) ? Math.round(real - calc) : '',
+      '日の出から(分)': sun ? Math.round((t - sun) / 60e3) : '', '日の入りから(分)': set ? Math.round((t - set) / 60e3) : '',
+      'その時の風速': r1(r.ws), 'その時の風向': num(r.wd) ? dir16(r.wd) : '', 'その時の気温': r1(r.tp),
+    };
+  };
+  const rows = [];
+  if (!fish.length) rows.push({ ...base, '魚': 'なし', '数': 0, '大きさ': '', '長さcm': '', '釣れた時刻': '', '時刻の出どころ': '', ...at((s + e) / 2), ...sess });
+  for (const f of fish) {
+    rows.push({ ...base, '魚': f.name.trim(), '数': Math.max(1, Math.round(+f.n || 1)), '大きさ': f.size, '長さcm': f.cm === '' ? '' : +f.cm,
+      '釣れた時刻': num(f.ms) ? hm(f.ms) : '', '時刻の出どころ': num(f.ms) ? f.src : 'なし',
+      ...(num(f.ms) ? at(f.ms) : {}), ...sess, '写真の緯度': num(f.lat) ? +f.lat.toFixed(5) : '', '写真の経度': num(f.lon) ? +f.lon.toFixed(5) : '' });
+  }
+  return { rows, missing };
+}
+async function postRows(rows) {
+  const c = recCfg();
+  if (!c.url || !c.token) throw new Error('送り先の設定がまだです');
+  const r = await fetch(c.url, { method: 'POST', body: JSON.stringify({ token: c.token, rows }) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || '送れませんでした');
+  return j;
+}
+async function saveRec() {
+  if (recBusy) return;
+  if (!rec.method) { recMsg = ['ng', '釣り方を選んでください']; drawRec(); return; }
+  if (rec.fish.some(f => !f.name.trim())) { recMsg = ['ng', '魚の名前が空のものがあります']; drawRec(); return; }
+  const c = recCfg();
+  if (!c.url || !c.token) { recMsg = ['ng', '下の「送り先の設定」を先に入れてください']; drawRec(); return; }
+  recBusy = true; recMsg = ['wt', '天気と潮を集めています…']; drawRec();
+  let built;
+  try { built = await buildRows(); }
+  catch (er) { recBusy = false; recMsg = ['ng', er.message || String(er)]; drawRec(); return; }
+  const note = built.missing.length ? `（${built.missing.join('・')}は取れなかったので空欄）` : '';
+  try {
+    await postRows(built.rows);
+    rec = { ...newRec(), date: rec.date, spotId: rec.spotId, method: rec.method, extra: rec.extra };
+    recMsg = ['ok', `送りました（${built.rows.length}行）${note}`];
+  } catch (er) {
+    setPending([...pending(), { at: Date.now(), rows: built.rows }]);
+    recMsg = ['ng', `送れなかったので、この端末に取っておきました。${er.message || ''}`];
+    rec = { ...newRec(), date: rec.date, spotId: rec.spotId, method: rec.method, extra: rec.extra };
+  }
+  recBusy = false; drawRec();
+}
+async function retryPending() {
+  if (recBusy) return;
+  recBusy = true; recMsg = ['wt', '送り直しています…']; drawRec();
+  let left = [], sent = 0, err = '';
+  for (const p of pending()) { try { await postRows(p.rows); sent++; } catch (er) { left.push(p); err = er.message || ''; } }
+  setPending(left); recBusy = false;
+  recMsg = left.length ? ['ng', `${sent}件送れて、${left.length}件は送れませんでした。${err}`] : ['ok', `${sent}件送りました`];
+  drawRec();
+}
 
 // ===== 起動 =====
 const ro = new ResizeObserver(() => { const S = spanInfo(dates()[dayIdx]); if (cfg.sec.windchart) drawWindChart(S); if (cfg.sec.tide) drawTide(STATIONS[spot.tide], S); });
