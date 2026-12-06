@@ -1,0 +1,16 @@
+{
+ "source": "https://suisan-navi.pref.miyagi.jp/",
+ "stations": [
+  "気仙沼",
+  "歌津",
+  "江島",
+  "田代島",
+  "佐須浜",
+  "桂島",
+  "亘理"
+ ],
+ "history": [],
+ "checked": "2026-12-06T23:56+09:00",
+ "error": "取得できませんでした: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1081)>",
+ "debug": ""
+}
