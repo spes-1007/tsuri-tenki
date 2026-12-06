@@ -274,7 +274,7 @@ html{scroll-padding-top:150px}
 <details class="blk memo"><summary>計算のしかたのメモ</summary>
 <p>判定：平均風速で決める（設定で突風・波も足せる）。</p>
 <p>※参考：粗いモデルや推定から出しているので、目安として見る値。突風＝ECMWF（約9km）の突風率×気象庁の平均風速（1.2〜2.0倍）。波・うねり・水温＝世界全体用の海のモデルで、入り江の中は外海の値に近くなりがち。1時間ごとの降水確率・見通し＝GFS（約25km）。まとめの降水確率は気象庁の値。</p>
-<p>実際の潮位（黄色の線）：気象庁の潮位観測情報（石巻・鮎川）。5分ごとの平均。観測の基準を計算潮位にそろえて描いているので、黄色と青の差が、気圧や風で潮が上下している分。</p>
+<p>実際の潮位（黄色の線）：気象庁の潮位観測情報（石巻・鮎川）。細かい波の揺れを消すため30分でならした値。観測の基準を計算潮位にそろえて描いているので、黄色と青の差が、気圧や風で潮が上下している分。</p>
 <p>釣り場の位置：国土地理院の住所検索の代表点。風と天気の予報は約5km四方ごと。</p>
 <p>潮位：気象庁の調和定数から計算した天文潮位（潮位表基準面から。気圧・風の影響なし）。石巻は主要4分潮から補正。</p>
 <p>潮名：月齢（計算値）からの目安。日の出・日の入り：計算値（誤差1〜2分）。マズメ：日の出・日の入りの前後1時間。</p>
@@ -674,7 +674,13 @@ async function loadObs(name, force) {
     if (pts.length < 3) { obs[name] = { at: Date.now(), pts: [] }; return; }   // 日付が変わった直後はまだ少ない
     offs.sort((a, b) => a - b);
     const off = offs[offs.length >> 1];
-    obs[name] = { at: Date.now(), pts: pts.map(([t, v]) => [t, v + off]) };
+    // 細かい波の揺れを消すため、前後15分（計30分）でならす。端は取れる分だけで平均
+    const sm = pts.map(([t], i) => {
+      let s = 0, n = 0;
+      for (let k = Math.max(0, i - 3); k <= Math.min(pts.length - 1, i + 3); k++) { s += pts[k][1]; n++; }
+      return [t, s / n + off];
+    });
+    obs[name] = { at: Date.now(), pts: sm };
     srcSt['実際の潮位'] = true;
   } catch (e) { if (!o) obs[name] = { at: Date.now(), pts: [] }; srcSt['実際の潮位'] = false; }
 }
@@ -929,24 +935,32 @@ function drawTide(st, S) {
   s += timeAxis(S, X, Hh - 6, W);
   const path = td.pts.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join('');
   s += `<defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fb8d9" stop-opacity=".45"/><stop offset="1" stop-color="#3fb8d9" stop-opacity=".02"/></linearGradient></defs>`;
-  s += `<path d="${path}L${X(S.b + SPAN * H)},${Hh-B}L${L},${Hh-B}Z" fill="url(#tg)"/><path d="${path}" fill="none" stroke="#3fb8d9" stroke-width="3"/>`;
-  td.ex.forEach(e => s += `<circle cx="${X(e.t)}" cy="${y(e.v)}" r="4.5" fill="${e.hi ? '#3fb8d9' : '#0f1e28'}" stroke="#3fb8d9" stroke-width="2"/><text x="${X(e.t)}" y="${e.hi ? y(e.v) - 10 : y(e.v) + 18}" font-size="12" font-weight="700" fill="#e4eef3" text-anchor="middle">${hm(e.t)}</text>`);
-  s += dayMark(S, X, T, Hh - B);
   const now = Date.now();
-  tideSt.innerHTML = rangeTxt(S);
   const op = (obs[spot.tide]?.pts || []).filter(p => p[0] >= S.b && p[0] <= S.b + SPAN * H && p[0] <= now + 6e5);
-  if (op.length > 1) {
-    s += `<path d="${op.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join('')}" fill="none" stroke="#ffd36b" stroke-width="2"/>`;
-    const lp = op[op.length - 1]; s += `<circle cx="${X(lp[0])}" cy="${y(lp[1])}" r="3.5" fill="#ffd36b"/>`;
+  const hasOb = op.length > 1;
+  // 実際の潮位があるときは、計算の線を細くして黄色を目立たせる
+  s += `<path d="${path}L${X(S.b + SPAN * H)},${Hh-B}L${L},${Hh-B}Z" fill="url(#tg)"/><path d="${path}" fill="none" stroke="#3fb8d9" stroke-width="${hasOb ? 2 : 3}"${hasOb ? ' opacity=".8"' : ''}/>`;
+  td.ex.forEach(e => s += `<circle cx="${X(e.t)}" cy="${y(e.v)}" r="4.5" fill="${e.hi ? '#3fb8d9' : '#0f1e28'}" stroke="#3fb8d9" stroke-width="2"/><text x="${X(e.t)}" y="${e.hi ? y(e.v) - 10 : y(e.v) + 18}" font-size="12" font-weight="700" fill="#e4eef3" text-anchor="middle" stroke="#081219" stroke-width="3" paint-order="stroke">${hm(e.t)}</text>`);
+  s += dayMark(S, X, T, Hh - B);
+  tideSt.innerHTML = rangeTxt(S);
+  if (hasOb) {
+    const od = op.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join('');
+    s += `<path d="${od}" fill="none" stroke="#081219" stroke-width="6" stroke-linejoin="round" opacity=".7"/><path d="${od}" fill="none" stroke="#ffd36b" stroke-width="3" stroke-linejoin="round"/>`;
+    const lp = op[op.length - 1]; s += `<circle cx="${X(lp[0])}" cy="${y(lp[1])}" r="4" fill="#ffd36b" stroke="#081219" stroke-width="1.5"/>`;
   }
-  if (nowIdx(S) >= 0) { const v = predict(st, now); s += `<line x1="${X(now)}" x2="${X(now)}" y1="${T}" y2="${Hh-B}" stroke="#ff5f57" stroke-dasharray="3 3"/><circle cx="${X(now)}" cy="${y(v)}" r="5" fill="#ff5f57"/>`;
-    let ob = '';
+  if (nowIdx(S) >= 0) {
+    const v = predict(st, now), up = predict(st, now + 6e5) >= v;
     const lp = op[op.length - 1];
+    let cur = v, txt;
     if (lp && now - lp[0] < 90 * 60e3) {
+      // いまの実際の潮位＝今の計算値＋いちばん新しいずれ（推定）
       const dv = Math.round(lp[1] - predict(st, lp[0]));
-      ob = `<span class="tob">実際は <b>${dv >= 0 ? '+' : '−'}${Math.abs(dv)}cm</b>（${hm(lp[0])}）</span>`;
-    }
-    tideNow.innerHTML = `今 <b>${Math.round(v)}cm</b>（${predict(st, now + 6e5) >= v ? '上げ' : '下げ'}）${ob}`; } else tideNow.textContent = '';
+      cur = v + dv;
+      txt = `今 およそ<b>${Math.round(cur)}cm</b>（${up ? '上げ' : '下げ'}）<span class="tob">計算${Math.round(v)}・ずれ<b>${dv >= 0 ? '+' : '−'}${Math.abs(dv)}cm</b>（${hm(lp[0])}）</span>`;
+    } else txt = `今 <b>${Math.round(v)}cm</b>（${up ? '上げ' : '下げ'}）`;
+    s += `<line x1="${X(now)}" x2="${X(now)}" y1="${T}" y2="${Hh-B}" stroke="#ff5f57" stroke-dasharray="3 3"/><circle cx="${X(now)}" cy="${y(cur)}" r="5.5" fill="#ff5f57" stroke="#081219" stroke-width="1.5"/>`;
+    tideNow.innerHTML = txt;
+  } else tideNow.textContent = '';
   svg.innerHTML = s;
 }
 
