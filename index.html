@@ -1322,8 +1322,12 @@ recBody.addEventListener('click', e => {
   if (b.id === 'recRetry') { retryPending(); return; }
 });
 function saveRecCfg() {
-  const url = rUrl.value.trim(), token = rToken.value;
-  if (url && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) { recMsg = ['ng', 'アドレスの形が違います（https://script.google.com/macros/s/…/exec）']; drawRec(); return; }
+  // iPhoneで貼ると見えない文字や空白が混ざることがあるので取り除いてから、アドレスの部分だけ取り出す
+  const clean = v => v.replace(/[\s\u200b-\u200f\u2028-\u202f\u2060-\u206f\ufeff]/g, '');
+  const raw = clean(rUrl.value), token = clean(rToken.value);
+  const m = /https:\/\/script\.google\.com\/macros\/(?:u\/\d+\/)?s\/[\w-]+\/exec/.exec(raw);
+  const url = m ? m[0] : '';
+  if (raw && !url) { recMsg = ['ng', 'アドレスの形が違います（https://script.google.com/macros/s/…/exec）']; drawRec(); return; }
   try { localStorage.setItem('rec_cfg', JSON.stringify({ url, token })); } catch (e) {}
   recMsg = ['ok', '送り先をこの端末に保存しました']; drawRec();
 }
