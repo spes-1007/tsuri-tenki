@@ -1,0 +1,36 @@
+# 宮城県の定地水温を取ってきて data/suion.json に貯める係
+name: 定地水温を取る
+on:
+  schedule:
+    # 日本時間 7:40 / 10:40 / 13:40 / 15:40 / 18:40（観測は10時と15時）
+    - cron: '40 22 * * *'
+    - cron: '40 1 * * *'
+    - cron: '40 4 * * *'
+    - cron: '40 6 * * *'
+    - cron: '40 9 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/suion.py', '.github/workflows/suion.yml']
+permissions:
+  contents: write
+concurrency:
+  group: suion
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 水温を読み取る
+        run: python3 scripts/suion.py
+      - name: 変わっていたら保存する
+        run: |
+          git config user.name "suion-bot"
+          git config user.email "suion-bot@users.noreply.github.com"
+          git add data/suion.json
+          if git diff --cached --quiet; then echo "変化なし"; exit 0; fi
+          git commit -m "定地水温を更新"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin main && exit 0; sleep 5; done
+          exit 1
