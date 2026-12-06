@@ -11,6 +11,384 @@
  ],
  "history": [
   {
+   "date": "2026-11-27",
+   "st": "気仙沼",
+   "t10": null,
+   "t15": null
+  },
+  {
+   "date": "2026-11-27",
+   "st": "歌津",
+   "t10": 14.0,
+   "t15": 14.6
+  },
+  {
+   "date": "2026-11-27",
+   "st": "江島",
+   "t10": 29.0,
+   "t15": 17.1
+  },
+  {
+   "date": "2026-11-27",
+   "st": "田代島",
+   "t10": 14.3,
+   "t15": 14.4
+  },
+  {
+   "date": "2026-11-27",
+   "st": "佐須浜",
+   "t10": 13.8,
+   "t15": 14.1
+  },
+  {
+   "date": "2026-11-27",
+   "st": "桂島",
+   "t10": 11.5,
+   "t15": 11.9
+  },
+  {
+   "date": "2026-11-27",
+   "st": "亘理",
+   "t10": 13.7,
+   "t15": 14.4
+  },
+  {
+   "date": "2026-11-28",
+   "st": "気仙沼",
+   "t10": null,
+   "t15": null
+  },
+  {
+   "date": "2026-11-28",
+   "st": "歌津",
+   "t10": 14.1,
+   "t15": 14.3
+  },
+  {
+   "date": "2026-11-28",
+   "st": "江島",
+   "t10": 12.0,
+   "t15": 15.2
+  },
+  {
+   "date": "2026-11-28",
+   "st": "田代島",
+   "t10": 14.2,
+   "t15": 14.1
+  },
+  {
+   "date": "2026-11-28",
+   "st": "佐須浜",
+   "t10": 13.5,
+   "t15": 13.8
+  },
+  {
+   "date": "2026-11-28",
+   "st": "桂島",
+   "t10": 11.8,
+   "t15": 11.8
+  },
+  {
+   "date": "2026-11-28",
+   "st": "亘理",
+   "t10": 13.7,
+   "t15": 14.6
+  },
+  {
+   "date": "2026-11-29",
+   "st": "気仙沼",
+   "t10": null,
+   "t15": null
+  },
+  {
+   "date": "2026-11-29",
+   "st": "歌津",
+   "t10": 14.2,
+   "t15": 14.3
+  },
+  {
+   "date": "2026-11-29",
+   "st": "江島",
+   "t10": 12.2,
+   "t15": 11.3
+  },
+  {
+   "date": "2026-11-29",
+   "st": "田代島",
+   "t10": 13.8,
+   "t15": 13.8
+  },
+  {
+   "date": "2026-11-29",
+   "st": "佐須浜",
+   "t10": 12.7,
+   "t15": 13.5
+  },
+  {
+   "date": "2026-11-29",
+   "st": "桂島",
+   "t10": 11.0,
+   "t15": 11.0
+  },
+  {
+   "date": "2026-11-29",
+   "st": "亘理",
+   "t10": 13.8,
+   "t15": 13.2
+  },
+  {
+   "date": "2026-11-30",
+   "st": "気仙沼",
+   "t10": null,
+   "t15": null
+  },
+  {
+   "date": "2026-11-30",
+   "st": "歌津",
+   "t10": 14.2,
+   "t15": 14.2
+  },
+  {
+   "date": "2026-11-30",
+   "st": "江島",
+   "t10": 12.2,
+   "t15": 25.6
+  },
+  {
+   "date": "2026-11-30",
+   "st": "田代島",
+   "t10": 14.2,
+   "t15": 14.2
+  },
+  {
+   "date": "2026-11-30",
+   "st": "佐須浜",
+   "t10": 12.6,
+   "t15": 12.9
+  },
+  {
+   "date": "2026-11-30",
+   "st": "桂島",
+   "t10": 14.5,
+   "t15": 18.8
+  },
+  {
+   "date": "2026-11-30",
+   "st": "亘理",
+   "t10": 11.7,
+   "t15": 12.8
+  },
+  {
+   "date": "2026-12-01",
+   "st": "気仙沼",
+   "t10": null,
+   "t15": null
+  },
+  {
+   "date": "2026-12-01",
+   "st": "歌津",
+   "t10": 14.0,
+   "t15": 14.0
+  },
+  {
+   "date": "2026-12-01",
+   "st": "江島",
+   "t10": 13.6,
+   "t15": 14.0
+  },
+  {
+   "date": "2026-12-01",
+   "st": "田代島",
+   "t10": 13.9,
+   "t15": 14.0
+  },
+  {
+   "date": "2026-12-01",
+   "st": "佐須浜",
+   "t10": 12.0,
+   "t15": 12.2
+  },
+  {
+   "date": "2026-12-01",
+   "st": "桂島",
+   "t10": 17.2,
+   "t15": 11.2
+  },
+  {
+   "date": "2026-12-01",
+   "st": "亘理",
+   "t10": 11.8,
+   "t15": 13.1
+  },
+  {
+   "date": "2026-12-02",
+   "st": "気仙沼",
+   "t10": null,
+   "t15": null
+  },
+  {
+   "date": "2026-12-02",
+   "st": "歌津",
+   "t10": 13.8,
+   "t15": 14.0
+  },
+  {
+   "date": "2026-12-02",
+   "st": "江島",
+   "t10": 13.6,
+   "t15": 13.7
+  },
+  {
+   "date": "2026-12-02",
+   "st": "田代島",
+   "t10": 13.3,
+   "t15": 13.4
+  },
+  {
+   "date": "2026-12-02",
+   "st": "佐須浜",
+   "t10": 13.2,
+   "t15": 13.6
+  },
+  {
+   "date": "2026-12-02",
+   "st": "桂島",
+   "t10": 10.0,
+   "t15": 10.2
+  },
+  {
+   "date": "2026-12-02",
+   "st": "亘理",
+   "t10": 12.7,
+   "t15": 13.2
+  },
+  {
+   "date": "2026-12-03",
+   "st": "気仙沼",
+   "t10": null,
+   "t15": null
+  },
+  {
+   "date": "2026-12-03",
+   "st": "歌津",
+   "t10": 13.9,
+   "t15": 14.0
+  },
+  {
+   "date": "2026-12-03",
+   "st": "江島",
+   "t10": 13.6,
+   "t15": 13.6
+  },
+  {
+   "date": "2026-12-03",
+   "st": "田代島",
+   "t10": 13.4,
+   "t15": 13.6
+  },
+  {
+   "date": "2026-12-03",
+   "st": "佐須浜",
+   "t10": 13.1,
+   "t15": 13.1
+  },
+  {
+   "date": "2026-12-03",
+   "st": "桂島",
+   "t10": 10.3,
+   "t15": 10.6
+  },
+  {
+   "date": "2026-12-03",
+   "st": "亘理",
+   "t10": 13.0,
+   "t15": 13.4
+  },
+  {
+   "date": "2026-12-04",
+   "st": "気仙沼",
+   "t10": null,
+   "t15": null
+  },
+  {
+   "date": "2026-12-04",
+   "st": "歌津",
+   "t10": 13.6,
+   "t15": 13.6
+  },
+  {
+   "date": "2026-12-04",
+   "st": "江島",
+   "t10": 13.4,
+   "t15": 13.4
+  },
+  {
+   "date": "2026-12-04",
+   "st": "田代島",
+   "t10": 13.4,
+   "t15": 13.4
+  },
+  {
+   "date": "2026-12-04",
+   "st": "佐須浜",
+   "t10": 12.4,
+   "t15": 12.5
+  },
+  {
+   "date": "2026-12-04",
+   "st": "桂島",
+   "t10": 9.6,
+   "t15": 9.9
+  },
+  {
+   "date": "2026-12-04",
+   "st": "亘理",
+   "t10": 12.8,
+   "t15": 12.8
+  },
+  {
+   "date": "2026-12-05",
+   "st": "気仙沼",
+   "t10": null,
+   "t15": null
+  },
+  {
+   "date": "2026-12-05",
+   "st": "歌津",
+   "t10": 13.5,
+   "t15": 13.6
+  },
+  {
+   "date": "2026-12-05",
+   "st": "江島",
+   "t10": 13.5,
+   "t15": 13.5
+  },
+  {
+   "date": "2026-12-05",
+   "st": "田代島",
+   "t10": 13.3,
+   "t15": 13.3
+  },
+  {
+   "date": "2026-12-05",
+   "st": "佐須浜",
+   "t10": 13.0,
+   "t15": 12.8
+  },
+  {
+   "date": "2026-12-05",
+   "st": "桂島",
+   "t10": 9.8,
+   "t15": 9.7
+  },
+  {
+   "date": "2026-12-05",
+   "st": "亘理",
+   "t10": 12.0,
+   "t15": 12.2
+  },
+  {
    "date": "2026-12-06",
    "st": "気仙沼",
    "t10": null,
@@ -19,41 +397,41 @@
   {
    "date": "2026-12-06",
    "st": "歌津",
-   "t10": null,
-   "t15": null
+   "t10": 13.5,
+   "t15": 13.7
   },
   {
    "date": "2026-12-06",
    "st": "江島",
-   "t10": null,
-   "t15": null
+   "t10": 13.5,
+   "t15": 13.5
   },
   {
    "date": "2026-12-06",
    "st": "田代島",
-   "t10": null,
-   "t15": null
+   "t10": 13.1,
+   "t15": 13.2
   },
   {
    "date": "2026-12-06",
    "st": "佐須浜",
-   "t10": null,
-   "t15": null
+   "t10": 12.8,
+   "t15": 12.8
   },
   {
    "date": "2026-12-06",
    "st": "桂島",
-   "t10": null,
-   "t15": null
+   "t10": 10.0,
+   "t15": 10.1
   },
   {
    "date": "2026-12-06",
    "st": "亘理",
-   "t10": null,
-   "t15": null
+   "t10": 12.3,
+   "t15": 12.4
   }
  ],
- "checked": "2026-12-07T00:00+09:00",
+ "checked": "2026-12-07T00:02+09:00",
  "latest": {
   "date": "2026-12-06",
   "values": {
@@ -62,95 +440,29 @@
     "15": null
    },
    "歌津": {
-    "10": null,
-    "15": null
+    "10": 13.5,
+    "15": 13.7
    },
    "江島": {
-    "10": null,
-    "15": null
+    "10": 13.5,
+    "15": 13.5
    },
    "田代島": {
-    "10": null,
-    "15": null
+    "10": 13.1,
+    "15": 13.2
    },
    "佐須浜": {
-    "10": null,
-    "15": null
+    "10": 12.8,
+    "15": 12.8
    },
    "桂島": {
-    "10": null,
-    "15": null
+    "10": 10.0,
+    "15": 10.1
    },
    "亘理": {
-    "10": null,
-    "15": null
+    "10": 12.3,
+    "15": 12.4
    }
   }
- },
- "error": "表を読み取れませんでした",
- "debug": " みやぎ水産NAVI 色合い 文字の大きさ モバイル用はこちら https://suisan-navi.pref.miyagi.jp/m/ トップ 定地水温 水揚日報 海洋観測 衛星画像 このサイトについて ﻿ 2026/12/06 18:00更新 宮城県の水産に関する情報をインターネットを利用して提供しております。 定地水温情報 県内７定点の水温情報です。 年月日 気仙沼 （杉ノ下） 歌津 江島 田代島 佐須浜 桂島 亘理 10時 15時 10時 15時 10時 15時 10時 15時 10時 15時 10時 15時 10時 15時 2026/12/6 ― ― 13.5 13.7 13.5 13.5 13.1 13.2 12.8 12.8 10.0 10.1 12.3 12.4 水温データのダウンロードと過去10日間の定地水温情報は こちら 下記のスケジュールで水温ブイのメンテナンスを実施するため、それぞれの地点で欠測となる期間があります。 後日水温データを追加しますが、リアルタイムで情報提供できない旨、ご了承ください。 歌津 : 令和5年2月～ ※ なお、メンテナンスの期間は予告なく変更される場合があります。ご容赦ください。 【観測点毎の平均水温】 各観測点毎の各月の平均水温のグラフを表示します。観測点名をクリックしてください。 気仙沼（杉ノ下） 歌津 江島 田代島 佐須浜 桂島 亘理 ※ 佐須浜、桂島、亘理の水温自動観測ブイは水産庁補助事業の被害漁場環境調査事業で設置しました。 水揚日報情報 年月日 （株）塩釜 機船漁協 気仙沼 石巻 女川 南三陸 閖上 亘理 牡鹿 七ヶ浜 共販 2026/12/5 ― 表示 ― 表示 表示 ― ― ― ― ― ― 2026/12/4 ― 表示 表示 表示 表示 表示 ― 表示 表示 表示 表示 2026/12/3 ― 表示 表示 表示 表示 表示 表示 表示 表示 表示 表示 水揚データのダウンロードと過去の水揚日報情報は こちら ※水揚げの情報は速報値になります。 海洋観測 各調査点の水温 調査点ごとの月別水深別水温の推移を見ることができます。 水温分布図 宮城県沖における等温線の分布を見ることができます。 溶存酸素情報 仙台湾の浅海域における表層と底層の溶存酸素を見ることができます。 ※各項目をクリックすると各ページに移動できます。 衛星画像（海水温） 年月日 NOAA/AVHRR 道東エリア 海域 東北エリア 海域 宮城県沖合 海面 常磐～房総 海域 北部太平洋 海域 日本周辺の画像 1週間合成 最新画像 1日合成 最新画像 2026/03/26 過去の衛星画像は こちら ※ 衛星画像はJAFIC(一般社団法人 漁業情報サービスセンター)より提供を受けています。 お問い合わせ 宮城県水産技術総合センター 環境資源チーム 〒986-2135 石巻市渡波字袖ノ浜97-6 Tel：0225-24-0139 /Fax：0225-97-3444 メール： mtsc-e@pref.miyagi.lg.jp Copyright© 宮城県水産技術総合センター All Right Reserved. ",
- "debug_html": "<html lang=\"jp\">\n<head>\n\t<meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\" >\n\t<meta http-equiv=\"Content-Style-Type\" content=\"text/css\" >\n\t<meta http-equiv=\"Content-Script-Type\" content=\"text/javascript\" >\n\t<meta name=\"description\" content=\"宮城県の定地水温情報、市場毎の水揚量、衛星画像等水産に関する情報を提供しております。\"  />\n\t<meta name=\"Keywords\" content=\"宮城県,水産,水温,水揚,海水温衛星画像\" />\n\t<link rel=\"stylesheet\" href=\"css/white.css\" type=\"text/css\" id=\"color_select\" >\n\t\t<script type=\"text/javascript\" src=\"https://ajax.googleapis.com/ajax/libs/jquery/1/jquery.min.js\"></script>\n\t<script src=\"jquery.cookie.js\" type=\"text/javascript\"></script>\n\t<script type=\"text/javascript\" src=\"js/jquery.js\"></script>\n\t<script type=\"text/javascript\" src=\"js/common.js\"></script>\n\t<script async src=\"https://www.googletagmanager.com/gtag/js?id=G-G0CDL9TQHV\"></script>\n        <script type=\"text/javascript\" src=\"js/gtag.js\"></script>\n        <title>みやぎ水産NAVI</title>\n\n</head>\n<body>\n<div id=\"top\">\n\n<div id=\"header\">\r\n\t<div id=\"title\">\r\n\t\t<div style=\"height:50px;\">\r\n\t\t\t<div id=\"title_img\">\r\n\t\t\t\t<a href=\"./\"><img src=\"./img/titlelogo.png\" alt=\"みやぎ水産NAVI\" /></a>\r\n\t\t\t</div>\r\n\t\t</div>\r\n\t\t<div id=\"pr\">\r\n\t\t\t<p></p>\r\n\t\t</div>\r\n\t</div>\r\n\t<div id=\"side\">\r\n\t\t<div id=\"view\">\r\n\t\t\t色合い\r\n\t\t\t<input type=\"button\" class=\"btn\" value=\"白\" onclick=\"changesytle(0)\" /><input type=\"button\" class=\"btn\" value=\"黒\" onclick=\"changesytle(1)\" /><input type=\"button\" class=\"btn\" value=\"青\" onclick=\"changesytle(2)\" />\r\n\t\t\t文字の大きさ\r\n\t\t\t<input type=\"button\" class=\"btn_wide\" value=\"拡大\" onclick=\"SizeChange(130);\" /><input type=\"button\" class=\"btn_wide\" value=\"標準\" onclick=\"SizeChange(100);\" />\r\n\t\t</div>\r\n\t\t<div id=\"mobile\">\r\n\t\t\t<div id=\"qr\">\r\n\t\t\t\t<img src=\"./img/qr.png\" style=\"width:70px;height:70px;border:1px solid #000;\" alt=\"QR\" />\r\n\t\t\t</div>\r\n\t\t\t<div id=\"link\" >\r\n\t\t\t\tモバイル用はこちら<br />\r\n\t\t\t\t<a href=\"./m/index.html\">https://suisan-navi.pref.miyagi.jp/m/</a>\r\n\t\t\t</div>\r\n\t\t</div>\r\n\t</div>\r\n</div>\r\n\n<div id=\"menu\">\r\n\t<ul>\r\n\t\t<li><a href=\"./\">トップ</a></li>\r\n\t\t<li><a href=\"./suion_top\">定地水温</a></li>\r\n\t\t<li><a href=\"./mizuage_top\">水揚日報</a></li>\r\n\t\t<li><a href=\"./kaiyou_top\">海洋観測</a></li>\r\n\t\t<li><a href=\"./eisei_top\">衛星画像</a></li>\r\n\t\t<li><a href=\"./about\">このサイトについて</a></li>\r\n\t</ul>\r\n</div>\t<br />\n\t<div id=\"contents\">\n\t\t<div id=\"main\">\n\n\t\t\t﻿                        <!-- 共通 -->\r\n                        <p id=\"updatedate\">\r\n                                2026/12/06 18:00更新       <!-- トップにのみ日付表示 -->\r\n                        </p>\r\n                        <p id=\"description\">\r\n                                宮城県の水産に関する情報をインターネットを利用して提供しております。\r\n                        </p><!-- 共通 -->\r\n\r\n                        <!-- お知らせ -->\r\n                        \r\n\r\n                        <h3>定地水温情報</h3>\r\n                        <div class=\"content\">\r\n                                県内７定点の水温情報です。\r\n                                <table class=\"suion\"><tr><th rowspan=\"2\" style=\"width:150px;\">年月日</th><th colspan=\"2\">気仙沼<br />（杉ノ下）</th><th colspan=\"2\">歌津</th><th colspan=\"2\">江島</th><th colspan=\"2\">田代島</th><th colspan=\"2\">佐須浜</th><th colspan=\"2\">桂島</th><th colspan=\"2\">亘理</th></tr><tr><th>10時</th><th>15時</th><th>10時</th><th>15時</th><th>10時</th><th>15時</th><th>10時</th><th>15時</th><th>10時</th><th>15時</th><th>10時</th><th>15時</th><th>10時</th><th>15時</th></tr><tr><td>2026/12/6</td><td>―</td><td>―</td><td class=\"num\">13.5</td><td class=\"num\">13.7</td><td class=\"num\">13.5</td><td class=\"num\">13.5</td><td class=\"num\">13.1</td><td class=\"num\">13.2</td><td class=\"num\">12.8</td><td class=\"num\">12.8</td><td class=\"num\">10.0</td><td class=\"num\">10.1</td><td class=\"num\">12.3</td><td class=\"num\">12.4</td></tr></table>\r\n                                <p style=\"text-align:right;height:1em;\">\r\n                                        水温データのダウンロードと過去10日間の定地水温情報は<a href=\"suion_top\">こちら</a>\r\n                                </p>\r\n                                <div>下記のスケジュールで水温ブイのメンテナンスを実施するため、それぞれの地点で欠測となる期間があります。</div>\r\n                                <div>後日水温データを追加しますが、リアルタイムで情報提供できない旨、ご了承ください。</div>\r\n                                <div>　歌津　　 : 令和5年2月～</div>\r\n                                <div>※ なお、メンテナンスの期間は予告なく変更される場合があります。ご容赦ください。</div>\r\n                                <h6 style=\"margin-top: 3em;\">【観測点毎の平均水温】</h6>\r\n                                <div>   各観測点毎の各月の平均水温のグラフを表示します。観測点名をクリックしてください。</div>\r\n                                <div style=\"width:500px;margin:5px;\">\r\n                                        <span>\r\n                                                <img src=\"img/map.png\" style=\"width:307px;height:354px;\" usemap=\"#suion_map\" alt=\"宮城県沿岸地図\" >\r\n                                                <map name=\"suion_map\"><area shape=\"rect\" coords=\"146,59,205,92\" href=\"./map_suion_06\" alt=\"\"><area shape=\"rect\" coords=\"135,93,180,120\" href=\"./map_suion_04\" alt=\"\"><area shape=\"rect\" coords=\"145,174,182,195\" href=\"./map_suion_02\" alt=\"\"><area shape=\"rect\" coords=\"98,244,150,266\" href=\"./map_suion_01\" alt=\"\"><area shape=\"rect\" coords=\"62,216,115,230\" href=\"./map_suion_07\" alt=\"\"><area shape=\"rect\" coords=\"36,246,72,261\" href=\"./map_suion_08\" alt=\"\"><area shape=\"rect\" coords=\"13,279,56,300\" href=\"./map_suion_09\" alt=\"\"></map>\r\n                                        </span>\r\n                                        <div style=\"float:right;\">\r\n                                                <ul><li><a href=\"./map_suion_06\">気仙沼（杉ノ下）</a></li><li><a href=\"./map_suion_04\">歌津</a></li><li><a href=\"./map_suion_02\">江島</a></li><li><a href=\"./map_suion_01\">田代島</a></li><li><a href=\"./map_suion_07\">佐須浜</a></li><li><a href=\"./map_suion_08\">桂島</a></li><li><a href=\"./map_suion_09\">亘理</a></li></ul>\r\n                                        </div>\r\n                                </div>\r\n                                <div>※ 佐須浜、桂島、亘理の水温自動観測ブイは水産庁補助事業の被害漁場環境調査事業で設置しました。</div>\r\n                      </div>\r\n\r\n                        <h3>水揚日報情報</h3>\r\n                        <div class=\"content\">\r\n                                <table class=\"mizuage_m",
- "debug_links": [
-  "./",
-  "./about",
-  "./eisei_top",
-  "./img/qr.png",
-  "./img/titlelogo.png",
-  "./kaiyou_top",
-  "./m/index.html",
-  "./map_suion_01",
-  "./map_suion_02",
-  "./map_suion_04",
-  "./map_suion_06",
-  "./map_suion_07",
-  "./map_suion_08",
-  "./map_suion_09",
-  "./mizuage_top",
-  "./suion_top",
-  "css/white.css",
-  "eisei/img/thumbnail/eisei_thumbnail_1_1.jpg?20260326",
-  "eisei/img/thumbnail/eisei_thumbnail_2_1.jpg?20260326",
-  "eisei/img/thumbnail/eisei_thumbnail_3_1.jpg?20260326",
-  "eisei/img/thumbnail/eisei_thumbnail_4_1.jpg?20260326",
-  "eisei/img/thumbnail/eisei_thumbnail_5_1.jpg?20260326",
-  "eisei/img/thumbnail/eisei_thumbnail_6_1.jpg?20260326",
-  "eisei/img/thumbnail/eisei_thumbnail_7_1.jpg?20260326",
-  "eisei/img/thumbnail/eisei_thumbnail_8_1.jpg?20260326",
-  "eisei_top",
-  "https://ajax.googleapis.com/ajax/libs/jquery/1/jquery.min.js",
-  "https://www.googletagmanager.com/gtag/js?id=G-G0CDL9TQHV",
-  "img/map.png",
-  "jquery.cookie.js",
-  "js/common.js",
-  "js/gtag.js",
-  "js/jquery.js",
-  "mailto:mtsc-e@pref.miyagi.lg.jp",
-  "mizuage/day/mizuage_15231_20261203.html",
-  "mizuage/day/mizuage_15231_20261204.html",
-  "mizuage/day/mizuage_15232_20261203.html",
-  "mizuage/day/mizuage_15232_20261204.html",
-  "mizuage/day/mizuage_15233_20261203.html",
-  "mizuage/day/mizuage_15233_20261204.html",
-  "mizuage/day/mizuage_15233_20261205.html",
-  "mizuage/day/mizuage_15234_20261203.html",
-  "mizuage/day/mizuage_15234_20261204.html",
-  "mizuage/day/mizuage_15234_20261205.html",
-  "mizuage/day/mizuage_15235_20261203.html",
-  "mizuage/day/mizuage_15235_20261204.html",
-  "mizuage/day/mizuage_15235_20261205.html",
-  "mizuage/day/mizuage_15236_20261203.html",
-  "mizuage/day/mizuage_15237_20261203.html",
-  "mizuage/day/mizuage_15237_20261204.html",
-  "mizuage/day/mizuage_15241_20261203.html",
-  "mizuage/day/mizuage_15241_20261204.html",
-  "mizuage/day/mizuage_15243_20261203.html",
-  "mizuage/day/mizuage_15243_20261204.html",
-  "mizuage/day/mizuage_15246_20261203.html",
-  "mizuage/day/mizuage_15246_20261204.html",
-  "mizuage_top",
-  "suion_bunpu_top",
-  "suion_place_list",
-  "suion_top",
-  "youzon_sanso_top"
- ]
+ }
 }
