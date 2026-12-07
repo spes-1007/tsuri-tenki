@@ -1,0 +1,1373 @@
+{
+ "source": "国土数値情報（漁港）平成18年度 国土交通省",
+ "ports": [
+  {
+   "name": "福貴浦",
+   "lat": 38.352525,
+   "lon": 141.445878,
+   "code": "1420075",
+   "kind": "2",
+   "attrs": {
+    "fishingPortCode": "1420075",
+    "fishingPortName": "福貴浦",
+    "administrativeAreaCode": "04202",
+    "type": "2",
+    "administratorType": "1",
+    "administratorName": "宮城県",
+    "fisheriesCooperativeAssociations": "石巻市東部",
+    "boundaryLengthOfOutlyingFacility": "1041",
+    "mooringPierLength": "577"
+   }
+  },
+  {
+   "name": "狐崎",
+   "lat": 38.351812,
+   "lon": 141.416645,
+   "code": "1420077",
+   "kind": "2",
+   "attrs": {
+    "fishingPortCode": "1420077",
+    "fishingPortName": "狐崎",
+    "administrativeAreaCode": "04202",
+    "type": "2",
+    "administratorType": "1",
+    "administratorName": "宮城県",
+    "fisheriesCooperativeAssociations": "石巻市東部",
+    "boundaryLengthOfOutlyingFacility": "1090",
+    "mooringPierLength": "326"
+   }
+  },
+  {
+   "name": "竹ノ浜",
+   "lat": 38.364793,
+   "lon": 141.432113,
+   "code": "1411030",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1411030",
+    "fishingPortName": "竹ノ浜",
+    "administrativeAreaCode": "04202",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "石巻市東部",
+    "boundaryLengthOfOutlyingFacility": "273",
+    "mooringPierLength": "118"
+   }
+  },
+  {
+   "name": "牧ノ浜",
+   "lat": 38.366222,
+   "lon": 141.439397,
+   "code": "1411040",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1411040",
+    "fishingPortName": "牧ノ浜",
+    "administrativeAreaCode": "04202",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "石巻市東部",
+    "boundaryLengthOfOutlyingFacility": "489",
+    "mooringPierLength": "235"
+   }
+  },
+  {
+   "name": "侍浜",
+   "lat": 38.382225,
+   "lon": 141.433513,
+   "code": "1411050",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1411050",
+    "fishingPortName": "侍浜",
+    "administrativeAreaCode": "04202",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "石巻地区",
+    "boundaryLengthOfOutlyingFacility": "512",
+    "mooringPierLength": "142"
+   }
+  },
+  {
+   "name": "月浦",
+   "lat": 38.381432,
+   "lon": 141.424923,
+   "code": "1411060",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1411060",
+    "fishingPortName": "月浦",
+    "administrativeAreaCode": "04202",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "石巻地区",
+    "boundaryLengthOfOutlyingFacility": "150",
+    "mooringPierLength": "318"
+   }
+  },
+  {
+   "name": "蛤浜",
+   "lat": 38.402961,
+   "lon": 141.40933,
+   "code": "1411070",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1411070",
+    "fishingPortName": "蛤浜",
+    "administrativeAreaCode": "04202",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "石巻地区",
+    "boundaryLengthOfOutlyingFacility": "485",
+    "mooringPierLength": "47"
+   }
+  },
+  {
+   "name": "折ノ浜",
+   "lat": 38.399042,
+   "lon": 141.403136,
+   "code": "1411080",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1411080",
+    "fishingPortName": "折ノ浜",
+    "administrativeAreaCode": "04202",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "石巻地区",
+    "boundaryLengthOfOutlyingFacility": "302",
+    "mooringPierLength": "357"
+   }
+  },
+  {
+   "name": "小竹",
+   "lat": 38.383519,
+   "lon": 141.378984,
+   "code": "1411090",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1411090",
+    "fishingPortName": "小竹",
+    "administrativeAreaCode": "04202",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "石巻地区",
+    "boundaryLengthOfOutlyingFacility": "822",
+    "mooringPierLength": "263"
+   }
+  },
+  {
+   "name": "大泊",
+   "lat": 38.305209,
+   "lon": 141.420676,
+   "code": "1411100",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1411100",
+    "fishingPortName": "大泊",
+    "administrativeAreaCode": "04202",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "石巻地区",
+    "boundaryLengthOfOutlyingFacility": "349",
+    "mooringPierLength": "158"
+   }
+  },
+  {
+   "name": "桃ノ浦",
+   "lat": 38.396808,
+   "lon": 141.431208,
+   "code": "1420080",
+   "kind": "2",
+   "attrs": {
+    "fishingPortCode": "1420080",
+    "fishingPortName": "桃ノ浦",
+    "administrativeAreaCode": "04202",
+    "type": "2",
+    "administratorType": "1",
+    "administratorName": "宮城県",
+    "fisheriesCooperativeAssociations": "石巻地区",
+    "boundaryLengthOfOutlyingFacility": "1684",
+    "mooringPierLength": "672"
+   }
+  },
+  {
+   "name": "仁斗田",
+   "lat": 38.2941,
+   "lon": 141.427065,
+   "code": "1420090",
+   "kind": "2",
+   "attrs": {
+    "fishingPortCode": "1420090",
+    "fishingPortName": "仁斗田",
+    "administrativeAreaCode": "04202",
+    "type": "2",
+    "administratorType": "1",
+    "administratorName": "宮城県",
+    "fisheriesCooperativeAssociations": "石巻地区",
+    "boundaryLengthOfOutlyingFacility": "1414",
+    "mooringPierLength": "434"
+   }
+  },
+  {
+   "name": "渡波",
+   "lat": 38.410236,
+   "lon": 141.360055,
+   "code": "1430040",
+   "kind": "3",
+   "attrs": {
+    "fishingPortCode": "1430040",
+    "fishingPortName": "渡波",
+    "administrativeAreaCode": "04202",
+    "type": "3",
+    "administratorType": "1",
+    "administratorName": "宮城県",
+    "fisheriesCooperativeAssociations": "石巻湾",
+    "boundaryLengthOfOutlyingFacility": "6115",
+    "mooringPierLength": "2230"
+   }
+  },
+  {
+   "name": "石巻",
+   "lat": 38.411124,
+   "lon": 141.331535,
+   "code": "1430050",
+   "kind": "5",
+   "attrs": {
+    "fishingPortCode": "1430050",
+    "fishingPortName": "石巻",
+    "administrativeAreaCode": "04202",
+    "type": "5",
+    "administratorType": "1",
+    "administratorName": "宮城県",
+    "fisheriesCooperativeAssociations": "石巻市",
+    "boundaryLengthOfOutlyingFacility": "6668",
+    "mooringPierLength": "3350"
+   }
+  },
+  {
+   "name": "長面",
+   "lat": 38.562874,
+   "lon": 141.475103,
+   "code": "1410640",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410640",
+    "fishingPortName": "長面",
+    "administrativeAreaCode": "04561",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "河北町",
+    "boundaryLengthOfOutlyingFacility": "5873",
+    "mooringPierLength": "379"
+   }
+  },
+  {
+   "name": "名振",
+   "lat": 38.533895,
+   "lon": 141.496534,
+   "code": "1410650",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410650",
+    "fishingPortName": "名振",
+    "administrativeAreaCode": "04563",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "雄勝町東部",
+    "boundaryLengthOfOutlyingFacility": "1359",
+    "mooringPierLength": "470"
+   }
+  },
+  {
+   "name": "船越",
+   "lat": 38.534962,
+   "lon": 141.508308,
+   "code": "1410660",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410660",
+    "fishingPortName": "船越",
+    "administrativeAreaCode": "04563",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "雄勝町東部",
+    "boundaryLengthOfOutlyingFacility": "952",
+    "mooringPierLength": "952"
+   }
+  },
+  {
+   "name": "荒",
+   "lat": 38.532627,
+   "lon": 141.532694,
+   "code": "1410670",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410670",
+    "fishingPortName": "荒",
+    "administrativeAreaCode": "04563",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "雄勝町東部",
+    "boundaryLengthOfOutlyingFacility": "495",
+    "mooringPierLength": "105"
+   }
+  },
+  {
+   "name": "大須",
+   "lat": 38.522836,
+   "lon": 141.547033,
+   "code": "1410680",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410680",
+    "fishingPortName": "大須",
+    "administrativeAreaCode": "04563",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "雄勝町東部",
+    "boundaryLengthOfOutlyingFacility": "772",
+    "mooringPierLength": "251"
+   }
+  },
+  {
+   "name": "宇島",
+   "lat": 38.514896,
+   "lon": 141.539482,
+   "code": "1410690",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410690",
+    "fishingPortName": "宇島",
+    "administrativeAreaCode": "04563",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "雄勝町東部",
+    "boundaryLengthOfOutlyingFacility": "91",
+    "mooringPierLength": "35"
+   }
+  },
+  {
+   "name": "熊沢",
+   "lat": 38.508788,
+   "lon": 141.53483,
+   "code": "1410700",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410700",
+    "fishingPortName": "熊沢",
+    "administrativeAreaCode": "04563",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "雄勝町東部",
+    "boundaryLengthOfOutlyingFacility": "225",
+    "mooringPierLength": "101"
+   }
+  },
+  {
+   "name": "羽坂",
+   "lat": 38.49572,
+   "lon": 141.534452,
+   "code": "1410710",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410710",
+    "fishingPortName": "羽坂",
+    "administrativeAreaCode": "04563",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "雄勝町東部",
+    "boundaryLengthOfOutlyingFacility": "345",
+    "mooringPierLength": "148"
+   }
+  },
+  {
+   "name": "桑の浜",
+   "lat": 38.494636,
+   "lon": 141.524824,
+   "code": "1410720",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410720",
+    "fishingPortName": "桑の浜",
+    "administrativeAreaCode": "04563",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "雄勝町東部",
+    "boundaryLengthOfOutlyingFacility": "115",
+    "mooringPierLength": "114"
+   }
+  },
+  {
+   "name": "小島",
+   "lat": 38.51339,
+   "lon": 141.490821,
+   "code": "1410730",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410730",
+    "fishingPortName": "小島",
+    "administrativeAreaCode": "04563",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "雄勝町雄勝湾",
+    "boundaryLengthOfOutlyingFacility": "617",
+    "mooringPierLength": "617"
+   }
+  },
+  {
+   "name": "明神",
+   "lat": 38.518962,
+   "lon": 141.482028,
+   "code": "1410740",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410740",
+    "fishingPortName": "明神",
+    "administrativeAreaCode": "04563",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "雄勝町雄勝湾",
+    "boundaryLengthOfOutlyingFacility": "743",
+    "mooringPierLength": "79"
+   }
+  },
+  {
+   "name": "水浜分浜",
+   "lat": 38.500826,
+   "lon": 141.489676,
+   "code": "1410750",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410750",
+    "fishingPortName": "水浜分浜",
+    "administrativeAreaCode": "04563",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "雄勝町雄勝湾",
+    "boundaryLengthOfOutlyingFacility": "1360",
+    "mooringPierLength": "362"
+   }
+  },
+  {
+   "name": "雄勝",
+   "lat": 38.517277,
+   "lon": 141.469669,
+   "code": "1420060",
+   "kind": "2",
+   "attrs": {
+    "fishingPortCode": "1420060",
+    "fishingPortName": "雄勝",
+    "administrativeAreaCode": "04563",
+    "type": "2",
+    "administratorType": "1",
+    "administratorName": "宮城県",
+    "fisheriesCooperativeAssociations": "雄勝町雄勝湾",
+    "boundaryLengthOfOutlyingFacility": "2939",
+    "mooringPierLength": "822"
+   }
+  },
+  {
+   "name": "浜市",
+   "lat": 38.379083,
+   "lon": 141.176805,
+   "code": "1411120",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1411120",
+    "fishingPortName": "浜市",
+    "administrativeAreaCode": "04566",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "東松島市",
+    "fisheriesCooperativeAssociations": "鳴瀬町",
+    "boundaryLengthOfOutlyingFacility": "265",
+    "mooringPierLength": "283"
+   }
+  },
+  {
+   "name": "野蒜",
+   "lat": 38.377972,
+   "lon": 141.171249,
+   "code": "1411130",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1411130",
+    "fishingPortName": "野蒜",
+    "administrativeAreaCode": "04566",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "東松島市",
+    "fisheriesCooperativeAssociations": "鳴瀬町",
+    "boundaryLengthOfOutlyingFacility": "0",
+    "mooringPierLength": "0"
+   }
+  },
+  {
+   "name": "室浜",
+   "lat": 38.338327,
+   "lon": 141.170683,
+   "code": "1411140",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1411140",
+    "fishingPortName": "室浜",
+    "administrativeAreaCode": "04566",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "東松島市",
+    "fisheriesCooperativeAssociations": "宮戸",
+    "boundaryLengthOfOutlyingFacility": "1957",
+    "mooringPierLength": "1957"
+   }
+  },
+  {
+   "name": "大浜",
+   "lat": 38.325701,
+   "lon": 141.164635,
+   "code": "1411150",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1411150",
+    "fishingPortName": "大浜",
+    "administrativeAreaCode": "04566",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "東松島市",
+    "fisheriesCooperativeAssociations": "宮戸",
+    "boundaryLengthOfOutlyingFacility": "1010",
+    "mooringPierLength": "185"
+   }
+  },
+  {
+   "name": "月浜",
+   "lat": 38.323781,
+   "lon": 141.157039,
+   "code": "1411160",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1411160",
+    "fishingPortName": "月浜",
+    "administrativeAreaCode": "04566",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "東松島市",
+    "fisheriesCooperativeAssociations": "宮戸西部",
+    "boundaryLengthOfOutlyingFacility": "489",
+    "mooringPierLength": "87"
+   }
+  },
+  {
+   "name": "北上",
+   "lat": 38.588263,
+   "lon": 141.494516,
+   "code": "1410630",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410630",
+    "fishingPortName": "北上",
+    "administrativeAreaCode": "04567",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "北上町十三浜",
+    "boundaryLengthOfOutlyingFacility": "3439",
+    "mooringPierLength": "1162"
+   }
+  },
+  {
+   "name": "白浜",
+   "lat": 38.583644,
+   "lon": 141.477633,
+   "code": "1410635",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410635",
+    "fishingPortName": "白浜",
+    "administrativeAreaCode": "04567",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "北上町十三浜",
+    "boundaryLengthOfOutlyingFacility": "178",
+    "mooringPierLength": "178"
+   }
+  },
+  {
+   "name": "指ヶ浜",
+   "lat": 38.470479,
+   "lon": 141.483483,
+   "code": "1410760",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410760",
+    "fishingPortName": "指ヶ浜",
+    "administrativeAreaCode": "04581",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "女川町",
+    "fisheriesCooperativeAssociations": "女川町",
+    "boundaryLengthOfOutlyingFacility": "640",
+    "mooringPierLength": "155"
+   }
+  },
+  {
+   "name": "御前",
+   "lat": 38.465539,
+   "lon": 141.477361,
+   "code": "1410770",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410770",
+    "fishingPortName": "御前",
+    "administrativeAreaCode": "04581",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "女川町",
+    "fisheriesCooperativeAssociations": "女川町",
+    "boundaryLengthOfOutlyingFacility": "1169",
+    "mooringPierLength": "30"
+   }
+  },
+  {
+   "name": "尾浦",
+   "lat": 38.454625,
+   "lon": 141.495204,
+   "code": "1410780",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410780",
+    "fishingPortName": "尾浦",
+    "administrativeAreaCode": "04581",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "女川町",
+    "fisheriesCooperativeAssociations": "女川町",
+    "boundaryLengthOfOutlyingFacility": "182",
+    "mooringPierLength": "546"
+   }
+  },
+  {
+   "name": "竹浦",
+   "lat": 38.442218,
+   "lon": 141.488811,
+   "code": "1410790",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410790",
+    "fishingPortName": "竹浦",
+    "administrativeAreaCode": "04581",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "女川町",
+    "fisheriesCooperativeAssociations": "女川町",
+    "boundaryLengthOfOutlyingFacility": "923",
+    "mooringPierLength": "303"
+   }
+  },
+  {
+   "name": "桐ヶ崎",
+   "lat": 38.440196,
+   "lon": 141.478165,
+   "code": "1410800",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410800",
+    "fishingPortName": "桐ヶ崎",
+    "administrativeAreaCode": "04581",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "女川町",
+    "fisheriesCooperativeAssociations": "女川町",
+    "boundaryLengthOfOutlyingFacility": "378",
+    "mooringPierLength": "241"
+   }
+  },
+  {
+   "name": "野々浜",
+   "lat": 38.395048,
+   "lon": 141.470543,
+   "code": "1410810",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410810",
+    "fishingPortName": "野々浜",
+    "administrativeAreaCode": "04581",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "女川町",
+    "fisheriesCooperativeAssociations": "女川町",
+    "boundaryLengthOfOutlyingFacility": "630",
+    "mooringPierLength": "137"
+   }
+  },
+  {
+   "name": "飯子浜",
+   "lat": 38.399013,
+   "lon": 141.480815,
+   "code": "1410820",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410820",
+    "fishingPortName": "飯子浜",
+    "administrativeAreaCode": "04581",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "女川町",
+    "fisheriesCooperativeAssociations": "女川町",
+    "boundaryLengthOfOutlyingFacility": "902",
+    "mooringPierLength": "166"
+   }
+  },
+  {
+   "name": "塚浜",
+   "lat": 38.407422,
+   "lon": 141.49122,
+   "code": "1410830",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410830",
+    "fishingPortName": "塚浜",
+    "administrativeAreaCode": "04581",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "女川町",
+    "fisheriesCooperativeAssociations": "女川町",
+    "boundaryLengthOfOutlyingFacility": "875",
+    "mooringPierLength": "369"
+   }
+  },
+  {
+   "name": "小屋取",
+   "lat": 38.406951,
+   "lon": 141.503209,
+   "code": "1410840",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410840",
+    "fishingPortName": "小屋取",
+    "administrativeAreaCode": "04581",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "女川町",
+    "fisheriesCooperativeAssociations": "女川町",
+    "boundaryLengthOfOutlyingFacility": "552",
+    "mooringPierLength": "80"
+   }
+  },
+  {
+   "name": "出島",
+   "lat": 38.457113,
+   "lon": 141.517573,
+   "code": "1410850",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410850",
+    "fishingPortName": "出島",
+    "administrativeAreaCode": "04581",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "女川町",
+    "fisheriesCooperativeAssociations": "女川町",
+    "boundaryLengthOfOutlyingFacility": "698",
+    "mooringPierLength": "672"
+   }
+  },
+  {
+   "name": "寺間",
+   "lat": 38.439919,
+   "lon": 141.525383,
+   "code": "1410860",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410860",
+    "fishingPortName": "寺間",
+    "administrativeAreaCode": "04581",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "女川町",
+    "fisheriesCooperativeAssociations": "女川町",
+    "boundaryLengthOfOutlyingFacility": "899",
+    "mooringPierLength": "611"
+   }
+  },
+  {
+   "name": "江の島",
+   "lat": 38.402289,
+   "lon": 141.593939,
+   "code": "1410870",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410870",
+    "fishingPortName": "江の島",
+    "administrativeAreaCode": "04581",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "女川町",
+    "fisheriesCooperativeAssociations": "女川町",
+    "boundaryLengthOfOutlyingFacility": "729",
+    "mooringPierLength": "403"
+   }
+  },
+  {
+   "name": "女川",
+   "lat": 38.444361,
+   "lon": 141.448444,
+   "code": "1430030",
+   "kind": "3",
+   "attrs": {
+    "fishingPortCode": "1430030",
+    "fishingPortName": "女川",
+    "administrativeAreaCode": "04581",
+    "type": "3",
+    "administratorType": "1",
+    "administratorName": "宮城県",
+    "fisheriesCooperativeAssociations": "女川町",
+    "boundaryLengthOfOutlyingFacility": "1277",
+    "mooringPierLength": "2626"
+   }
+  },
+  {
+   "name": "寄磯",
+   "lat": 38.389075,
+   "lon": 141.524122,
+   "code": "1420068",
+   "kind": "2",
+   "attrs": {
+    "fishingPortCode": "1420068",
+    "fishingPortName": "寄磯",
+    "administrativeAreaCode": "04582",
+    "type": "2",
+    "administratorType": "1",
+    "administratorName": "宮城県",
+    "fisheriesCooperativeAssociations": "牡鹿町寄磯",
+    "boundaryLengthOfOutlyingFacility": "662",
+    "mooringPierLength": "714"
+   }
+  },
+  {
+   "name": "前網",
+   "lat": 38.389396,
+   "lon": 141.515453,
+   "code": "1410890",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410890",
+    "fishingPortName": "前網",
+    "administrativeAreaCode": "04582",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "前網",
+    "boundaryLengthOfOutlyingFacility": "333",
+    "mooringPierLength": "162"
+   }
+  },
+  {
+   "name": "鮫ノ浦(大原)",
+   "lat": 38.382148,
+   "lon": 141.488722,
+   "code": "1410900",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410900",
+    "fishingPortName": "鮫ノ浦(大原)",
+    "administrativeAreaCode": "04582",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "鮫浦",
+    "boundaryLengthOfOutlyingFacility": "361",
+    "mooringPierLength": "353"
+   }
+  },
+  {
+   "name": "谷川",
+   "lat": 38.367704,
+   "lon": 141.490667,
+   "code": "1410910",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410910",
+    "fishingPortName": "谷川",
+    "administrativeAreaCode": "04582",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "谷川",
+    "boundaryLengthOfOutlyingFacility": "1102",
+    "mooringPierLength": "398"
+   }
+  },
+  {
+   "name": "泊(大原)",
+   "lat": 38.356596,
+   "lon": 141.523165,
+   "code": "1410920",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410920",
+    "fishingPortName": "泊(大原)",
+    "administrativeAreaCode": "04582",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "牡鹿町泊浜",
+    "boundaryLengthOfOutlyingFacility": "854",
+    "mooringPierLength": "462"
+   }
+  },
+  {
+   "name": "新山",
+   "lat": 38.328544,
+   "lon": 141.526777,
+   "code": "1410930",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410930",
+    "fishingPortName": "新山",
+    "administrativeAreaCode": "04582",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "牡鹿",
+    "boundaryLengthOfOutlyingFacility": "310",
+    "mooringPierLength": "131"
+   }
+  },
+  {
+   "name": "十八成浜",
+   "lat": 38.307433,
+   "lon": 141.489281,
+   "code": "1410940",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410940",
+    "fishingPortName": "十八成浜",
+    "administrativeAreaCode": "04582",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "牡鹿",
+    "boundaryLengthOfOutlyingFacility": "1780",
+    "mooringPierLength": "109"
+   }
+  },
+  {
+   "name": "小淵",
+   "lat": 38.319376,
+   "lon": 141.470671,
+   "code": "1410950",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410950",
+    "fishingPortName": "小淵",
+    "administrativeAreaCode": "04582",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "表浜",
+    "boundaryLengthOfOutlyingFacility": "676",
+    "mooringPierLength": "481"
+   }
+  },
+  {
+   "name": "給分",
+   "lat": 38.328542,
+   "lon": 141.472337,
+   "code": "1410960",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410960",
+    "fishingPortName": "給分",
+    "administrativeAreaCode": "04582",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "表浜",
+    "boundaryLengthOfOutlyingFacility": "386",
+    "mooringPierLength": "266"
+   }
+  },
+  {
+   "name": "大原",
+   "lat": 38.334375,
+   "lon": 141.471226,
+   "code": "1410970",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410970",
+    "fishingPortName": "大原",
+    "administrativeAreaCode": "04582",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "表浜",
+    "boundaryLengthOfOutlyingFacility": "580",
+    "mooringPierLength": "39"
+   }
+  },
+  {
+   "name": "小網倉",
+   "lat": 38.350525,
+   "lon": 141.459592,
+   "code": "1410980",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410980",
+    "fishingPortName": "小網倉",
+    "administrativeAreaCode": "04582",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "表浜",
+    "boundaryLengthOfOutlyingFacility": "814",
+    "mooringPierLength": "421"
+   }
+  },
+  {
+   "name": "池ノ浜",
+   "lat": 38.281439,
+   "lon": 141.467268,
+   "code": "1410990",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410990",
+    "fishingPortName": "池ノ浜",
+    "administrativeAreaCode": "04582",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "網地島",
+    "boundaryLengthOfOutlyingFacility": "264",
+    "mooringPierLength": "70"
+   }
+  },
+  {
+   "name": "長渡",
+   "lat": 38.259189,
+   "lon": 141.494611,
+   "code": "1411000",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1411000",
+    "fishingPortName": "長渡",
+    "administrativeAreaCode": "04582",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "石巻市",
+    "fisheriesCooperativeAssociations": "網地島",
+    "boundaryLengthOfOutlyingFacility": "1155",
+    "mooringPierLength": "473"
+   }
+  },
+  {
+   "name": "網地",
+   "lat": 38.274913,
+   "lon": 141.460713,
+   "code": "1420070",
+   "kind": "2",
+   "attrs": {
+    "fishingPortCode": "1420070",
+    "fishingPortName": "網地",
+    "administrativeAreaCode": "04582",
+    "type": "2",
+    "administratorType": "1",
+    "administratorName": "宮城県",
+    "fisheriesCooperativeAssociations": "網地島",
+    "boundaryLengthOfOutlyingFacility": "0",
+    "mooringPierLength": "0"
+   }
+  },
+  {
+   "name": "鮎川",
+   "lat": 38.294549,
+   "lon": 141.506663,
+   "code": "1440010",
+   "kind": "4",
+   "attrs": {
+    "fishingPortCode": "1440010",
+    "fishingPortName": "鮎川",
+    "administrativeAreaCode": "04582",
+    "type": "4",
+    "administratorType": "1",
+    "administratorName": "宮城県",
+    "fisheriesCooperativeAssociations": "牡鹿",
+    "boundaryLengthOfOutlyingFacility": "1710",
+    "mooringPierLength": "1395"
+   }
+  },
+  {
+   "name": "細浦",
+   "lat": 38.693778,
+   "lon": 141.500373,
+   "code": "1410510",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410510",
+    "fishingPortName": "細浦",
+    "administrativeAreaCode": "04601",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "南三陸町",
+    "fisheriesCooperativeAssociations": "志津川町",
+    "boundaryLengthOfOutlyingFacility": "552",
+    "mooringPierLength": "217"
+   }
+  },
+  {
+   "name": "清水",
+   "lat": 38.690723,
+   "lon": 141.492041,
+   "code": "1410520",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410520",
+    "fishingPortName": "清水",
+    "administrativeAreaCode": "04601",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "南三陸町",
+    "fisheriesCooperativeAssociations": "志津川町",
+    "boundaryLengthOfOutlyingFacility": "978",
+    "mooringPierLength": "150"
+   }
+  },
+  {
+   "name": "荒砥",
+   "lat": 38.676235,
+   "lon": 141.488383,
+   "code": "1410530",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410530",
+    "fishingPortName": "荒砥",
+    "administrativeAreaCode": "04601",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "南三陸町",
+    "fisheriesCooperativeAssociations": "志津川町",
+    "boundaryLengthOfOutlyingFacility": "740",
+    "mooringPierLength": "292"
+   }
+  },
+  {
+   "name": "平磯",
+   "lat": 38.677946,
+   "lon": 141.475298,
+   "code": "1410540",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410540",
+    "fishingPortName": "平磯",
+    "administrativeAreaCode": "04601",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "南三陸町",
+    "fisheriesCooperativeAssociations": "志津川町",
+    "boundaryLengthOfOutlyingFacility": "1334",
+    "mooringPierLength": "225"
+   }
+  },
+  {
+   "name": "折立",
+   "lat": 38.647116,
+   "lon": 141.441769,
+   "code": "1410550",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410550",
+    "fishingPortName": "折立",
+    "administrativeAreaCode": "04601",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "南三陸町",
+    "fisheriesCooperativeAssociations": "志津川町",
+    "boundaryLengthOfOutlyingFacility": "811",
+    "mooringPierLength": "95"
+   }
+  },
+  {
+   "name": "水戸辺",
+   "lat": 38.642949,
+   "lon": 141.454268,
+   "code": "1410560",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410560",
+    "fishingPortName": "水戸辺",
+    "administrativeAreaCode": "04601",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "南三陸町",
+    "fisheriesCooperativeAssociations": "志津川町",
+    "boundaryLengthOfOutlyingFacility": "399",
+    "mooringPierLength": "115"
+   }
+  },
+  {
+   "name": "津ノ宮",
+   "lat": 38.642606,
+   "lon": 141.485019,
+   "code": "1410580",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410580",
+    "fishingPortName": "津ノ宮",
+    "administrativeAreaCode": "04601",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "南三陸町",
+    "fisheriesCooperativeAssociations": "志津川町",
+    "boundaryLengthOfOutlyingFacility": "725",
+    "mooringPierLength": "192"
+   }
+  },
+  {
+   "name": "滝浜(戸倉)",
+   "lat": 38.642844,
+   "lon": 141.491706,
+   "code": "1410590",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410590",
+    "fishingPortName": "滝浜(戸倉)",
+    "administrativeAreaCode": "04601",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "南三陸町",
+    "fisheriesCooperativeAssociations": "志津川町",
+    "boundaryLengthOfOutlyingFacility": "452",
+    "mooringPierLength": "100"
+   }
+  },
+  {
+   "name": "藤浜",
+   "lat": 38.638508,
+   "lon": 141.505097,
+   "code": "1410600",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410600",
+    "fishingPortName": "藤浜",
+    "administrativeAreaCode": "04601",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "南三陸町",
+    "fisheriesCooperativeAssociations": "志津川町",
+    "boundaryLengthOfOutlyingFacility": "360",
+    "mooringPierLength": "75"
+   }
+  },
+  {
+   "name": "長清水",
+   "lat": 38.637684,
+   "lon": 141.510334,
+   "code": "1410610",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410610",
+    "fishingPortName": "長清水",
+    "administrativeAreaCode": "04601",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "南三陸町",
+    "fisheriesCooperativeAssociations": "志津川町",
+    "boundaryLengthOfOutlyingFacility": "421",
+    "mooringPierLength": "50"
+   }
+  },
+  {
+   "name": "寺浜",
+   "lat": 38.637154,
+   "lon": 141.524121,
+   "code": "1410620",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410620",
+    "fishingPortName": "寺浜",
+    "administrativeAreaCode": "04601",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "南三陸町",
+    "fisheriesCooperativeAssociations": "志津川町",
+    "boundaryLengthOfOutlyingFacility": "312",
+    "mooringPierLength": "152"
+   }
+  },
+  {
+   "name": "志津川",
+   "lat": 38.672213,
+   "lon": 141.450773,
+   "code": "1420050",
+   "kind": "2",
+   "attrs": {
+    "fishingPortCode": "1420050",
+    "fishingPortName": "志津川",
+    "administrativeAreaCode": "04601",
+    "type": "2",
+    "administratorType": "1",
+    "administratorName": "宮城県",
+    "fisheriesCooperativeAssociations": "志津川町",
+    "boundaryLengthOfOutlyingFacility": "7626",
+    "mooringPierLength": "1685"
+   }
+  },
+  {
+   "name": "波伝谷",
+   "lat": 38.64295,
+   "lon": 141.461211,
+   "code": "1420055",
+   "kind": "2",
+   "attrs": {
+    "fishingPortCode": "1420055",
+    "fishingPortName": "波伝谷",
+    "administrativeAreaCode": "04601",
+    "type": "2",
+    "administratorType": "1",
+    "administratorName": "宮城県",
+    "fisheriesCooperativeAssociations": "志津川町",
+    "boundaryLengthOfOutlyingFacility": "2236",
+    "mooringPierLength": "571"
+   }
+  },
+  {
+   "name": "韮浜",
+   "lat": 38.691001,
+   "lon": 141.506205,
+   "code": "1410500",
+   "kind": "1",
+   "attrs": {
+    "fishingPortCode": "1410500",
+    "fishingPortName": "韮浜",
+    "administrativeAreaCode": "04605",
+    "type": "1",
+    "administratorType": "2",
+    "administratorName": "南三陸町",
+    "fisheriesCooperativeAssociations": "歌津町",
+    "boundaryLengthOfOutlyingFacility": "0",
+    "mooringPierLength": "0"
+   }
+  }
+ ]
+}
