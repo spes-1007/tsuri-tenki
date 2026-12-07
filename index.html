@@ -35,6 +35,11 @@ a{color:var(--sea)}
 .spots button.on{background:var(--sea);border-color:var(--sea);color:#04202b;font-weight:700}
 .spots button.tmp{border-style:dashed}
 .spots button.fv{color:var(--sea);padding:7px 11px}
+/* ★と地図は、浜を横に送っても左に残す */
+#tabs button.fv{position:sticky;z-index:1;background:var(--card)}#tabs button[data-fav]{left:0;width:42px;padding:0;box-shadow:6px 0 0 var(--bg)}#tabs button[data-pick]{left:48px;margin-right:4px;box-shadow:6px 0 6px -2px var(--bg)}
+.spots.kids{margin-top:6px;padding-left:14px;border-left:2px solid #3fb8d9}
+.spots.kids button{min-height:32px;padding:5px 11px;font-size:13px}
+.spots.kids button::before{content:"◆";color:#3fb8d9;margin-right:4px;font-size:10px}.spots.kids button.on::before{color:#04202b}
 .leet{font-size:15px}
 .sh.pk{max-height:96vh;max-width:760px}
 #pickMap{height:min(60vh,520px);border-radius:12px;background:#0c1c26;margin-top:6px}
@@ -78,7 +83,8 @@ a{color:var(--sea)}
 <button class="ib" id="setBtn" aria-label="表示する項目の設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div>
 <div class="areas" id="areas" aria-label="地域"></div>
-<div class="spots" id="tabs" aria-label="釣り場"></div>
+<div class="spots" id="tabs" aria-label="釣り場（浜）"></div>
+<div class="spots kids" id="kidtabs" aria-label="自分の場所" hidden></div>
 </header>
 
 <style>
@@ -387,7 +393,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/8 3:00';
+const APP_VER = '12/8 3:20';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -952,10 +958,18 @@ function jmaWeekPop(d) {
 // ===== 描画：釣り場・日付 =====
 function drawTabs() {
   areas.innerHTML = AREAS.map(a => `<button data-a="${a}" class="${a === spot.area ? 'on' : ''}">${a}</button>`).join('');
-  tabs.innerHTML = SPOTS.filter(s => s.area === spot.area && (isFav(s) || s === spot)).map(s => `<button data-id="${s.id}" class="${s === spot ? 'on' : ''}${isFav(s) ? '' : ' tmp'}">${esc(s.name)}</button>`).join('')
-    + `<button class="fv" data-fav="1" aria-label="${isFav(spot) ? 'お気に入りから外す' : 'お気に入りに入れる'}">${isFav(spot) ? '★' : '☆'}</button><button class="fv" data-pick="1" aria-label="地図から選ぶ">地図</button>`;
-  const on = tabs.querySelector('.on'); if (on) tabs.scrollLeft = Math.max(0, on.offsetLeft - 60);
+  // 中別：選んでいる地域の浜を全部並べる（★を先に、あとは北から南へ）。小別：選んでいる浜についている自分の場所
+  const kidOf = x => !!(x.pin || x.view);
+  const mid = kidOf(spot) ? nearestSpot(spot.lat, spot.lon) : spot;
+  const mids = SPOTS.filter(s => s.area === mid.area && !kidOf(s)).sort((a, b) => (isFav(b) - isFav(a)) || (b.lat - a.lat));
+  tabs.innerHTML = `<button class="fv" data-fav="1" aria-label="${isFav(spot) ? 'お気に入りから外す' : 'お気に入りに入れる'}">${isFav(spot) ? '★' : '☆'}</button><button class="fv" data-pick="1" aria-label="地図から選ぶ">地図</button>`
+    + mids.map(s => `<button data-id="${esc(s.id)}" class="${s === mid ? 'on' : ''}">${isFav(s) ? '★' : ''}${esc(s.name)}</button>`).join('');
+  const ks = SPOTS.filter(x => kidOf(x) && nearestSpot(x.lat, x.lon) === mid).sort((a, b) => (isFav(b) - isFav(a)) || a.name.localeCompare(b.name, 'ja'));
+  kidtabs.hidden = !ks.length;
+  kidtabs.innerHTML = ks.map(x => `<button data-id="${esc(x.id)}" class="${x === spot ? 'on' : ''}">${isFav(x) ? '★' : ''}${esc(x.name)}</button>`).join('');
+  for (const row of [tabs, kidtabs]) { const on = row.querySelector('.on'); if (on) row.scrollLeft = Math.max(0, on.offsetLeft - 90); }
 }
+kidtabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSpot(SPOTS.find(s => s.id === b.dataset.id)); });
 function daySummary(d) {
   const rows = (dayRows(d) || []).filter(([h]) => h >= 4 && h <= 19);
   if (!rows.length) return null;
