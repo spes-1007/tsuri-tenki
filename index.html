@@ -52,6 +52,9 @@ a{color:var(--sea)}
 .pkleg{display:flex;gap:10px;font-size:12px;color:var(--sub);margin-top:6px;flex-wrap:wrap}.pkleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 #pickInfo{margin-top:10px}
 .pki{background:var(--card2);border-radius:12px;padding:10px 12px}
+.pkdot{width:18px;height:18px;border-radius:50%;background:#3fb8d9;border:3px solid #fff;box-shadow:0 0 0 2px #081219,0 2px 6px rgba(0,0,0,.6);box-sizing:border-box}
+.pkdot.mv{background:#ffe08a}
+.pkref{font-size:13px;color:var(--sub);margin-top:6px;line-height:1.6}.pkref a{color:var(--sea)}
 .pki b{font-size:16px}.pki small{color:var(--sub);margin-left:6px}
 .pki p{margin:6px 0 0;font-size:13px;color:#c9d8df}
 .pki .lv{margin-right:6px}
@@ -379,7 +382,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/8 0:45';
+const APP_VER = '12/8 1:10';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1422,6 +1425,7 @@ async function openPick() {
   try { await loadLeaflet(); } catch (e) { pickMap.innerHTML = '<p class="mut" style="padding:12px">地図の部品を読み込めませんでした。電波を確認してください。</p>'; return; }
   if (!pmap) {
     pmap = L.map(pickMap, { zoomControl: true, attributionControl: true }).setView([spot.lat, spot.lon], 11);
+    window.ttMap = pmap; // 確かめ（自動の画面テスト）用
     const at = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">国土地理院</a>';
     pLay.map = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', { maxZoom: 18, attribution: at });
     pLay.photo = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg', { maxZoom: 18, attribution: at });
@@ -1454,7 +1458,7 @@ function loadQr() {
   return new Promise((ok, ng) => { const sc = document.createElement('script'); sc.src = 'vendor/qrcode.js'; sc.onload = ok; sc.onerror = ng; document.head.appendChild(sc); });
 }
 async function showSend() {
-  pickSel = null; if (ptmp && pmap) { ptmp.remove(); ptmp = null; }
+  endMove(); pickSel = null; if (ptmp && pmap) { ptmp.remove(); ptmp = null; }
   // ホーム画面に置いた釣り天気は、Safariとは保存場所が別なので、リンクを貼って取り込む欄も出す
   const recv = `<div class="pki" style="margin-top:10px"><b>送られてきた場所を取り込む</b>
     <p style="font-size:13px">ホーム画面に置いた釣り天気で取り込むときは、送られてきたリンクをここに貼ってください。</p>
@@ -1505,7 +1509,7 @@ function drawPins() {
     const L0 = w ? leeW(s, w) : null, col = L0 && !L0.out ? LCOL[L0.lvl] : '#8aa0ab';
     const m = L.circleMarker([s.lat, s.lon], { radius: isFav(s) ? 10 : 8, color: s === spot ? '#ffffff' : isFav(s) ? '#ffe08a' : '#081219', weight: s === spot ? 3 : 2, fillColor: col, fillOpacity: 1 })
       .addTo(pmap).bindTooltip((isFav(s) ? '★' : '') + s.name, { permanent: true, direction: 'right', offset: [6, 0], className: 'pkt' });
-    m.on('click', e => { L.DomEvent.stop(e); pickSel = s; if (ptmp) { ptmp.remove(); ptmp = null; } drawPickInfo(); });
+    m.on('click', e => { L.DomEvent.stop(e); if (pmove && pmove.s !== s) endMove(); pickSel = s; if (ptmp) { ptmp.remove(); ptmp = null; } drawPickInfo(); });
     pmk.push(m);
   }
 }
@@ -1513,22 +1517,69 @@ function nearestSpot(lat, lon) { return SPOTS.filter(s => !s.pin).map(s => [s, (
 // 地図を押したとき：近くの漁港（指の幅くらい＝32px以内）を優先して選ぶ。漁港から離れた場所は、縮尺が粗いとずれるので先に拡大する
 function mapTap(e) {
   const p = e.containerPoint;
-  let near = null, nd = 32;
+  if (pmove) return; // 位置を直している間は、地図を押しても選び直さない（点を動かす）
+  // 寄っているとき（16以上）は点に直接当てたときだけ漁港を選ぶ。漁港のすぐそばの岸壁も地点にできるように
+  let near = null, nd = pmap.getZoom() >= 16 ? 0 : 32;
   for (const s of SPOTS) { const q = pmap.latLngToContainerPoint([s.lat, s.lon]), d = Math.hypot(q.x - p.x, q.y - p.y); if (d < nd) { nd = d; near = s; } }
-  if (near) { pickSel = near; if (ptmp) { ptmp.remove(); ptmp = null; } drawPickInfo(); return; }
-  if (pmap.getZoom() < 14) {
-    pmap.setView(e.latlng, Math.min(15, pmap.getZoom() + 3));
-    pickInfo.innerHTML = '<p class="mut" style="font-size:13px">漁港から離れた場所は、ずれないように拡大しました。もう一度、釣りたい場所を押してください。</p>';
-    return;
-  }
+  if (near) { endMove(); pickSel = near; if (ptmp) { ptmp.remove(); ptmp = null; } drawPickInfo(); return; }
   pickAt(e.latlng.lat, e.latlng.lng);
+  // 縮尺が粗いと押した場所がずれるので、そこへ寄せる。ずれていたら点を動かせばいい
+  if (pmap.getZoom() < 15) pmap.setView(e.latlng, 16);
 }
+// 動かせる点（押した地点・位置を直している保存地点）
+function dotMarker(lat, lon, cls, onMove) {
+  const m = L.marker([lat, lon], { draggable: true, autoPan: true, icon: L.divIcon({ className: '', html: `<div class="pkdot ${cls}"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] }) }).addTo(pmap);
+  m.on('dragend', () => { const q = m.getLatLng(); onMove(+q.lat.toFixed(5), +q.lng.toFixed(5)); });
+  return m;
+}
+let pmove = null; // 位置を直している保存地点 { s, m }
+function endMove() { if (pmove) { pmove.m.remove(); pmove = null; } }
 function pickAt(lat, lon) {
+  endMove();
+  const nm = (document.getElementById('pkName') || {}).value || '';
   if (ptmp) ptmp.remove();
-  ptmp = L.circleMarker([lat, lon], { radius: 7, color: '#ffffff', weight: 2, fillColor: '#3fb8d9', fillOpacity: 1 }).addTo(pmap);
+  ptmp = dotMarker(lat, lon, '', (a, b) => pickAt(a, b));
   const nr = nearestSpot(lat, lon);
   pickSel = { tmp: true, name: '地図の地点', area: nr.area, lat: +lat.toFixed(5), lon: +lon.toFixed(5), tide: nr.tide, ws: nr.ws, city: nr.city };
   drawPickInfo();
+  if (nm) { const el = document.getElementById('pkName'); if (el) el.value = nm; } // 動かしても入れかけの名前は残す
+}
+// 参考情報：一番近い名前つきの漁港と距離、Googleマップで開くリンク（名前のない港や磯の見当づけ用）
+function kmOf(a, b) { return Math.hypot((a.lat - b.lat) * 111, (a.lon - b.lon) * 87); }
+function refBase(s) {
+  const ports = SPOTS.filter(x => x.kind && x !== s).map(x => [x, kmOf(x, s)]).sort((a, b) => a[1] - b[1]).slice(0, 2);
+  const g = `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`;
+  return `${ports.length ? '近くの漁港：' + ports.map(([x, d]) => `${esc(x.name)}（${d < 1 ? Math.round(d * 1000) + 'm' : d.toFixed(1) + 'km'}）`).join('、') + '<br>' : ''}`
+    + `<span id="pkAddr"></span><a href="${g}" target="_blank" rel="noopener">Googleマップでこの場所を見る</a>`;
+}
+// 地名：国土地理院の住所の目安（大字・町名まで）。海の上は住所がないので、まわりの陸を少しずつ広げて探す
+const addrCache = {};
+async function gsiAddr(lat, lon) {
+  const k = lat.toFixed(4) + ',' + lon.toFixed(4);
+  if (k in addrCache) return addrCache[k];
+  let v = '';
+  try { const r = await fetch(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${lat}&lon=${lon}`); const j = await r.json(); v = (j.results && j.results.lv01Nm) || ''; } catch (e) { v = null; }
+  if (v !== null) addrCache[k] = v;
+  return v;
+}
+async function addrNear(s) {
+  const a0 = await gsiAddr(s.lat, s.lon);
+  if (a0) return { name: a0, d: 0 };
+  if (a0 === null) return null;
+  for (const r of [0.15, 0.4, 0.8]) {
+    const hits = (await Promise.all(Array.from({ length: 8 }, (_, i) => { const t = i * Math.PI / 4; return gsiAddr(+(s.lat + r / 111 * Math.cos(t)).toFixed(5), +(s.lon + r / 87 * Math.sin(t)).toFixed(5)); }))).filter(Boolean);
+    if (hits.length) { const c = {}; for (const h of hits) c[h] = (c[h] || 0) + 1; return { name: Object.keys(c).sort((a, b) => c[b] - c[a])[0], d: r }; }
+  }
+  return { name: '', d: 0 };
+}
+async function refMore(s) {
+  const el = document.getElementById('pkAddr'); if (!el) return;
+  el.textContent = '地名を調べています…'; el.insertAdjacentHTML('afterend', '<br>');
+  const a = await addrNear(s);
+  if (pickSel !== s) return;
+  const el2 = document.getElementById('pkAddr'); if (!el2) return;
+  el2.textContent = a === null ? '地名は電波があるときに出ます' : !a.name ? '近くに地名が見つかりませんでした'
+    : `地名：${a.name}${a.d ? `（いちばん近い陸の住所・${a.d < 1 ? Math.round(a.d * 1000) + 'm' : a.d + 'km'}ほど先）` : ''}`;
 }
 const KIND = { 1: '第1種漁港', 2: '第2種漁港', 3: '第3種漁港', 4: '第4種漁港', 5: '特定第3種漁港' };
 function drawPickInfo() {
@@ -1538,8 +1589,13 @@ function drawPickInfo() {
   const lv = L0 && !L0.out ? `<span class="lv bg${L0.lvl}">${LEEM[L0.lvl]}</span>${LEE[L0.lvl]}（いまの${dir16(w.wd)} ${fx(w.ws)}m/sの風で）${L0.warn.length ? `<br><b style="font-size:13px;color:var(--warn)">${esc(L0.warn.join('・'))}</b>（地形だけなら${LEE[L0.base]}）` : ''}` : '';
   pickInfo.innerHTML = `<div class="pki"><b>${esc(s.name)}</b><small>${esc(s.area)}${s.kind ? '・' + KIND[s.kind] : ''}${s.tmp ? `・${s.lat.toFixed(4)}, ${s.lon.toFixed(4)}` : ''}</small>
     ${lv ? `<p>${lv}</p>` : ''}${L0 ? `<p>${esc(leeTxt(L0))}</p>` : ''}
+    ${s.tmp ? '<p class="mut" style="font-size:12px">ずれていたら、青い点を指で動かすか、正しい場所を押し直してください。</p>' : ''}
+    ${pmove && pmove.s === s ? '<p style="font-size:13px;color:var(--warn)">黄色い点を正しい場所まで動かしてください。動かすとすぐ保存されます。</p>' : ''}
+    <div class="pkref" id="pkRef">${refBase(s)}</div>
     ${s.tmp ? `<p><input type="text" id="pkName" placeholder="名前（例：韮浜の入り江）" style="width:100%;font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></p>` : ''}
-    <div class="shb"><button type="button" class="pri" id="pkGo">ここの天気を見る</button>${s.tmp ? '<button type="button" id="pkSave">名前をつけて★に入れる</button>' : `<button type="button" id="pkFav">${isFav(s) ? '★から外す' : '★に入れる'}</button>`}</div></div>`;
+    <div class="shb"><button type="button" class="pri" id="pkGo">ここの天気を見る</button>${s.tmp ? '<button type="button" id="pkSave">名前をつけて★に入れる</button>' : `<button type="button" id="pkFav">${isFav(s) ? '★から外す' : '★に入れる'}</button>`}</div>
+    ${s.pin ? `<div class="shb"><button type="button" id="pkRen">名前を変える</button><button type="button" id="pkMove">${pmove && pmove.s === s ? '位置を直し終わる' : '位置を直す'}</button><button type="button" id="pkDel">消す</button></div>` : ''}</div>`;
+  refMore(s);
 }
 let pinSeq = 0;
 function addPin(s, name) {
@@ -1549,13 +1605,27 @@ function addPin(s, name) {
 pickInfo.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || (!pickSel && b.id !== 'pkCopy' && b.id !== 'pkRecv')) return;
   if (b.id === 'pkRecv') { checkPinLink((document.getElementById('pkLink') || {}).value || ''); return; }
+  if (b.id === 'pkRen') { const n = prompt('新しい名前', pickSel.name); if (n && n.trim()) { pickSel.name = n.trim().slice(0, 40); savePins(); drawPins(); drawPickInfo(); drawTabs(); } return; }
+  if (b.id === 'pkMove') {
+    if (pmove && pmove.s === pickSel) { endMove(); drawPickInfo(); return; }
+    endMove(); const sp = pickSel;
+    pmove = { s: sp, m: dotMarker(sp.lat, sp.lon, 'mv', (a, c) => { sp.lat = a; sp.lon = c; const nr = nearestSpot(a, c); Object.assign(sp, { area: nr.area, tide: nr.tide, ws: nr.ws, city: nr.city }); savePins(); drawPins(); drawPickInfo(); }) };
+    pmap.setView([sp.lat, sp.lon], Math.max(pmap.getZoom(), 16)); drawPickInfo(); return;
+  }
+  if (b.id === 'pkDel') {
+    if (!confirm(`「${pickSel.name}」を消します。元に戻せません。よろしいですか？`)) return;
+    const sp = pickSel; endMove();
+    PINS.splice(PINS.indexOf(sp), 1); SPOTS.splice(SPOTS.indexOf(sp), 1); savePins();
+    FAV = FAV.filter(x => x !== sp.id); saveFav();
+    pickSel = null; if (spot === sp) setSpot(nearestSpot(sp.lat, sp.lon)); drawPins(); drawPickInfo(); drawTabs(); return;
+  }
   if (b.id === 'pkCopy') { const u = pinLink(); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { b.textContent = 'コピーしました'; }, () => prompt('このリンクをコピーしてください', u)); return; }
   if (b.id === 'pkGo') { const sp = pickSel.tmp ? addPin(pickSel, (document.getElementById('pkName') || {}).value) : pickSel; pickSheet.hidden = true; setSpot(sp); }
   else if (b.id === 'pkSave') { const sp = addPin(pickSel, (document.getElementById('pkName') || {}).value); FAV = [...FAV, sp.id]; saveFav(); pickSel = sp; if (ptmp) { ptmp.remove(); ptmp = null; } drawPins(); drawPickInfo(); drawTabs(); }
   else if (b.id === 'pkFav') { toggleFav(pickSel); drawPins(); drawPickInfo(); }
 });
 pickBtn.addEventListener('click', openPick);
-pickClose.addEventListener('click', () => { pickSheet.hidden = true; });
+pickClose.addEventListener('click', () => { endMove(); pickSheet.hidden = true; });
 pickSheet.addEventListener('click', e => { if (e.target === pickSheet) pickSheet.hidden = true; });
 
 // ===== 設定画面 =====

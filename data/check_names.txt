@@ -1,6 +1,0 @@
-=== Overpass GET
-=== Nominatim search 唐桑
-[{"place_id":424285404,"licence":"Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright","osm_type":"way","osm_id":1544714884,"lat":"23.3997179","lon":"116.7135150","category":"amenity","type":"school","place_rank":30,"importance":6.334554055080518e-05,"addresstype":"amenity","name":"汕头市杜鹃小学","display_name":"汕头市杜鹃小学, 乐山路, 広廈街道, 金平区, 汕頭市, 広東省, 515041, 中国","boundingbox":["23.3994038","23.4003116","116.7130504","116.7139536"]},{"place_id":236232893,"licence":"Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright","osm_type":"node","osm_id":10606350933,"lat":"23.0779550","lon":"114.4439584","category":"amenity","type":"restaurant","place_rank":30,"importance":5.5134660868192836e-05,"addresstype":"amenity","name":"和风卷寿司刺身","display_name":"和风卷寿司刺身, 1号151, 东升二路, 橋東街道, 恵城区, 恵州市, 広東省, 516002, 中国","boundingbox":["23.0779050","23.0780050","114.4439084","114.4440084"]}]
-
-=== GSI land point near 明神
-{"results":{"muniCd":"04202","lv01Nm":"雄勝町明神"}}
