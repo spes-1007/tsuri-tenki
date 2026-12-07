@@ -15,10 +15,10 @@ jobs:
       - name: 試す
         run: |
           {
-          for Q in "石巻市北上町十三浜" "北上町十三浜字相川" "北上町十三浜字小指" "北上町十三浜字大室" "北上町十三浜字白浜" "雄勝町明神字唐桑" "唐桑 石巻" "雄勝町明神" "十三浜字"; do
+          for Q in 小滝 大室 小泊 相川 小指 大指 小室 白浜 長塩谷 月浜 吉浜 追波 釜谷 唐桑; do
             echo "=== $Q"
-            curl -s -G --data-urlencode "q=$Q" https://msearch.gsi.go.jp/address-search/AddressSearch | python3 -c "import json,sys;d=json.load(sys.stdin);print(len(d));[print(x['geometry']['coordinates'],x['properties'].get('title')) for x in d[:40]]"
-            sleep 1
+            curl -s -G -A "tsuri-tenki-check/1.0 (github spes-1007)" --data-urlencode "q=$Q" --data-urlencode "format=jsonv2" --data-urlencode "countrycodes=jp" --data-urlencode "viewbox=141.40,38.64,141.60,38.48" --data-urlencode "bounded=1" --data-urlencode "limit=8" https://nominatim.openstreetmap.org/search | python3 -c "import json,sys;d=json.load(sys.stdin);print(len(d));[print(x['lat'],x['lon'],x['category'],x['type'],x['display_name'][:60]) for x in d]"
+            sleep 1.5
           done
           } > data/check_names.txt 2>&1
           cat data/check_names.txt
