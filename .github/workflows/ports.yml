@@ -1,0 +1,27 @@
+# 国土数値情報（漁港）から石巻市・女川町の漁港を抜き出して data/ports.json に書く係（手で動かすか、この係を直したときに動く）
+name: 漁港の一覧を作る
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/ports.py', '.github/workflows/ports.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 漁港を抜き出す
+        run: python3 scripts/ports.py
+      - name: 保存する
+        run: |
+          git config user.name "ports-bot"
+          git config user.email "ports-bot@users.noreply.github.com"
+          git add data/ports_debug.txt
+          [ -f data/ports.json ] && git add data/ports.json
+          if git diff --cached --quiet; then echo "変化なし"; exit 0; fi
+          git commit -m "漁港の一覧を更新"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin main && exit 0; sleep 5; done
+          exit 1
