@@ -33,6 +33,26 @@ a{color:var(--sea)}
 .spots::-webkit-scrollbar{display:none}
 .spots button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-size:14px;min-height:38px;cursor:pointer;white-space:nowrap}
 .spots button.on{background:var(--sea);border-color:var(--sea);color:#04202b;font-weight:700}
+.spots button.tmp{border-style:dashed}
+.spots button.fv{color:var(--sea);padding:7px 11px}
+.leet{font-size:15px}
+.sh.pk{max-height:96vh;max-width:760px}
+#pickMap{height:min(60vh,520px);border-radius:12px;background:#0c1c26;margin-top:6px}
+#pickMap .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
+#pickMap .leaflet-control-attribution{font-size:9px;background:rgba(8,18,25,.75);color:var(--sub)}
+#pickMap .leaflet-control-attribution a{color:var(--sub)}
+#pickMap .leaflet-control-zoom a{background:var(--card2);color:var(--ink);border-color:var(--line)}
+.pkt{background:rgba(8,18,25,.8)!important;border:0!important;color:#e4eef3!important;font-size:11px!important;padding:1px 5px!important;box-shadow:none!important}
+.pkt::before{display:none}
+#pickMap:not(.z12) .pkt{display:none}
+.pkh{font-size:12px;color:var(--sub);margin:2px 0 0}
+.pkleg{display:flex;gap:10px;font-size:12px;color:var(--sub);margin-top:6px;flex-wrap:wrap}.pkleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+#pickInfo{margin-top:10px}
+.pki{background:var(--card2);border-radius:12px;padding:10px 12px}
+.pki b{font-size:16px}.pki small{color:var(--sub);margin-left:6px}
+.pki p{margin:6px 0 0;font-size:13px;color:#c9d8df}
+.pki .lv{margin-right:6px}
+.pki .shb{margin-top:10px}
 .areas{display:flex;gap:0;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
 .areas button{flex:1;border:0;background:none;border-radius:9px;padding:7px 0;font-size:14px;color:var(--sub);cursor:pointer;min-height:36px}
 .areas button.on{background:var(--card2);color:var(--ink);font-weight:700;box-shadow:0 0 0 1px var(--line) inset}
@@ -40,6 +60,7 @@ a{color:var(--sea)}
 <header class="top">
 <div class="bar">
 <h1>宮城 釣り天気<span class="ver" id="ver"></span></h1>
+<button class="ib" id="pickBtn" aria-label="地図から釣り場を選ぶ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button>
 <button class="ib" id="recBtn" aria-label="釣果を記録"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12c3-4.5 7-6 11-6 3 0 5.5 2.5 7 6-1.5 3.5-4 6-7 6-4 0-8-1.5-11-6z"/><path d="M3 12l-1-3M3 12l-1 3"/><circle cx="16.5" cy="10.5" r=".8" fill="currentColor"/></svg></button>
 <button class="ib" id="zmBtn" aria-label="表示の倍率"><b style="font-size:15px;letter-spacing:-.5px">Aa</b></button>
 <button class="ib" id="setBtn" aria-label="表示する項目の設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -335,6 +356,15 @@ html{scroll-padding-top:150px}
 .pend{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(240,180,41,.15);color:#ffd36b;font-size:14px}
 .pend button{margin-left:auto;min-height:36px;border-radius:10px;border:1px solid #ffd36b;background:none;color:#ffd36b;padding:0 12px;cursor:pointer}
 </style>
+<div class="sheet" id="pickSheet" hidden>
+<div class="sh pk" role="dialog" aria-label="地図から選ぶ">
+<h3>地図から選ぶ<button class="ib" id="pickClose" aria-label="閉じる">✕</button></h3>
+<p class="pkh" id="pickHint"></p>
+<div id="pickMap"></div>
+<div class="pkleg"><span><i style="background:var(--ok)"></i>風裏</span><span><i style="background:var(--warn)"></i>半分</span><span><i style="background:var(--bad)"></i>陰なし</span><span><i style="background:#8aa0ab"></i>判定なし</span><span>★お気に入り</span></div>
+<div id="pickInfo"></div>
+</div>
+</div>
 <div class="sheet" id="recSheet" hidden>
 <div class="sh rf" role="dialog" aria-label="釣果の記録">
 <h3>釣果の記録<button class="ib" id="recClose" aria-label="閉じる">✕</button></h3>
@@ -344,7 +374,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/7 21:05';
+const APP_VER = '12/7 22:00';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -523,7 +553,77 @@ const SPOTS = [
   { id:'onagawa', name:'女川港', area:'女川', lat:38.44, lon:141.46, tide:'鮎川', ws:'江島', city:'0458100' },
   { id:'ayukawa', name:'鮎川', area:'牡鹿', lat:38.30, lon:141.50, tide:'鮎川', ws:'田代島', city:'0420200' },
 ];
-const AREAS = ['雄勝','女川','牡鹿','石巻'];
+// 国土数値情報（漁港・平成18年度・国土交通省）から、石巻市・女川町の漁港57港。上の8か所と同じ漁港（明神・十八成浜・福貴浦・竹ノ浜・女川・鮎川）は上のほうを使う
+// [id, 名前, 地域, 緯度, 経度, 潮位の観測点, 水温の観測点, 市町村コード, 漁港の種別]
+const PORTS = [
+  ['p1410660','船越','雄勝',38.53496,141.50831,'鮎川','江島','0420200',1],
+  ['p1410650','名振','雄勝',38.5339,141.49653,'鮎川','江島','0420200',1],
+  ['p1410670','荒','雄勝',38.53263,141.53269,'鮎川','江島','0420200',1],
+  ['p1410680','大須','雄勝',38.52284,141.54703,'鮎川','江島','0420200',1],
+  ['p1420060','雄勝','雄勝',38.51728,141.46967,'鮎川','江島','0420200',2],
+  ['p1410690','宇島','雄勝',38.5149,141.53948,'鮎川','江島','0420200',1],
+  ['p1410730','小島','雄勝',38.51339,141.49082,'鮎川','江島','0420200',1],
+  ['p1410700','熊沢','雄勝',38.50879,141.53483,'鮎川','江島','0420200',1],
+  ['p1410750','水浜分浜','雄勝',38.50083,141.48968,'鮎川','江島','0420200',1],
+  ['p1410710','羽坂','雄勝',38.49572,141.53445,'鮎川','江島','0420200',1],
+  ['p1410720','桑の浜','雄勝',38.49464,141.52482,'鮎川','江島','0420200',1],
+  ['p1410630','北上','北上',38.58826,141.49452,'鮎川','江島','0420200',1],
+  ['p1410635','白浜','北上',38.58364,141.47763,'鮎川','江島','0420200',1],
+  ['p1410640','長面','北上',38.56287,141.4751,'鮎川','江島','0420200',1],
+  ['p1410760','指ヶ浜','女川',38.47048,141.48348,'鮎川','江島','0458100',1],
+  ['p1410770','御前','女川',38.46554,141.47736,'鮎川','江島','0458100',1],
+  ['p1410850','出島','女川',38.45711,141.51757,'鮎川','江島','0458100',1],
+  ['p1410780','尾浦','女川',38.45463,141.4952,'鮎川','江島','0458100',1],
+  ['p1410790','竹浦','女川',38.44222,141.48881,'鮎川','江島','0458100',1],
+  ['p1410800','桐ヶ崎','女川',38.4402,141.47816,'鮎川','江島','0458100',1],
+  ['p1410860','寺間','女川',38.43992,141.52538,'鮎川','江島','0458100',1],
+  ['p1410830','塚浜','女川',38.40742,141.49122,'鮎川','江島','0458100',1],
+  ['p1410840','小屋取','女川',38.40695,141.50321,'鮎川','江島','0458100',1],
+  ['p1410870','江の島','女川',38.40229,141.59394,'鮎川','江島','0458100',1],
+  ['p1410820','飯子浜','女川',38.39901,141.48082,'鮎川','江島','0458100',1],
+  ['p1410810','野々浜','女川',38.39505,141.47054,'鮎川','江島','0458100',1],
+  ['p1411070','蛤浜','牡鹿',38.40296,141.40933,'石巻','田代島','0420200',1],
+  ['p1411080','折ノ浜','牡鹿',38.39904,141.40314,'石巻','田代島','0420200',1],
+  ['p1420080','桃ノ浦','牡鹿',38.39681,141.43121,'石巻','田代島','0420200',2],
+  ['p1410890','前網','牡鹿',38.3894,141.51545,'鮎川','田代島','0420200',1],
+  ['p1420068','寄磯','牡鹿',38.38907,141.52412,'鮎川','田代島','0420200',2],
+  ['p1411090','小竹','牡鹿',38.38352,141.37898,'石巻','田代島','0420200',1],
+  ['p1411050','侍浜','牡鹿',38.38222,141.43351,'石巻','田代島','0420200',1],
+  ['p1410900','鮫ノ浦(大原)','牡鹿',38.38215,141.48872,'鮎川','田代島','0420200',1],
+  ['p1411060','月浦','牡鹿',38.38143,141.42492,'石巻','田代島','0420200',1],
+  ['p1410910','谷川','牡鹿',38.3677,141.49067,'鮎川','田代島','0420200',1],
+  ['p1411040','牧ノ浜','牡鹿',38.36622,141.4394,'石巻','田代島','0420200',1],
+  ['p1410920','泊(大原)','牡鹿',38.3566,141.52317,'鮎川','田代島','0420200',1],
+  ['p1420077','狐崎','牡鹿',38.35181,141.41664,'石巻','田代島','0420200',2],
+  ['p1410980','小網倉','牡鹿',38.35052,141.45959,'鮎川','田代島','0420200',1],
+  ['p1410970','大原','牡鹿',38.33438,141.47123,'鮎川','田代島','0420200',1],
+  ['p1410930','新山','牡鹿',38.32854,141.52678,'鮎川','田代島','0420200',1],
+  ['p1410960','給分','牡鹿',38.32854,141.47234,'鮎川','田代島','0420200',1],
+  ['p1410950','小淵','牡鹿',38.31938,141.47067,'鮎川','田代島','0420200',1],
+  ['p1411100','大泊','牡鹿',38.30521,141.42068,'鮎川','田代島','0420200',1],
+  ['p1420090','仁斗田','牡鹿',38.2941,141.42706,'鮎川','田代島','0420200',2],
+  ['p1410990','池ノ浜','牡鹿',38.28144,141.46727,'鮎川','田代島','0420200',1],
+  ['p1420070','網地','牡鹿',38.27491,141.46071,'鮎川','田代島','0420200',2],
+  ['p1411000','長渡','牡鹿',38.25919,141.49461,'鮎川','田代島','0420200',1],
+  ['p1430050','石巻','石巻',38.41112,141.33154,'石巻','田代島','0420200',5],
+  ['p1430040','渡波','石巻',38.41024,141.36005,'石巻','田代島','0420200',3],
+];
+// 上の8か所は集落の代表点なので、風裏の判定には漁港の位置（国土数値情報）を使う。石巻港は港の岸壁あたり
+const LEE_PT = {"myojin": [38.51896, 141.48203], "nafuri": [38.5339, 141.49653], "kugunari": [38.30743, 141.48928], "fukkiura": [38.35252, 141.44588], "takehama": [38.36479, 141.43211], "onagawa": [38.44436, 141.44844], "ayukawa": [38.29455, 141.50666]};
+LEE_PT.ishinomaki = [38.4215, 141.2905];
+for (const s of SPOTS) if (LEE_PT[s.id]) [s.llat, s.llon] = LEE_PT[s.id];
+for (const [id, name, area, lat, lon, tide, ws, city, kind] of PORTS) SPOTS.push({ id, name, area, lat, lon, tide, ws, city, kind });
+// 地図で選んだ地点（この端末に保存）
+let PINS = []; try { PINS = JSON.parse(localStorage.getItem('pins') || '[]').filter(p => p && p.id && num2(p.lat) && num2(p.lon)); } catch (e) {}
+function num2(v) { return typeof v === 'number' && isFinite(v); }
+for (const p of PINS) SPOTS.push(p);
+const savePins = () => { try { localStorage.setItem('pins', JSON.stringify(PINS)); } catch (e) {} };
+// お気に入り（上の釣り場の列に出るもの）。最初は今までの8か所
+const FAV_DEF = ['myojin','nafuri','kugunari','fukkiura','takehama','ishinomaki','onagawa','ayukawa'];
+let FAV = FAV_DEF.slice(); try { const f = JSON.parse(localStorage.getItem('fav') || 'null'); if (Array.isArray(f)) FAV = f; } catch (e) {}
+const isFav = s => FAV.includes(s.id);
+const saveFav = () => { try { localStorage.setItem('fav', JSON.stringify(FAV)); } catch (e) {} };
+const AREAS = ['雄勝','北上','女川','牡鹿','石巻'];
 const lastByArea = {};
 const AYH = parse(AY_HARM);
 const STATIONS = {
@@ -534,8 +634,8 @@ const STATIONS = {
 // ===== 設定（表示項目と判定基準） =====
 const ITEMS = {
   sec: [['week','日付の欄（くわしく）'],['summary','まとめ'],['fish','水温と魚'],['hourly','1時間ごと'],['windchart','風の変化グラフ'],['tide','潮位'],['radar','雨雲レーダー'],['jma','気象庁の予報']],
-  tile: [['verdict','判定（釣りやすさ）'],['wind','風速（最小〜最大）'],['gust','突風 ※参考'],['wave','波の高さ ※参考'],['swell','うねり ※参考'],['sst','水温 ※参考'],['temp','気温'],['rain','雨量'],['pop','降水確率（今）'],['tide','満潮・干潮'],['sun','日の出・日の入り'],['mazume','マズメ'],['moon','潮の名前'],['pres','気圧']],
-  row: [['wx','天気'],['temp','気温'],['feel','体感温度'],['precip','降水量'],['pop','降水確率 ※参考'],['cloud','雲量'],['wdir','風向'],['ws','風速'],['gust','突風 ※参考'],['wave','波の高さ ※参考'],['wper','波の周期 ※参考'],['wvdir','波の向き ※参考'],['swell','うねり ※参考'],['tmove','潮の動き'],['pres','気圧'],['hum','湿度'],['vis','見通し ※参考'],['judge','判定']],
+  tile: [['verdict','判定（釣りやすさ）'],['wind','風速（最小〜最大）'],['gust','突風 ※参考'],['wave','波の高さ ※参考'],['swell','うねり ※参考'],['sst','水温 ※参考'],['temp','気温'],['rain','雨量'],['pop','降水確率（今）'],['tide','満潮・干潮'],['sun','日の出・日の入り'],['mazume','マズメ'],['moon','潮の名前'],['pres','気圧'],['lee','風裏の時間']],
+  row: [['wx','天気'],['temp','気温'],['feel','体感温度'],['precip','降水量'],['pop','降水確率 ※参考'],['cloud','雲量'],['wdir','風向'],['lee','風裏'],['ws','風速'],['gust','突風 ※参考'],['wave','波の高さ ※参考'],['wper','波の周期 ※参考'],['wvdir','波の向き ※参考'],['swell','うねり ※参考'],['tmove','潮の動き'],['pres','気圧'],['hum','湿度'],['vis','見通し ※参考'],['judge','判定']],
   week: [['wx','天気'],['wind','最大風速'],['pop','降水確率'],['moon','潮名']],
 };
 const DEF_TH = { ws0:5, ws1:8, g0:8, g1:12, wv0:1, wv1:2 };
@@ -543,8 +643,8 @@ const SCALES = [[0.9,'小'],[1,'標準'],[1.15,'大'],[1.3,'特大'],[1.5,'最�
 // 初期表示：場所・天気・風速・最大風速・水温・気温・雨量・降水確率・潮名・潮位
 const DEF_ON = {
   sec: ['summary','fish','hourly','windchart','tide'],
-  tile: ['wind','sst','temp','rain','pop','moon'],
-  row: ['wx','temp','precip','pop','wdir','ws'],
+  tile: ['wind','lee','sst','temp','rain','pop','moon'],
+  row: ['wx','temp','precip','pop','wdir','lee','ws'],
   week: ['wx','wind','pop','moon'],
 };
 function defCfg() { const c = { th: { ...DEF_TH }, scale: 1, judge: { gust: false, wave: false }, fishSt: {}, fishT: {} }; for (const g in ITEMS) c[g] = Object.fromEntries(ITEMS[g].map(([k]) => [k, DEF_ON[g].includes(k)])); return c; }
@@ -798,7 +898,8 @@ function jmaWeekPop(d) {
 // ===== 描画：釣り場・日付 =====
 function drawTabs() {
   areas.innerHTML = AREAS.map(a => `<button data-a="${a}" class="${a === spot.area ? 'on' : ''}">${a}</button>`).join('');
-  tabs.innerHTML = SPOTS.filter(s => s.area === spot.area).map(s => `<button data-id="${s.id}" class="${s === spot ? 'on' : ''}">${s.name}</button>`).join('');
+  tabs.innerHTML = SPOTS.filter(s => s.area === spot.area && (isFav(s) || s === spot)).map(s => `<button data-id="${s.id}" class="${s === spot ? 'on' : ''}${isFav(s) ? '' : ' tmp'}">${esc(s.name)}</button>`).join('')
+    + `<button class="fv" data-fav="1" aria-label="${isFav(spot) ? 'お気に入りから外す' : 'お気に入りに入れる'}">${isFav(spot) ? '★' : '☆'}</button><button class="fv" data-pick="1" aria-label="地図から選ぶ">地図</button>`;
   const on = tabs.querySelector('.on'); if (on) tabs.scrollLeft = Math.max(0, on.offsetLeft - 60);
 }
 function daySummary(d) {
@@ -858,6 +959,8 @@ function drawSummary(td, sd) {
   const mn = k => { const v = vals(k); return v.length ? Math.min(...v) : null; };
   const rng = (k, d, u) => mx(k) == null ? '-' : (fx(mn(k), d) === fx(mx(k), d) ? fx(mx(k), d) : `${fx(mn(k), d)}〜${fx(mx(k), d)}`) + `<i> ${u}</i>`;
   if (c.wind) t.push(['風速', rng('ws', 1, 'm/s')]);
+  if (c.lee) { const L = day.map(([h, r]) => [h, leeOf(spot, r.wd)]);
+    t.push(['風裏の時間', !DEM ? (DEM === false ? '地形を読めず' : '-') : L.some(([, x]) => x && x.out) ? '範囲外' : (L.filter(([, x]) => x && x.lvl === 0).map(([h]) => h).length ? `<span class="leet">${ranges(L.filter(([, x]) => x && x.lvl === 0).map(([h]) => h))}</span>` : 'なし')]); }
   if (c.gust) t.push(['突風 <span class="ref">※参考</span>', rng('g', 1, 'm/s')]);
   if (c.wave) t.push(['波の高さ <span class="ref">※参考</span>', rng('wv', 1, 'm')]);
   if (c.swell) t.push(['うねり <span class="ref">※参考</span>', rng('sw', 1, 'm')]);
@@ -923,6 +1026,7 @@ function drawHourly(st, S) {
     pop: ['降水確率<small>%</small><span class="ref">※参考</span>', (i, r) => num(r.pop) ? fx(r.pop, 0) : '-', (i, r) => num(r.pop) ? `background-image:linear-gradient(to top,rgba(79,179,255,.22) ${r.pop}%,transparent 0)` : ''],
     cloud: ['雲量<small>%</small>', (i, r) => fx(r.cc, 0)],
     wdir: ['風向', (i, r) => `${arrow(r.wd)}<span class="dirt">${dir16(r.wd)}</span>`, 'ic'],
+    lee: ['風裏', (i, r) => { const L = leeOf(spot, r.wd); return !L || L.out ? '-' : `<span class="lv bg${L.lvl}" title="${LEE[L.lvl]}">${LEEM[L.lvl]}</span>`; }],
     ws: ['風速<small>m/s</small>', (i, r) => { const t = cfg.th; return `<span class="chip k${r.ws < t.ws0 ? 0 : r.ws < t.ws1 ? 1 : 2}">${fx(r.ws)}</span>`; }],
     gust: ['突風<small>m/s</small><span class="ref">※参考</span>', (i, r) => { if (!num(r.g)) return '-'; const t = cfg.th; return `<span class="chip k${r.g < t.g0 ? 0 : r.g < t.g1 ? 1 : 2}">${fx(r.g)}</span>`; }],
     wave: ['波<small>m</small><span class="ref">※参考</span>', (i, r) => { if (!num(r.wv)) return '-'; const t = cfg.th; return `<span class="chip k${r.wv < t.wv0 ? 0 : r.wv < t.wv1 ? 1 : 2}">${fx(r.wv)}</span>`; }],
@@ -1086,8 +1190,12 @@ async function setSpot(sp) {
   spot = sp; lastByArea[sp.area] = sp; try { localStorage.setItem('spot', spot.id); } catch (er) {}
   render(); drawMap(); loadObs(spot.tide).then(render); await loadWx(spot); render();
 }
-tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSpot(SPOTS.find(s => s.id === b.dataset.id)); });
-areas.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a; setSpot(lastByArea[a] || SPOTS.find(s => s.area === a)); });
+tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.fav) { toggleFav(spot); return; }
+  if (b.dataset.pick) { openPick(); return; }
+  setSpot(SPOTS.find(s => s.id === b.dataset.id)); });
+areas.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a; setSpot(lastByArea[a] || SPOTS.find(s => s.area === a && isFav(s)) || SPOTS.find(s => s.area === a)); });
+function toggleFav(sp) { FAV = isFav(sp) ? FAV.filter(x => x !== sp.id) : [...FAV, sp.id]; saveFav(); drawTabs(); }
 days.addEventListener('click', e => { const b = e.target.closest('.day,.dm'); if (!b) return; dayIdx = +b.dataset.i; render(); });
 
 // ===== 水温と魚（県の定地水温 × 魚ごとの適水温） =====
@@ -1209,6 +1317,144 @@ fishBody.addEventListener('click', e => {
   fishOpen = fishOpen === b.dataset.fn ? null : b.dataset.fn; drawFish();
 });
 
+// ===== 風裏（風上に高い陸地があるか） =====
+// 国土地理院の標高タイルを30mの網目にした data/dem30.png（1目盛り=2m）を使う。作り方は scripts/dem.py
+// 判定：風が吹いてくる向き（と左右10°・20°）に3kmまで見て、「陸の高さ÷距離」を測る。
+//   距離が高さの7倍以内なら満点、20倍より遠ければ0点（風よけの効く範囲の目安）。5本の平均が0.7以上で風裏、0.35以上で半分
+let DEM = null;
+async function loadDem() {
+  try {
+    const m = await getJSON('data/dem30.json');
+    const img = new Image(); img.src = 'data/dem30.png'; await img.decode();
+    const c = document.createElement('canvas'); c.width = m.width; c.height = m.height;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+    const px = g.getImageData(0, 0, m.width, m.height).data, a = new Uint8Array(m.width * m.height);
+    for (let i = 0; i < a.length; i++) a[i] = px[i * 4];
+    DEM = { m, a }; srcSt['地形'] = true;
+  } catch (e) { DEM = false; srcSt['地形'] = false; }
+}
+function demAt(lat, lon) {
+  const { m, a } = DEM, i = Math.floor((lon - m.w) / (m.e - m.w) * m.width), j = Math.floor((m.n - lat) / (m.n - m.s) * m.height);
+  return i < 0 || j < 0 || i >= m.width || j >= m.height ? null : a[j * m.width + i] * m.mPerUnit;
+}
+const LEE = ['風裏', '半分', '陰なし'], LEEM = ['◎', '△', '×'];
+const leeCache = {};
+function lee(lat, lon, from) {
+  if (!DEM || !num(from) || !num(lat) || !num(lon)) return null;
+  const key = `${lat.toFixed(4)},${lon.toFixed(4)},${Math.round(from / 5) * 5}`;
+  if (leeCache[key]) return leeCache[key];
+  const h0 = demAt(lat, lon);
+  if (h0 == null) return (leeCache[key] = { out: true });
+  const cl = Math.cos(lat * Math.PI / 180);
+  const at = (b, d) => demAt(lat + d * Math.cos(b * Math.PI / 180) / 111320, lon + d * Math.sin(b * Math.PI / 180) / (111320 * cl));
+  let sc = 0, best = null;
+  for (const [o, w] of [[-20, 1], [-10, 1], [0, 2], [10, 1], [20, 1]]) {
+    let r = 0;
+    for (let d = 30; d <= 3000; d += 30) {
+      const h = at(from + o, d); if (h == null) break;
+      const v = Math.max(0, h - 5) / d;   // 5mまでの低い陸（岸壁・建物）は数えない
+      if (v > r) { r = v; if (o === 0) best = { h, d }; }
+    }
+    sc += Math.min(1, Math.max(0, (r - 0.05) / 0.10)) * w;   // 高さの20倍より遠いと0、7倍以内で満点
+  }
+  sc /= 6;
+  // 風上の海の長さ（波の育つ距離）。足元150mまでの陸（岸壁など）は飛ばす
+  let fetch = 0, sea = false, open = false;
+  for (let d = 30; ; d += 30) {
+    if (d > 15000) { open = sea; break; }
+    const h = at(from, d);
+    if (h == null) { open = sea; break; }
+    if (h <= 0) { sea = true; fetch = d; } else if (sea || d > 150) break;
+  }
+  return (leeCache[key] = { lvl: sc >= 0.7 ? 0 : sc >= 0.35 ? 1 : 2, sc, best, fetch, open, h0 });
+}
+const leeOf = (s, wd) => lee(s.llat ?? s.lat, s.llon ?? s.lon, wd);
+const kmTxt = d => d < 1000 ? `${Math.round(d / 10) * 10}m` : `${(d / 1000).toFixed(1)}km`;
+function leeTxt(L) {
+  if (!L) return DEM === false ? '地形のデータを読めませんでした' : '';
+  if (L.out) return 'この場所は地形のデータの範囲外です（石巻市・女川町の沿岸だけ）';
+  const a = L.best && L.best.h > 5 ? `風上 ${kmTxt(L.best.d)}に高さ約${Math.round(L.best.h)}mの陸` : '風上の3km以内に高い陸なし';
+  const b = L.open ? '風上は15km以上が海' : L.fetch === 0 ? '風上はすぐ陸（陸から吹く風）' : `風上の海は${kmTxt(L.fetch)}`;
+  return `${a}／${b}` + (L.h0 > 10 ? `。この点は陸の上（高さ約${Math.round(L.h0)}m）なので、海ぎわを押すと正確です` : '');
+}
+// いまの時刻の風（見ている釣り場の予報）
+function windNow(sp) {
+  const rows = wx[sp.id]; if (!rows) return null;
+  const t = Date.now(), k = `${ymd(t)}T${String(jst(t).getUTCHours()).padStart(2, '0')}:00`;
+  return rows[k] && num(rows[k].wd) ? rows[k] : null;
+}
+
+// ===== 地図から選ぶ =====
+let pmap = null, pmk = [], ptmp = null, pickSel = null;
+function loadLeaflet() {
+  if (window.L) return Promise.resolve();
+  return new Promise((ok, ng) => {
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'vendor/leaflet.css'; document.head.appendChild(l);
+    const sc = document.createElement('script'); sc.src = 'vendor/leaflet.js'; sc.onload = ok; sc.onerror = ng; document.head.appendChild(sc);
+  });
+}
+const LCOL = ['#35c98a', '#f0b429', '#ff6b61'];
+async function openPick() {
+  pickSheet.hidden = false; pickSel = null; drawPickInfo();
+  try { await loadLeaflet(); } catch (e) { pickMap.innerHTML = '<p class="mut" style="padding:12px">地図の部品を読み込めませんでした。電波を確認してください。</p>'; return; }
+  if (!pmap) {
+    pmap = L.map(pickMap, { zoomControl: true, attributionControl: true }).setView([spot.lat, spot.lon], 11);
+    L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">国土地理院</a>' }).addTo(pmap);
+    pmap.on('click', e => pickAt(e.latlng.lat, e.latlng.lng));
+    pmap.on('zoomend', () => pickMap.classList.toggle('z12', pmap.getZoom() >= 12));
+  } else pmap.setView([spot.lat, spot.lon], Math.max(pmap.getZoom(), 11));
+  pickMap.classList.toggle('z12', pmap.getZoom() >= 12);
+  setTimeout(() => pmap.invalidateSize(), 60);
+  drawPins();
+}
+function drawPins() {
+  if (!pmap) return;
+  for (const m of pmk) m.remove(); pmk = [];
+  const w = windNow(spot);
+  pickHint.textContent = !DEM ? (DEM === false ? '地形のデータを読めなかったので、風裏の色は出せません' : '地形を読み込み中…')
+    : w ? `いまの風（${spot.name}の予報）：${dir16(w.wd)} ${fx(w.ws)}m/s で色分け。拡大すると漁港の名前が出ます。地図のどこを押しても、その場所の判定と天気が見られます`
+    : '風の予報を読み込み中…（色は予報が届いてから）';
+  for (const s of SPOTS) {
+    const L0 = w ? leeOf(s, w.wd) : null, col = L0 && !L0.out ? LCOL[L0.lvl] : '#8aa0ab';
+    const m = L.circleMarker([s.lat, s.lon], { radius: isFav(s) ? 8 : 6, color: s === spot ? '#ffffff' : isFav(s) ? '#ffe08a' : '#081219', weight: s === spot ? 3 : 2, fillColor: col, fillOpacity: 1 })
+      .addTo(pmap).bindTooltip((isFav(s) ? '★' : '') + s.name, { permanent: true, direction: 'right', offset: [6, 0], className: 'pkt' });
+    m.on('click', e => { L.DomEvent.stop(e); pickSel = s; if (ptmp) { ptmp.remove(); ptmp = null; } drawPickInfo(); });
+    pmk.push(m);
+  }
+}
+function nearestSpot(lat, lon) { return SPOTS.filter(s => !s.pin).map(s => [s, (s.lat - lat) ** 2 + ((s.lon - lon) * 0.78) ** 2]).sort((a, b) => a[1] - b[1])[0][0]; }
+function pickAt(lat, lon) {
+  if (ptmp) ptmp.remove();
+  ptmp = L.circleMarker([lat, lon], { radius: 7, color: '#ffffff', weight: 2, fillColor: '#3fb8d9', fillOpacity: 1 }).addTo(pmap);
+  const nr = nearestSpot(lat, lon);
+  pickSel = { tmp: true, name: '地図の地点', area: nr.area, lat: +lat.toFixed(5), lon: +lon.toFixed(5), tide: nr.tide, ws: nr.ws, city: nr.city };
+  drawPickInfo();
+}
+const KIND = { 1: '第1種漁港', 2: '第2種漁港', 3: '第3種漁港', 4: '第4種漁港', 5: '特定第3種漁港' };
+function drawPickInfo() {
+  const s = pickSel;
+  if (!s) { pickInfo.innerHTML = '<p class="mut" style="font-size:13px">漁港の点を押すか、地図の好きな場所を押してください。</p>'; return; }
+  const w = windNow(spot), L0 = w ? leeOf(s, w.wd) : null;
+  const lv = L0 && !L0.out ? `<span class="lv bg${L0.lvl}">${LEEM[L0.lvl]}</span>${LEE[L0.lvl]}（いまの${dir16(w.wd)}の風で）` : '';
+  pickInfo.innerHTML = `<div class="pki"><b>${esc(s.name)}</b><small>${esc(s.area)}${s.kind ? '・' + KIND[s.kind] : ''}${s.tmp ? `・${s.lat.toFixed(4)}, ${s.lon.toFixed(4)}` : ''}</small>
+    ${lv ? `<p>${lv}</p>` : ''}${L0 ? `<p>${esc(leeTxt(L0))}</p>` : ''}
+    ${s.tmp ? `<p><input type="text" id="pkName" placeholder="名前（例：韮浜の入り江）" style="width:100%;font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></p>` : ''}
+    <div class="shb"><button type="button" class="pri" id="pkGo">ここの天気を見る</button>${s.tmp ? '<button type="button" id="pkSave">名前をつけて★に入れる</button>' : `<button type="button" id="pkFav">${isFav(s) ? '★から外す' : '★に入れる'}</button>`}</div></div>`;
+}
+function addPin(s, name) {
+  const p = { id: 'pin' + Date.now(), name: (name || '').trim() || '地図の地点 ' + (PINS.length + 1), area: s.area, lat: s.lat, lon: s.lon, tide: s.tide, ws: s.ws, city: s.city, pin: true };
+  PINS.push(p); SPOTS.push(p); savePins(); return p;
+}
+pickInfo.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !pickSel) return;
+  if (b.id === 'pkGo') { const sp = pickSel.tmp ? addPin(pickSel, (document.getElementById('pkName') || {}).value) : pickSel; pickSheet.hidden = true; setSpot(sp); }
+  else if (b.id === 'pkSave') { const sp = addPin(pickSel, (document.getElementById('pkName') || {}).value); FAV = [...FAV, sp.id]; saveFav(); pickSel = sp; if (ptmp) { ptmp.remove(); ptmp = null; } drawPins(); drawPickInfo(); drawTabs(); }
+  else if (b.id === 'pkFav') { toggleFav(pickSel); drawPins(); drawPickInfo(); }
+});
+pickBtn.addEventListener('click', openPick);
+pickClose.addEventListener('click', () => { pickSheet.hidden = true; });
+pickSheet.addEventListener('click', e => { if (e.target === pickSheet) pickSheet.hidden = true; });
+
 // ===== 設定画面 =====
 const BLOCKS = [
   { id:'week', title:'日付の欄（くわしく）', where:'いちばん上の日付。オフのときは日付だけの小さいボタンになります', g:'week' },
@@ -1299,7 +1545,7 @@ function drawMap() {
     rh += `<img alt="" style="${st}" data-x="${x}" data-y="${y}" onerror="this.style.visibility='hidden'" onload="this.style.visibility=''">`;
   }
   mapBase.innerHTML = bh; mapRad.innerHTML = rh;
-  mapPin.innerHTML = SPOTS.map(s => `<div class="pin${s === spot ? ' sel' : ''}" style="left:${tx(s.lon, zoom) * 256 - x0}px;top:${ty(s.lat, zoom) * 256 - y0}px">${s === spot ? s.name : ''}</div>`).join('');
+  mapPin.innerHTML = SPOTS.filter(s => isFav(s) || s === spot).map(s => `<div class="pin${s === spot ? ' sel' : ''}" style="left:${tx(s.lon, zoom) * 256 - x0}px;top:${ty(s.lat, zoom) * 256 - y0}px">${s === spot ? s.name : ''}</div>`).join('');
   if (frames.length) { setFrame(fi); preload(); }
 }
 function preload() { mapRad.querySelectorAll('img').forEach(im => frames.forEach(f => { new Image().src = radUrl(f, zoom, im.dataset.x, im.dataset.y); })); }
@@ -1647,12 +1893,13 @@ const rm = new ResizeObserver(() => drawMap()); rm.observe(map);
 render();
 loadJma().then(render);
 loadSuion().then(() => { if (cfg.sec.fish) drawFish(); });
+loadDem().then(render);
 loadObs(spot.tide).then(render);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadObs(spot.tide).then(render); });
 loadWx(spot).then(render);
 loadFrames();
 // 他の釣り場の予報も裏で先に取っておく（切り替えを速くする）
-setTimeout(() => SPOTS.filter(s => s !== spot).reduce((p, s) => p.then(() => loadWx(s)), Promise.resolve()).then(() => { drawDays(); drawSrc(); }), 1500);
+setTimeout(() => SPOTS.filter(s => s !== spot && isFav(s)).reduce((p, s) => p.then(() => loadWx(s)), Promise.resolve()).then(() => { drawDays(); drawSrc(); }), 1500);
 }
 </script>
 </body>
