@@ -382,7 +382,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/8 1:10';
+const APP_VER = '12/8 1:25';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1203,7 +1203,12 @@ tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (
   if (b.dataset.pick) { openPick(); return; }
   setSpot(SPOTS.find(s => s.id === b.dataset.id)); });
 areas.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a; setSpot(lastByArea[a] || SPOTS.find(s => s.area === a && isFav(s)) || SPOTS.find(s => s.area === a)); });
-function toggleFav(sp) { FAV = isFav(sp) ? FAV.filter(x => x !== sp.id) : [...FAV, sp.id]; saveFav(); drawTabs(); }
+function toggleFav(sp) {
+  if (sp.view) { // 一時の場所を★に入れるときは、先に保存する
+    const n = prompt('★に入れるので、名前をつけて保存します', sp.name === '地図の地点' ? '' : sp.name); if (n === null) return;
+    const p = addPin(sp, n); SPOTS.splice(SPOTS.indexOf(sp), 1); FAV = [...FAV, p.id]; saveFav(); setSpot(p); return;
+  }
+  FAV = isFav(sp) ? FAV.filter(x => x !== sp.id) : [...FAV, sp.id]; saveFav(); drawTabs(); }
 days.addEventListener('click', e => { const b = e.target.closest('.day,.dm'); if (!b) return; dayIdx = +b.dataset.i; render(); });
 
 // ===== 水温と魚（県の定地水温 × 魚ごとの適水温） =====
@@ -1513,7 +1518,7 @@ function drawPins() {
     pmk.push(m);
   }
 }
-function nearestSpot(lat, lon) { return SPOTS.filter(s => !s.pin).map(s => [s, (s.lat - lat) ** 2 + ((s.lon - lon) * 0.78) ** 2]).sort((a, b) => a[1] - b[1])[0][0]; }
+function nearestSpot(lat, lon) { return SPOTS.filter(s => !s.pin && !s.view).map(s => [s, (s.lat - lat) ** 2 + ((s.lon - lon) * 0.78) ** 2]).sort((a, b) => a[1] - b[1])[0][0]; }
 // 地図を押したとき：近くの漁港（指の幅くらい＝32px以内）を優先して選ぶ。漁港から離れた場所は、縮尺が粗いとずれるので先に拡大する
 function mapTap(e) {
   const p = e.containerPoint;
@@ -1593,9 +1598,14 @@ function drawPickInfo() {
     ${pmove && pmove.s === s ? '<p style="font-size:13px;color:var(--warn)">黄色い点を正しい場所まで動かしてください。動かすとすぐ保存されます。</p>' : ''}
     <div class="pkref" id="pkRef">${refBase(s)}</div>
     ${s.tmp ? `<p><input type="text" id="pkName" placeholder="名前（例：韮浜の入り江）" style="width:100%;font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></p>` : ''}
-    <div class="shb"><button type="button" class="pri" id="pkGo">ここの天気を見る</button>${s.tmp ? '<button type="button" id="pkSave">名前をつけて★に入れる</button>' : `<button type="button" id="pkFav">${isFav(s) ? '★から外す' : '★に入れる'}</button>`}</div>
+    <div class="shb"><button type="button" class="pri" id="pkGo">ここの天気を見る</button>${s.tmp ? '<button type="button" id="pkKeep">名前をつけて保存</button><button type="button" id="pkSave">保存して★にも入れる</button>' : `<button type="button" id="pkFav">${isFav(s) ? '★から外す' : '★に入れる'}</button>`}</div>
     ${s.pin ? `<div class="shb"><button type="button" id="pkRen">名前を変える</button><button type="button" id="pkMove">${pmove && pmove.s === s ? '位置を直し終わる' : '位置を直す'}</button><button type="button" id="pkDel">消す</button></div>` : ''}</div>`;
   refMore(s);
+}
+function viewSpot(s, name) {
+  const i = SPOTS.findIndex(x => x.view); if (i >= 0) SPOTS.splice(i, 1);
+  const v = { id: 'view', name: (name || '').trim() || '地図の地点', area: s.area, lat: s.lat, lon: s.lon, tide: s.tide, ws: s.ws, city: s.city, view: true };
+  SPOTS.push(v); return v;
 }
 let pinSeq = 0;
 function addPin(s, name) {
@@ -1620,8 +1630,9 @@ pickInfo.addEventListener('click', e => {
     pickSel = null; if (spot === sp) setSpot(nearestSpot(sp.lat, sp.lon)); drawPins(); drawPickInfo(); drawTabs(); return;
   }
   if (b.id === 'pkCopy') { const u = pinLink(); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { b.textContent = 'コピーしました'; }, () => prompt('このリンクをコピーしてください', u)); return; }
-  if (b.id === 'pkGo') { const sp = pickSel.tmp ? addPin(pickSel, (document.getElementById('pkName') || {}).value) : pickSel; pickSheet.hidden = true; setSpot(sp); }
-  else if (b.id === 'pkSave') { const sp = addPin(pickSel, (document.getElementById('pkName') || {}).value); FAV = [...FAV, sp.id]; saveFav(); pickSel = sp; if (ptmp) { ptmp.remove(); ptmp = null; } drawPins(); drawPickInfo(); drawTabs(); }
+  // 保存しないで天気だけ見る：一時の場所として使う（読み込み直すと消える）
+  if (b.id === 'pkGo') { const sp = pickSel.tmp ? viewSpot(pickSel, (document.getElementById('pkName') || {}).value) : pickSel; endMove(); pickSheet.hidden = true; setSpot(sp); }
+  else if (b.id === 'pkSave' || b.id === 'pkKeep') { const sp = addPin(pickSel, (document.getElementById('pkName') || {}).value); if (b.id === 'pkSave') { FAV = [...FAV, sp.id]; saveFav(); } pickSel = sp; if (ptmp) { ptmp.remove(); ptmp = null; } drawPins(); drawPickInfo(); drawTabs(); }
   else if (b.id === 'pkFav') { toggleFav(pickSel); drawPins(); drawPickInfo(); }
 });
 pickBtn.addEventListener('click', openPick);
