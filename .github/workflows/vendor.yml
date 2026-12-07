@@ -1,0 +1,32 @@
+# 地図の部品（Leaflet 1.9.4）をこのリポジトリに置く係。外のサイトが止まっても地図が動くように
+name: 地図の部品を置く
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/vendor.yml']
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 取ってくる
+        run: |
+          mkdir -p vendor/images
+          B=https://unpkg.com/leaflet@1.9.4/dist
+          curl -fsSL -o vendor/leaflet.js $B/leaflet.js
+          curl -fsSL -o vendor/leaflet.css $B/leaflet.css
+          for f in marker-icon.png marker-icon-2x.png marker-shadow.png layers.png layers-2x.png; do curl -fsSL -o vendor/images/$f $B/images/$f; done
+          head -c 200 vendor/leaflet.js; echo; ls -la vendor vendor/images
+      - name: 保存する
+        run: |
+          git config user.name "vendor-bot"
+          git config user.email "vendor-bot@users.noreply.github.com"
+          git add vendor
+          if git diff --cached --quiet; then echo "変化なし"; exit 0; fi
+          git commit -m "地図の部品（Leaflet 1.9.4）を置く"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin main && exit 0; sleep 5; done
+          exit 1
