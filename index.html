@@ -38,13 +38,16 @@ a{color:var(--sea)}
 .leet{font-size:15px}
 .sh.pk{max-height:96vh;max-width:760px}
 #pickMap{height:min(60vh,520px);border-radius:12px;background:#0c1c26;margin-top:6px}
-#pickMap .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
+#pickMap:not(.photo) .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
 #pickMap .leaflet-control-attribution{font-size:9px;background:rgba(8,18,25,.75);color:var(--sub)}
 #pickMap .leaflet-control-attribution a{color:var(--sub)}
 #pickMap .leaflet-control-zoom a{background:var(--card2);color:var(--ink);border-color:var(--line)}
 .pkt{background:rgba(8,18,25,.8)!important;border:0!important;color:#e4eef3!important;font-size:11px!important;padding:1px 5px!important;box-shadow:none!important}
 .pkt::before{display:none}
 #pickMap:not(.z12) .pkt{display:none}
+.pkbar{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.pkbar button{min-height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font-size:13px;cursor:pointer}.pkbar button.on{background:var(--sea);border-color:var(--sea);color:#04202b;font-weight:700}.pkbar .sp{flex:1}
+#qrBox{text-align:center;margin-top:10px}#qrBox img{background:#fff;padding:10px;border-radius:12px;max-width:100%;image-rendering:pixelated}
+@media (min-width:900px){.sh.pk{max-width:min(1500px,96vw);width:96vw}#pickMap{height:76vh}#pickSheet{align-items:center}.pkcols{display:grid;grid-template-columns:1fr 380px;gap:14px}#pickInfo{max-height:80vh;overflow:auto}}
 .pkh{font-size:12px;color:var(--sub);margin:2px 0 0}
 .pkleg{display:flex;gap:10px;font-size:12px;color:var(--sub);margin-top:6px;flex-wrap:wrap}.pkleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 #pickInfo{margin-top:10px}
@@ -361,9 +364,10 @@ html{scroll-padding-top:150px}
 <div class="sh pk" role="dialog" aria-label="地図から選ぶ">
 <h3>地図から選ぶ<button class="ib" id="pickClose" aria-label="閉じる">✕</button></h3>
 <p class="pkh" id="pickHint"></p>
-<div id="pickMap"></div>
-<div class="pkleg"><span><i style="background:var(--ok)"></i>風裏</span><span><i style="background:var(--warn)"></i>半分</span><span><i style="background:var(--bad)"></i>陰なし</span><span><i style="background:#8aa0ab"></i>判定なし</span><span>★お気に入り</span></div>
-<div id="pickInfo"></div>
+<div class="pkbar"><button type="button" id="lyMap" class="on">地図</button><button type="button" id="lyPhoto">航空写真</button><span class="sp"></span><button type="button" id="pinSend">場所を送る・取り込む</button></div>
+<div class="pkcols"><div><div id="pickMap"></div>
+<div class="pkleg"><span><i style="background:var(--ok)"></i>風裏</span><span><i style="background:var(--warn)"></i>半分</span><span><i style="background:var(--bad)"></i>陰なし</span><span><i style="background:#8aa0ab"></i>判定なし</span><span>★お気に入り</span></div></div>
+<div id="pickInfo"></div></div>
 </div>
 </div>
 <div class="sheet" id="recSheet" hidden>
@@ -375,7 +379,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/7 23:40';
+const APP_VER = '12/8 0:05';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1418,7 +1422,10 @@ async function openPick() {
   try { await loadLeaflet(); } catch (e) { pickMap.innerHTML = '<p class="mut" style="padding:12px">地図の部品を読み込めませんでした。電波を確認してください。</p>'; return; }
   if (!pmap) {
     pmap = L.map(pickMap, { zoomControl: true, attributionControl: true }).setView([spot.lat, spot.lon], 11);
-    L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">国土地理院</a>' }).addTo(pmap);
+    const at = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">国土地理院</a>';
+    pLay.map = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', { maxZoom: 18, attribution: at });
+    pLay.photo = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg', { maxZoom: 18, attribution: at });
+    setLayer(lsGet('pickLayer') === 'photo' ? 'photo' : 'map');
     pmap.on('click', e => mapTap(e));
     pmap.on('zoomend', () => pickMap.classList.toggle('z12', pmap.getZoom() >= 12));
   } else pmap.setView([spot.lat, spot.lon], Math.max(pmap.getZoom(), 11));
@@ -1426,6 +1433,67 @@ async function openPick() {
   setTimeout(() => pmap.invalidateSize(), 60);
   drawPins();
 }
+// 背景の切り替え（地図／航空写真）。写真のときは暗くする色の反転をやめる
+const pLay = {};
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function setLayer(k) {
+  for (const n of ['map', 'photo']) if (pLay[n] && pmap.hasLayer(pLay[n])) pmap.removeLayer(pLay[n]);
+  pLay[k].addTo(pmap); pickMap.classList.toggle('photo', k === 'photo');
+  lyMap.classList.toggle('on', k === 'map'); lyPhoto.classList.toggle('on', k === 'photo');
+  try { localStorage.setItem('pickLayer', k); } catch (e) {}
+}
+lyMap.addEventListener('click', () => pmap && setLayer('map'));
+lyPhoto.addEventListener('click', () => pmap && setLayer('photo'));
+
+// 保存した場所を別の端末へ：名前と位置だけを短い文字にしてリンクとQRコードにする
+const b64e = t => btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64d = t => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
+function pinLink() { return location.origin + location.pathname + '#pins=' + b64e(JSON.stringify(PINS.map(p => [p.name, p.lat, p.lon]))); }
+function loadQr() {
+  if (window.qrcode) return Promise.resolve();
+  return new Promise((ok, ng) => { const sc = document.createElement('script'); sc.src = 'vendor/qrcode.js'; sc.onload = ok; sc.onerror = ng; document.head.appendChild(sc); });
+}
+async function showSend() {
+  pickSel = null; if (ptmp && pmap) { ptmp.remove(); ptmp = null; }
+  // ホーム画面に置いた釣り天気は、Safariとは保存場所が別なので、リンクを貼って取り込む欄も出す
+  const recv = `<div class="pki" style="margin-top:10px"><b>送られてきた場所を取り込む</b>
+    <p style="font-size:13px">ホーム画面に置いた釣り天気で取り込むときは、送られてきたリンクをここに貼ってください。</p>
+    <p><input type="text" id="pkLink" placeholder="リンクを貼る" style="width:100%;font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></p>
+    <div class="shb"><button type="button" id="pkRecv">取り込む</button></div></div>`;
+  if (!PINS.length) { pickInfo.innerHTML = '<p class="mut" style="font-size:13px">まだ保存した場所がありません。地図を押して「名前をつけて★に入れる」で保存してください。</p>' + recv; return; }
+  const url = pinLink();
+  let qr = '';
+  try { await loadQr(); const q = qrcode(0, 'L'); q.addData(url); q.make(); qr = `<img alt="QRコード" src="${q.createDataURL(Math.max(3, Math.floor(300 / q.getModuleCount())), 2)}">`; }
+  catch (e) { qr = '<p class="mut" style="font-size:13px">場所が多すぎてQRコードにできませんでした。下のリンクを使ってください。</p>'; }
+  pickInfo.innerHTML = `<div class="pki"><b>保存した場所 ${PINS.length}か所を送る</b>
+    <p style="font-size:13px">iPhoneのカメラでこのQRコードを写して、出てきた案内を押してください。釣り天気が開いて、取り込むか聞かれます。</p>
+    <div id="qrBox">${qr}</div>
+    <p style="font-size:13px;margin-top:8px">QRコードが使えないときは、リンクをコピーして自分あてのメールなどで送ってください。</p>
+    <div class="shb"><button type="button" id="pkCopy">リンクをコピー</button></div>
+    <p class="mut" style="font-size:12px">${PINS.map(p => esc(p.name)).join('、')}</p></div>` + recv;
+}
+pinSend.addEventListener('click', showSend);
+// リンクから開いたとき：取り込むか確かめてから足す（同じ場所＝30m以内はとばす）
+function checkPinLink(src) {
+  const m = (src || location.hash).match(/#pins=([\w-]+)/); if (!m) { if (src) alert('釣り天気の「場所を送る」リンクではないようです。'); return; }
+  let list = [];
+  try { list = JSON.parse(b64d(m[1])).filter(a => Array.isArray(a) && typeof a[0] === 'string' && num2(a[1]) && num2(a[2])); } catch (e) {}
+  if (!src) history.replaceState(null, '', location.pathname + location.search);
+  const near = (a, b) => Math.hypot(a.lat - b.lat, (a.lon - b.lon) * 0.78) < 0.00027;
+  const fresh = list.map(a => ({ name: a[0].slice(0, 40), lat: +a[1], lon: +a[2] })).filter(a => !PINS.some(p => near(p, a)));
+  if (!list.length) { alert('リンクの中身を読めませんでした。'); return; }
+  if (!fresh.length) { alert('送られてきた場所は、もう全部入っています。'); return; }
+  if (!confirm(`送られてきた場所を${fresh.length}か所取り込みます（★にも入れます）。\n\n${fresh.map(a => a.name).join('\n')}`)) return;
+  for (const a of fresh) {
+    const nr = nearestSpot(a.lat, a.lon);
+    const p = addPin({ area: nr.area, lat: a.lat, lon: a.lon, tide: nr.tide, ws: nr.ws, city: nr.city }, a.name);
+    FAV = [...FAV, p.id];
+  }
+  saveFav(); drawTabs(); if (pmap) drawPins();
+  alert(`${fresh.length}か所を取り込みました。`);
+}
+window.addEventListener('hashchange', () => checkPinLink());
+
 function drawPins() {
   if (!pmap) return;
   for (const m of pmk) m.remove(); pmk = [];
@@ -1473,12 +1541,15 @@ function drawPickInfo() {
     ${s.tmp ? `<p><input type="text" id="pkName" placeholder="名前（例：韮浜の入り江）" style="width:100%;font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></p>` : ''}
     <div class="shb"><button type="button" class="pri" id="pkGo">ここの天気を見る</button>${s.tmp ? '<button type="button" id="pkSave">名前をつけて★に入れる</button>' : `<button type="button" id="pkFav">${isFav(s) ? '★から外す' : '★に入れる'}</button>`}</div></div>`;
 }
+let pinSeq = 0;
 function addPin(s, name) {
-  const p = { id: 'pin' + Date.now(), name: (name || '').trim() || '地図の地点 ' + (PINS.length + 1), area: s.area, lat: s.lat, lon: s.lon, tide: s.tide, ws: s.ws, city: s.city, pin: true };
+  const p = { id: 'pin' + Date.now() + (pinSeq++ ? '_' + pinSeq : ''), name: (name || '').trim() || '地図の地点 ' + (PINS.length + 1), area: s.area, lat: s.lat, lon: s.lon, tide: s.tide, ws: s.ws, city: s.city, pin: true };
   PINS.push(p); SPOTS.push(p); savePins(); return p;
 }
 pickInfo.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b || !pickSel) return;
+  const b = e.target.closest('button'); if (!b || (!pickSel && b.id !== 'pkCopy' && b.id !== 'pkRecv')) return;
+  if (b.id === 'pkRecv') { checkPinLink((document.getElementById('pkLink') || {}).value || ''); return; }
+  if (b.id === 'pkCopy') { const u = pinLink(); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { b.textContent = 'コピーしました'; }, () => prompt('このリンクをコピーしてください', u)); return; }
   if (b.id === 'pkGo') { const sp = pickSel.tmp ? addPin(pickSel, (document.getElementById('pkName') || {}).value) : pickSel; pickSheet.hidden = true; setSpot(sp); }
   else if (b.id === 'pkSave') { const sp = addPin(pickSel, (document.getElementById('pkName') || {}).value); FAV = [...FAV, sp.id]; saveFav(); pickSel = sp; if (ptmp) { ptmp.remove(); ptmp = null; } drawPins(); drawPickInfo(); drawTabs(); }
   else if (b.id === 'pkFav') { toggleFav(pickSel); drawPins(); drawPickInfo(); }
@@ -1929,6 +2000,7 @@ const rm = new ResizeObserver(() => drawMap()); rm.observe(map);
 render();
 loadJma().then(render);
 loadSuion().then(() => { if (cfg.sec.fish) drawFish(); });
+checkPinLink();
 loadDem().then(render);
 loadObs(spot.tide).then(render);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadObs(spot.tide).then(render); });
