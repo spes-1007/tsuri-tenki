@@ -1,0 +1,39 @@
+=== 38.51896 141.48203 GSI
+HTTP/2 200 
+access-control-allow-origin: *
+access-control-expose-headers: accept-ranges,access-control-allow-credentials,access-control-allow-methods,access-control-allow-origin,content-length,content-md5,content-type,date,etag,last-modified,opc-client-info,opc-request-id,storage-tier,strict-transport-security,version-id,x-api-id,x-content-type-options,X-Amz-Cf-Id,X-Amz-Cf-Pop,X-Amz-Meta-Last-Modified,X-Amz-Server-Side-Encryption
+{}
+
+=== Nominatim
+HTTP/2 200 
+access-control-allow-origin: *
+{"place_id":260158890,"licence":"Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright","osm_type":"way","osm_id":104906645,"lat":"38.5202420","lon":"141.4824178","category":"highway","type":"secondary","place_rank":26,"importance":0.053391567101548756,"addresstype":"secondary","name":"釜谷大須雄勝線","display_name":"釜谷大須雄勝線, 雄勝町下雄勝一丁目, 雄勝町小島, 石巻市, 宮城県, 986-1335, 日本","address":{"road":"釜谷大須雄勝線","neighbourhood":"雄勝町下雄勝一丁目","quarter":"雄勝町小島","city":"石巻市","province":"宮城県","ISO3166-2-lvl4":"JP-04","postcode":"986-1335","country":"日本","country_code":"jp"},"boundingbox":["38.5096873","38.5221803","141.4704637","141.5117277"]}
+
+=== Overpass
+HTTP/2 406 
+=== 38.5005 141.4905 GSI
+HTTP/2 200 
+access-control-allow-origin: *
+access-control-expose-headers: accept-ranges,access-control-allow-credentials,access-control-allow-methods,access-control-allow-origin,content-length,content-md5,content-type,date,etag,last-modified,opc-client-info,opc-request-id,storage-tier,strict-transport-security,version-id,x-api-id,x-content-type-options,X-Amz-Cf-Id,X-Amz-Cf-Pop,X-Amz-Meta-Last-Modified,X-Amz-Server-Side-Encryption
+{}
+
+=== Nominatim
+HTTP/2 200 
+access-control-allow-origin: *
+{"place_id":259567751,"licence":"Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright","osm_type":"way","osm_id":769078925,"lat":"38.4996409","lon":"141.4891569","category":"highway","type":"unclassified","place_rank":26,"importance":0.053391567101548756,"addresstype":"unclassified","name":"","display_name":"雄勝町水浜, 石巻市, 宮城県, 986-1335, 日本","address":{"quarter":"雄勝町水浜","city":"石巻市","province":"宮城県","ISO3166-2-lvl4":"JP-04","postcode":"986-1335","country":"日本","country_code":"jp"},"boundingbox":["38.4985640","38.5059978","141.4866108","141.4892286"]}
+
+=== Overpass
+HTTP/2 406 
+=== 38.4105 141.4412 GSI
+HTTP/2 200 
+access-control-allow-origin: *
+access-control-expose-headers: accept-ranges,access-control-allow-credentials,access-control-allow-methods,access-control-allow-origin,content-length,content-md5,content-type,date,etag,last-modified,opc-client-info,opc-request-id,storage-tier,strict-transport-security,version-id,x-api-id,x-content-type-options,X-Amz-Cf-Id,X-Amz-Cf-Pop,X-Amz-Meta-Last-Modified,X-Amz-Server-Side-Encryption
+{"results":{"muniCd":"04202","lv01Nm":"桃浦"}}
+
+=== Nominatim
+HTTP/2 200 
+access-control-allow-origin: *
+{"place_id":261569482,"licence":"Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright","osm_type":"way","osm_id":206725287,"lat":"38.4103470","lon":"141.4415006","category":"highway","type":"track","place_rank":26,"importance":0.053385278858625124,"addresstype":"track","name":"大六天林道","display_name":"大六天林道, 桃浦, 石巻市, 宮城県, 日本","address":{"road":"大六天林道","quarter":"桃浦","city":"石巻市","province":"宮城県","ISO3166-2-lvl4":"JP-04","country":"日本","country_code":"jp"},"boundingbox":["38.4005180","38.4148772","141.4285387","141.4510471"]}
+
+=== Overpass
+HTTP/2 406 
