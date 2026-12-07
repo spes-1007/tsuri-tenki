@@ -375,7 +375,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/7 22:40';
+const APP_VER = '12/7 23:30';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1419,7 +1419,7 @@ async function openPick() {
   if (!pmap) {
     pmap = L.map(pickMap, { zoomControl: true, attributionControl: true }).setView([spot.lat, spot.lon], 11);
     L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">国土地理院</a>' }).addTo(pmap);
-    pmap.on('click', e => pickAt(e.latlng.lat, e.latlng.lng));
+    pmap.on('click', e => mapTap(e));
     pmap.on('zoomend', () => pickMap.classList.toggle('z12', pmap.getZoom() >= 12));
   } else pmap.setView([spot.lat, spot.lon], Math.max(pmap.getZoom(), 11));
   pickMap.classList.toggle('z12', pmap.getZoom() >= 12);
@@ -1431,17 +1431,30 @@ function drawPins() {
   for (const m of pmk) m.remove(); pmk = [];
   const w = windNow(spot);
   pickHint.textContent = !DEM ? (DEM === false ? '地形のデータを読めなかったので、風裏の色は出せません' : '地形を読み込み中…')
-    : w ? `いまの風（${spot.name}の予報）：${dir16(w.wd)} ${fx(w.ws)}m/s で色分け。拡大すると漁港の名前が出ます。地図のどこを押しても、その場所の判定と天気が見られます`
+    : w ? `いまの風（${spot.name}の予報）：${dir16(w.wd)} ${fx(w.ws)}m/s で色分け。拡大すると漁港の名前が出ます。漁港は点の近くを押せば選べます。漁港以外の場所（磯やサーフ）は、拡大してから押してください`
     : '風の予報を読み込み中…（色は予報が届いてから）';
   for (const s of SPOTS) {
     const L0 = w ? leeW(s, w) : null, col = L0 && !L0.out ? LCOL[L0.lvl] : '#8aa0ab';
-    const m = L.circleMarker([s.lat, s.lon], { radius: isFav(s) ? 8 : 6, color: s === spot ? '#ffffff' : isFav(s) ? '#ffe08a' : '#081219', weight: s === spot ? 3 : 2, fillColor: col, fillOpacity: 1 })
+    const m = L.circleMarker([s.lat, s.lon], { radius: isFav(s) ? 10 : 8, color: s === spot ? '#ffffff' : isFav(s) ? '#ffe08a' : '#081219', weight: s === spot ? 3 : 2, fillColor: col, fillOpacity: 1 })
       .addTo(pmap).bindTooltip((isFav(s) ? '★' : '') + s.name, { permanent: true, direction: 'right', offset: [6, 0], className: 'pkt' });
     m.on('click', e => { L.DomEvent.stop(e); pickSel = s; if (ptmp) { ptmp.remove(); ptmp = null; } drawPickInfo(); });
     pmk.push(m);
   }
 }
 function nearestSpot(lat, lon) { return SPOTS.filter(s => !s.pin).map(s => [s, (s.lat - lat) ** 2 + ((s.lon - lon) * 0.78) ** 2]).sort((a, b) => a[1] - b[1])[0][0]; }
+// 地図を押したとき：近くの漁港（指の幅くらい＝32px以内）を優先して選ぶ。漁港から離れた場所は、縮尺が粗いとずれるので先に拡大する
+function mapTap(e) {
+  const p = e.containerPoint;
+  let near = null, nd = 32;
+  for (const s of SPOTS) { const q = pmap.latLngToContainerPoint([s.lat, s.lon]), d = Math.hypot(q.x - p.x, q.y - p.y); if (d < nd) { nd = d; near = s; } }
+  if (near) { pickSel = near; if (ptmp) { ptmp.remove(); ptmp = null; } drawPickInfo(); return; }
+  if (pmap.getZoom() < 14) {
+    pmap.setView(e.latlng, Math.min(15, pmap.getZoom() + 3));
+    pickInfo.innerHTML = '<p class="mut" style="font-size:13px">漁港から離れた場所は、ずれないように拡大しました。もう一度、釣りたい場所を押してください。</p>';
+    return;
+  }
+  pickAt(e.latlng.lat, e.latlng.lng);
+}
 function pickAt(lat, lon) {
   if (ptmp) ptmp.remove();
   ptmp = L.circleMarker([lat, lon], { radius: 7, color: '#ffffff', weight: 2, fillColor: '#3fb8d9', fillOpacity: 1 }).addTo(pmap);
