@@ -1,0 +1,31 @@
+# 地名の位置を国土地理院の住所検索で試す係（一時）。結果を data/check_names.txt に置く。確かめたら消す
+name: 地名の位置を試す
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check.yml']
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: 試す
+        run: |
+          {
+          for Q in "石巻市北上町十三浜" "北上町十三浜字相川" "北上町十三浜字小指" "北上町十三浜字大室" "北上町十三浜字白浜" "雄勝町明神字唐桑" "唐桑 石巻" "雄勝町明神" "十三浜字"; do
+            echo "=== $Q"
+            curl -s -G --data-urlencode "q=$Q" https://msearch.gsi.go.jp/address-search/AddressSearch | python3 -c "import json,sys;d=json.load(sys.stdin);print(len(d));[print(x['geometry']['coordinates'],x['properties'].get('title')) for x in d[:40]]"
+            sleep 1
+          done
+          } > data/check_names.txt 2>&1
+          cat data/check_names.txt
+      - name: 保存する
+        run: |
+          git config user.name "check-bot"
+          git config user.email "check-bot@users.noreply.github.com"
+          git add data/check_names.txt
+          git commit -m "地名の位置を試した結果" || exit 0
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin main && exit 0; sleep 5; done
