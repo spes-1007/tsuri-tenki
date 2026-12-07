@@ -1,0 +1,38 @@
+# 地名の調べ方を試す係（逆ジオコーダー・OSM）。結果を data/check_names.txt に置く。確かめたら消す
+name: 地名の調べ方を試す
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check.yml']
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 試す
+        run: |
+          O="Origin: https://spes-1007.github.io"
+          {
+          for P in "38.51896 141.48203" "38.5005 141.4905" "38.4105 141.4412"; do set -- $P
+            echo "=== $1 $2 GSI"
+            curl -s -i -H "$O" "https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=$1&lon=$2" | grep -i -E "^HTTP|access-control|^\{"
+            echo; echo "=== Nominatim"
+            curl -s -i -H "$O" -A "tsuri-tenki-check" "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=$1&lon=$2&zoom=17&accept-language=ja" | grep -i -E "^HTTP|access-control|^\{" | cut -c1-900
+            echo; echo "=== Overpass"
+            Q="[out:json][timeout:20];(node(around:1500,$1,$2)[place];node(around:1500,$1,$2)[natural][name];node(around:1500,$1,$2)[harbour][name];way(around:1500,$1,$2)[name][~\"^(harbour|landuse|natural|leisure|man_made)$\"~\".\"];);out center tags 40;"
+            curl -s -i -H "$O" --data-urlencode "data=$Q" https://overpass-api.de/api/interpreter | grep -i -E "^HTTP|access-control|\"name\"|\"place\"|\"natural\"|\"man_made\"" | head -60
+            sleep 2
+          done
+          } > data/check_names.txt 2>&1
+          cat data/check_names.txt | head -150
+      - name: 保存する
+        run: |
+          git config user.name "check-bot"
+          git config user.email "check-bot@users.noreply.github.com"
+          git add data/check_names.txt
+          git commit -m "地名の調べ方を試した結果" || exit 0
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin main && exit 0; sleep 5; done
