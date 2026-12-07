@@ -1,0 +1,26 @@
+# 国土地理院の標高タイルから、風裏の判定に使う標高の網目（data/dem30.png）を作る係
+name: 標高の網目を作る
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/dem.py', '.github/workflows/dem.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: 標高をまとめる
+        run: python3 scripts/dem.py
+      - name: 保存する
+        run: |
+          git config user.name "dem-bot"
+          git config user.email "dem-bot@users.noreply.github.com"
+          git add data/dem30.png data/dem30.json
+          if git diff --cached --quiet; then echo "変化なし"; exit 0; fi
+          git commit -m "標高の網目を更新"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin main && exit 0; sleep 5; done
+          exit 1
