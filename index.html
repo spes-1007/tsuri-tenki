@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="釣り天気">
@@ -380,7 +379,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/8 0:30';
+const APP_VER = '12/8 0:05';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -623,7 +622,6 @@ for (const [id, name, area, lat, lon, tide, ws, city, kind] of PORTS) SPOTS.push
 let PINS = []; try { PINS = JSON.parse(localStorage.getItem('pins') || '[]').filter(p => p && p.id && num2(p.lat) && num2(p.lon)); } catch (e) {}
 function num2(v) { return typeof v === 'number' && isFinite(v); }
 for (const p of PINS) SPOTS.push(p);
-const MINE = []; let mineEnc = null, mineKey = null; // 鍵つきの釣り場（下の「鍵つきの釣り場」で読む）
 const savePins = () => { try { localStorage.setItem('pins', JSON.stringify(PINS)); } catch (e) {} };
 // お気に入り（上の釣り場の列に出るもの）。最初は今までの8か所
 const FAV_DEF = ['myojin','nafuri','kugunari','fukkiura','takehama','ishinomaki','onagawa','ayukawa'];
@@ -906,8 +904,7 @@ function jmaWeekPop(d) {
 function drawTabs() {
   areas.innerHTML = AREAS.map(a => `<button data-a="${a}" class="${a === spot.area ? 'on' : ''}">${a}</button>`).join('');
   tabs.innerHTML = SPOTS.filter(s => s.area === spot.area && (isFav(s) || s === spot)).map(s => `<button data-id="${s.id}" class="${s === spot ? 'on' : ''}${isFav(s) ? '' : ' tmp'}">${esc(s.name)}</button>`).join('')
-    + `<button class="fv" data-fav="1" aria-label="${isFav(spot) ? 'お気に入りから外す' : 'お気に入りに入れる'}">${isFav(spot) ? '★' : '☆'}</button><button class="fv" data-pick="1" aria-label="地図から選ぶ">地図</button>`
-    + (mineEnc && !mineKey ? '<button class="fv" data-lock="1">鍵を開く</button>' : '');
+    + `<button class="fv" data-fav="1" aria-label="${isFav(spot) ? 'お気に入りから外す' : 'お気に入りに入れる'}">${isFav(spot) ? '★' : '☆'}</button><button class="fv" data-pick="1" aria-label="地図から選ぶ">地図</button>`;
   const on = tabs.querySelector('.on'); if (on) tabs.scrollLeft = Math.max(0, on.offsetLeft - 60);
 }
 function daySummary(d) {
@@ -1201,7 +1198,6 @@ async function setSpot(sp) {
 tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.fav) { toggleFav(spot); return; }
   if (b.dataset.pick) { openPick(); return; }
-  if (b.dataset.lock) { unlockMine(); return; }
   setSpot(SPOTS.find(s => s.id === b.dataset.id)); });
 areas.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a; setSpot(lastByArea[a] || SPOTS.find(s => s.area === a && isFav(s)) || SPOTS.find(s => s.area === a)); });
 function toggleFav(sp) { FAV = isFav(sp) ? FAV.filter(x => x !== sp.id) : [...FAV, sp.id]; saveFav(); drawTabs(); }
@@ -1464,10 +1460,7 @@ async function showSend() {
     <p style="font-size:13px">ホーム画面に置いた釣り天気で取り込むときは、送られてきたリンクをここに貼ってください。</p>
     <p><input type="text" id="pkLink" placeholder="リンクを貼る" style="width:100%;font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></p>
     <div class="shb"><button type="button" id="pkRecv">取り込む</button></div></div>`;
-  const lock = `<div class="pki" style="margin-top:10px"><b>鍵をかけてヒカリに渡す</b>
-    <p style="font-size:13px">保存した場所${MINE.length ? 'と、今の鍵つきの釣り場' : ''}をまとめて暗号にします。ヒカリが釣り天気に入れると、どの端末でも合言葉で開けるようになります。</p>
-    <div class="shb"><button type="button" id="pkLock">鍵をかけてコピー</button></div><div id="lockOut"></div></div>`;
-  if (!PINS.length) { pickInfo.innerHTML = '<p class="mut" style="font-size:13px">まだ保存した場所がありません。地図を押して「名前をつけて★に入れる」で保存してください。</p>' + (MINE.length ? lock : '') + recv; return; }
+  if (!PINS.length) { pickInfo.innerHTML = '<p class="mut" style="font-size:13px">まだ保存した場所がありません。地図を押して「名前をつけて★に入れる」で保存してください。</p>' + recv; return; }
   const url = pinLink();
   let qr = '';
   try { await loadQr(); const q = qrcode(0, 'L'); q.addData(url); q.make(); qr = `<img alt="QRコード" src="${q.createDataURL(Math.max(3, Math.floor(300 / q.getModuleCount())), 2)}">`; }
@@ -1477,7 +1470,7 @@ async function showSend() {
     <div id="qrBox">${qr}</div>
     <p style="font-size:13px;margin-top:8px">QRコードが使えないときは、リンクをコピーして自分あてのメールなどで送ってください。</p>
     <div class="shb"><button type="button" id="pkCopy">リンクをコピー</button></div>
-    <p class="mut" style="font-size:12px">${PINS.map(p => esc(p.name)).join('、')}</p></div>` + lock + recv;
+    <p class="mut" style="font-size:12px">${PINS.map(p => esc(p.name)).join('、')}</p></div>` + recv;
 }
 pinSend.addEventListener('click', showSend);
 // リンクから開いたとき：取り込むか確かめてから足す（同じ場所＝30m以内はとばす）
@@ -1500,100 +1493,6 @@ function checkPinLink(src) {
   alert(`${fresh.length}か所を取り込みました。`);
 }
 window.addEventListener('hashchange', () => checkPinLink());
-
-// ===== 鍵つきの釣り場（data/myspots.enc） =====
-// 自分の釣り場は、合言葉からつくった鍵で暗号にしてリポジトリに置く。公開のページやファイルを見ても、名前と位置は読めない。
-// 合言葉は端末ごとに一度入れれば、鍵（合言葉そのものではない）をその端末に覚えておく
-const near30 = (a, b) => Math.hypot(a.lat - b.lat, (a.lon - b.lon) * 0.78) < 0.00027;
-const u8b64 = u => { let t = ''; for (const c of u) t += String.fromCharCode(c); return btoa(t); };
-const b64u8 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
-async function deriveKey(pass, salt) {
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 300000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
-}
-async function saveKey(k, salt) {
-  const raw = new Uint8Array(await crypto.subtle.exportKey('raw', k));
-  try { localStorage.setItem('mineKey', JSON.stringify({ salt: u8b64(salt), k: u8b64(raw) })); } catch (e) {}
-}
-async function storedKey(salt) {
-  try { const o = JSON.parse(lsGet('mineKey') || 'null'); if (o && o.salt === salt) return await crypto.subtle.importKey('raw', b64u8(o.k), 'AES-GCM', true, ['encrypt', 'decrypt']); } catch (e) {}
-  return null;
-}
-async function decryptMine(enc, key) {
-  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u8(enc.iv) }, key, b64u8(enc.ct));
-  return JSON.parse(new TextDecoder().decode(pt));
-}
-function addMine(list) {
-  let seen = []; try { seen = JSON.parse(lsGet('mineSeen') || '[]'); } catch (e) {}
-  for (const a of list) {
-    if (!Array.isArray(a) || typeof a[0] !== 'string' || !num2(a[1]) || !num2(a[2])) continue;
-    const id = 'm' + a[1].toFixed(5) + '_' + a[2].toFixed(5);
-    if (SPOTS.some(x => x.id === id)) continue;
-    const nr = nearestSpot(a[1], a[2]);
-    const m = { id, name: a[0].slice(0, 40), area: nr.area, lat: a[1], lon: a[2], tide: nr.tide, ws: nr.ws, city: nr.city, pin: true, mine: true };
-    MINE.push(m); SPOTS.push(m);
-    // 初めて見た鍵つきの場所は★に入れる（あとで外したものは戻さない）
-    if (!seen.includes(id)) { seen.push(id); if (!FAV.includes(id)) FAV.push(id); }
-  }
-  try { localStorage.setItem('mineSeen', JSON.stringify(seen)); } catch (e) {}
-  saveFav();
-  // 手元に保存した場所で、鍵つきに入ったもの（30m以内）は二重に出さない（手元の保存は消さない）
-  for (let i = SPOTS.length - 1; i >= 0; i--) {
-    const x = SPOTS[i]; if (!x.pin || x.mine) continue;
-    const m = MINE.find(y => near30(y, x)); if (!m) continue;
-    SPOTS.splice(i, 1);
-    if (isFav(x) && !isFav(m)) FAV.push(m.id);
-    if (spot === x) spot = m;
-  }
-  saveFav();
-}
-function afterMine() {
-  const sid = lsGet('spot');
-  if (sid && spot.id !== sid) { const x = SPOTS.find(y => y.id === sid); if (x) { setSpot(x); return; } }
-  drawTabs(); if (pmap) drawPins();
-}
-async function loadMine() {
-  let enc = null;
-  try {
-    const r = await fetch('data/myspots.enc?' + Date.now(), { cache: 'no-store' });
-    if (r.ok) { enc = await r.json(); try { localStorage.setItem('mineEnc', JSON.stringify(enc)); } catch (e) {} }
-    else if (r.status === 404) { try { localStorage.removeItem('mineEnc'); } catch (e) {} }
-    else throw 0;
-  } catch (e) { try { enc = JSON.parse(lsGet('mineEnc') || 'null'); } catch (er) {} }
-  mineEnc = enc && enc.v === 1 && enc.salt && enc.iv && enc.ct ? enc : null;
-  if (!mineEnc) { drawTabs(); return; }
-  const k = await storedKey(mineEnc.salt);
-  if (k) { try { const list = await decryptMine(mineEnc, k); mineKey = k; addMine(list); } catch (e) {} }
-  afterMine();
-}
-async function unlockMine() {
-  if (!mineEnc) return;
-  const pass = prompt('鍵つきの釣り場の合言葉を入れてください'); if (!pass) return;
-  try {
-    const salt = b64u8(mineEnc.salt), k = await deriveKey(pass, salt), list = await decryptMine(mineEnc, k);
-    mineKey = k; await saveKey(k, salt); addMine(list); afterMine();
-    alert(`鍵つきの釣り場を${list.length}か所開きました。この端末では次から自動で開きます。`);
-  } catch (e) { alert('合言葉が違うようです。'); }
-}
-// PCで印をつけたあと：鍵つきの分と手元に保存した分をまとめて暗号にし、ヒカリに渡す文字にする
-async function exportMine() {
-  if (mineEnc && !mineKey) { alert('先に、今の鍵つきの釣り場を合言葉で開いてください。開かないまま作ると、前に入れた場所が消えてしまいます。'); return; }
-  const list = [...MINE.map(m => [m.name, m.lat, m.lon]), ...PINS.filter(p => !MINE.some(m => near30(m, p))).map(p => [p.name, p.lat, p.lon])];
-  if (!list.length) { alert('保存した場所がありません。'); return; }
-  let key = mineKey, salt = mineEnc ? b64u8(mineEnc.salt) : null;
-  if (!key) {
-    const p1 = prompt('合言葉を決めてください（8文字以上。忘れると開けなくなります）'); if (!p1) return;
-    if (p1.length < 8) { alert('8文字以上にしてください。'); return; }
-    if (prompt('確かめるため、もう一度入れてください') !== p1) { alert('合言葉が一致しませんでした。もう一度やり直してください。'); return; }
-    salt = crypto.getRandomValues(new Uint8Array(16)); key = await deriveKey(p1, salt); await saveKey(key, salt); mineKey = key;
-  }
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(list))));
-  const txt = '釣り場鍵1:' + JSON.stringify({ v: 1, salt: u8b64(salt), iv: u8b64(iv), ct: u8b64(ct) });
-  const box = document.getElementById('lockOut');
-  if (box) box.innerHTML = `<p style="font-size:13px">${list.length}か所を鍵つきにしました。下の文字が全部コピーされているので、ヒカリとのチャットに貼ってください。</p><textarea readonly style="width:100%;height:90px;font-size:12px;border-radius:8px;background:var(--card);color:var(--ink);border:1px solid var(--line)">${esc(txt)}</textarea>`;
-  try { await navigator.clipboard.writeText(txt); } catch (e) { const t = box && box.querySelector('textarea'); if (t) t.select(); }
-}
 
 function drawPins() {
   if (!pmap) return;
@@ -1648,8 +1547,7 @@ function addPin(s, name) {
   PINS.push(p); SPOTS.push(p); savePins(); return p;
 }
 pickInfo.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b || (!pickSel && !['pkCopy', 'pkRecv', 'pkLock'].includes(b.id))) return;
-  if (b.id === 'pkLock') { exportMine(); return; }
+  const b = e.target.closest('button'); if (!b || (!pickSel && b.id !== 'pkCopy' && b.id !== 'pkRecv')) return;
   if (b.id === 'pkRecv') { checkPinLink((document.getElementById('pkLink') || {}).value || ''); return; }
   if (b.id === 'pkCopy') { const u = pinLink(); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { b.textContent = 'コピーしました'; }, () => prompt('このリンクをコピーしてください', u)); return; }
   if (b.id === 'pkGo') { const sp = pickSel.tmp ? addPin(pickSel, (document.getElementById('pkName') || {}).value) : pickSel; pickSheet.hidden = true; setSpot(sp); }
@@ -2104,7 +2002,6 @@ loadJma().then(render);
 loadSuion().then(() => { if (cfg.sec.fish) drawFish(); });
 checkPinLink();
 loadDem().then(render);
-loadMine();
 loadObs(spot.tide).then(render);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadObs(spot.tide).then(render); });
 loadWx(spot).then(render);
