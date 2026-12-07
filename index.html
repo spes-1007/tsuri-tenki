@@ -54,6 +54,9 @@ a{color:var(--sea)}
 .pki{background:var(--card2);border-radius:12px;padding:10px 12px}
 .pkdot{width:18px;height:18px;border-radius:50%;background:#3fb8d9;border:3px solid #fff;box-shadow:0 0 0 2px #081219,0 2px 6px rgba(0,0,0,.6);box-sizing:border-box}
 .pkdot.mv{background:#ffe08a}
+.kid{transform:rotate(45deg);border:2px solid #3fb8d9;border-radius:3px;box-sizing:border-box;box-shadow:0 0 0 1px #081219}
+.kid.fv{border-color:#ffe08a}.kid.cur{border-color:#fff;border-width:3px}
+.pkt.kidt{color:#9fe0f2!important}
 .pkref{font-size:13px;color:var(--sub);margin-top:6px;line-height:1.6}.pkref a{color:var(--sea)}
 .pki b{font-size:16px}.pki small{color:var(--sub);margin-left:6px}
 .pki p{margin:6px 0 0;font-size:13px;color:#c9d8df}
@@ -369,7 +372,7 @@ html{scroll-padding-top:150px}
 <p class="pkh" id="pickHint"></p>
 <div class="pkbar"><button type="button" id="lyMap" class="on">地図</button><button type="button" id="lyPhoto">航空写真</button><span class="sp"></span><button type="button" id="pinSend">場所を送る・取り込む</button></div>
 <div class="pkcols"><div><div id="pickMap"></div>
-<div class="pkleg"><span><i style="background:var(--ok)"></i>風裏</span><span><i style="background:var(--warn)"></i>半分</span><span><i style="background:var(--bad)"></i>陰なし</span><span><i style="background:#8aa0ab"></i>判定なし</span><span>★お気に入り</span></div></div>
+<div class="pkleg"><span><i style="background:var(--ok)"></i>風裏</span><span><i style="background:var(--warn)"></i>半分</span><span><i style="background:var(--bad)"></i>陰なし</span><span><i style="background:#8aa0ab"></i>判定なし</span><span>★お気に入り</span><span><i style="background:none;border:2px dashed #3fb8d9;width:8px;height:8px"></i>漁港（◆の数＝自分の場所）</span><span><i style="border-radius:2px;transform:rotate(45deg);background:#8aa0ab;border:2px solid #3fb8d9;width:7px;height:7px"></i>自分の場所（寄ると出ます）</span></div></div>
 <div id="pickInfo"></div></div>
 </div>
 </div>
@@ -382,7 +385,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/8 1:25';
+const APP_VER = '12/8 1:50';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -622,8 +625,17 @@ LEE_PT.ishinomaki = [38.4215, 141.2905];
 for (const s of SPOTS) if (LEE_PT[s.id]) [s.llat, s.llon] = LEE_PT[s.id];
 for (const [id, name, area, lat, lon, tide, ws, city, kind] of PORTS) SPOTS.push({ id, name, area, lat, lon, tide, ws, city, kind });
 // 地図で選んだ地点（この端末に保存）
+function lsGetRaw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 let PINS = []; try { PINS = JSON.parse(localStorage.getItem('pins') || '[]').filter(p => p && p.id && num2(p.lat) && num2(p.lon)); } catch (e) {}
 function num2(v) { return typeof v === 'number' && isFinite(v); }
+// 12/8：自分で保存した地点を作り直すため、一度だけ消す（相棒の判断。端末ごとに確かめてから）
+if (lsGetRaw('pinsReset1') !== '1') {
+  if (PINS.length && confirm(`この端末に保存した地点${PINS.length}か所（${PINS.map(p => p.name).join('、').slice(0, 80)}）を消して、作り直します。よろしいですか？\n（「キャンセル」なら残します。この確認は一度だけです）`)) {
+    const ids = PINS.map(p => p.id); PINS = [];
+    try { localStorage.setItem('pins', '[]'); const f = JSON.parse(localStorage.getItem('fav') || 'null'); if (Array.isArray(f)) localStorage.setItem('fav', JSON.stringify(f.filter(x => !ids.includes(x)))); } catch (e) {}
+  }
+  try { localStorage.setItem('pinsReset1', '1'); } catch (e) {}
+}
 for (const p of PINS) SPOTS.push(p);
 const savePins = () => { try { localStorage.setItem('pins', JSON.stringify(PINS)); } catch (e) {} };
 // お気に入り（上の釣り場の列に出るもの）。最初は今までの8か所
@@ -1436,7 +1448,8 @@ async function openPick() {
     pLay.photo = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg', { maxZoom: 18, attribution: at });
     setLayer(lsGet('pickLayer') === 'photo' ? 'photo' : 'map');
     pmap.on('click', e => mapTap(e));
-    pmap.on('zoomend', () => pickMap.classList.toggle('z12', pmap.getZoom() >= 12));
+    let zPrev = pmap.getZoom();
+    pmap.on('zoomend', () => { const z = pmap.getZoom(); pickMap.classList.toggle('z12', z >= 12); if ((z >= KID_Z) !== (zPrev >= KID_Z)) drawPins(); zPrev = z; });
   } else pmap.setView([spot.lat, spot.lon], Math.max(pmap.getZoom(), 11));
   pickMap.classList.toggle('z12', pmap.getZoom() >= 12);
   setTimeout(() => pmap.invalidateSize(), 60);
@@ -1508,16 +1521,36 @@ function drawPins() {
   for (const m of pmk) m.remove(); pmk = [];
   const w = windNow(spot);
   pickHint.textContent = !DEM ? (DEM === false ? '地形のデータを読めなかったので、風裏の色は出せません' : '地形を読み込み中…')
-    : w ? `いまの風（${spot.name}の予報）：${dir16(w.wd)} ${fx(w.ws)}m/s で色分け。拡大すると漁港の名前が出ます。漁港は点の近くを押せば選べます。漁港以外の場所（磯やサーフ）は、拡大してから押してください`
+    : w ? `いまの風（${spot.name}の予報）：${dir16(w.wd)} ${fx(w.ws)}m/s で色分け。拡大すると名前と、自分で保存した場所（◆）が出ます。漁港は点の近くを押せば選べます。磯やサーフは押した所に点が置かれます`
     : '風の予報を読み込み中…（色は予報が届いてから）';
+  // 親＝ネットの情報（漁港・最初からある場所）、子＝自分で登録した場所。子は一番近い親につく。
+  // 引きの縮尺では親だけ出して、子の数を親の名前に添える。寄る（14以上）と子がひし形で出て、親へ点線でつながる
+  const near = pmap.getZoom() >= KID_Z, kids = new Map();
+  for (const c of SPOTS) if (isKid(c)) { const pa = nearestSpot(c.lat, c.lon); kids.set(pa, [...(kids.get(pa) || []), c]); }
   for (const s of SPOTS) {
     const L0 = w ? leeW(s, w) : null, col = L0 && !L0.out ? LCOL[L0.lvl] : '#8aa0ab';
+    if (isKid(s)) {
+      if (!near && s !== spot) continue;
+      const pa = nearestSpot(s.lat, s.lon);
+      if (near) pmk.push(L.polyline([[s.lat, s.lon], [pa.lat, pa.lon]], { color: '#3fb8d9', weight: 1.5, opacity: .7, dashArray: '4 4', interactive: false }).addTo(pmap));
+      const sz = isFav(s) ? 18 : 15;
+      const m = L.marker([s.lat, s.lon], { icon: L.divIcon({ className: '', html: `<div class="kid${s === spot ? ' cur' : ''}${isFav(s) ? ' fv' : ''}" style="width:${sz}px;height:${sz}px;background:${col}"></div>`, iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2] }) })
+        .addTo(pmap).bindTooltip((isFav(s) ? '★' : '') + s.name, { permanent: true, direction: 'right', offset: [8, 0], className: 'pkt kidt' });
+      m.on('click', e => { L.DomEvent.stop(e); if (pmove && pmove.s !== s) endMove(); pickSel = s; if (ptmp) { ptmp.remove(); ptmp = null; } drawPickInfo(); });
+      pmk.push(m); continue;
+    }
+    const nk = (kids.get(s) || []).length;
+    if (nk) pmk.push(L.circleMarker([s.lat, s.lon], { radius: (isFav(s) ? 10 : 8) + 5, color: '#3fb8d9', weight: 2, dashArray: '3 3', fill: false, interactive: false }).addTo(pmap));
     const m = L.circleMarker([s.lat, s.lon], { radius: isFav(s) ? 10 : 8, color: s === spot ? '#ffffff' : isFav(s) ? '#ffe08a' : '#081219', weight: s === spot ? 3 : 2, fillColor: col, fillOpacity: 1 })
-      .addTo(pmap).bindTooltip((isFav(s) ? '★' : '') + s.name, { permanent: true, direction: 'right', offset: [6, 0], className: 'pkt' });
+      .addTo(pmap).bindTooltip((isFav(s) ? '★' : '') + s.name + (nk && !near ? ` ◆${nk}` : ''), { permanent: true, direction: 'right', offset: [nk ? 11 : 6, 0], className: 'pkt' });
     m.on('click', e => { L.DomEvent.stop(e); if (pmove && pmove.s !== s) endMove(); pickSel = s; if (ptmp) { ptmp.remove(); ptmp = null; } drawPickInfo(); });
     pmk.push(m);
   }
 }
+const KID_Z = 14;
+const isKid = s => !!(s.pin || s.view);
+// 押して選べる点：寄っていないときは子を選ばない（見えていないので）
+function tapTargets() { const near = pmap.getZoom() >= KID_Z; return SPOTS.filter(s => !isKid(s) || near || s === spot); }
 function nearestSpot(lat, lon) { return SPOTS.filter(s => !s.pin && !s.view).map(s => [s, (s.lat - lat) ** 2 + ((s.lon - lon) * 0.78) ** 2]).sort((a, b) => a[1] - b[1])[0][0]; }
 // 地図を押したとき：近くの漁港（指の幅くらい＝32px以内）を優先して選ぶ。漁港から離れた場所は、縮尺が粗いとずれるので先に拡大する
 function mapTap(e) {
@@ -1525,7 +1558,7 @@ function mapTap(e) {
   if (pmove) return; // 位置を直している間は、地図を押しても選び直さない（点を動かす）
   // 寄っているとき（16以上）は点に直接当てたときだけ漁港を選ぶ。漁港のすぐそばの岸壁も地点にできるように
   let near = null, nd = pmap.getZoom() >= 16 ? 0 : 32;
-  for (const s of SPOTS) { const q = pmap.latLngToContainerPoint([s.lat, s.lon]), d = Math.hypot(q.x - p.x, q.y - p.y); if (d < nd) { nd = d; near = s; } }
+  for (const s of tapTargets()) { const q = pmap.latLngToContainerPoint([s.lat, s.lon]), d = Math.hypot(q.x - p.x, q.y - p.y); if (d < nd) { nd = d; near = s; } }
   if (near) { endMove(); pickSel = near; if (ptmp) { ptmp.remove(); ptmp = null; } drawPickInfo(); return; }
   pickAt(e.latlng.lat, e.latlng.lng);
   // 縮尺が粗いと押した場所がずれるので、そこへ寄せる。ずれていたら点を動かせばいい
