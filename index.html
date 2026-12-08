@@ -55,6 +55,17 @@ a{color:var(--sea)}
 .pkbar{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.pkbar button{min-height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font-size:13px;cursor:pointer}.pkbar button.on{background:var(--sea);border-color:var(--sea);color:#04202b;font-weight:700}.pkbar .sp{flex:1}
 #qrBox{text-align:center;margin-top:10px}#qrBox img{background:#fff;padding:10px;border-radius:12px;max-width:100%;image-rendering:pixelated}
 @media (min-width:900px){.sh.pk{max-width:min(1500px,96vw);width:96vw}#pickMap{height:76vh}#pickSheet{align-items:center}.pkcols{display:grid;grid-template-columns:1fr 380px;gap:14px}#pickInfo{max-height:80vh;overflow:auto}}
+.bar .ib{flex:none}.bar h1{min-width:0}
+@media (max-width:420px){.bar{gap:6px}.bar .ib{width:38px;height:38px}.bar h1{font-size:16px}.bar h1 .ver{display:block;margin-left:0}}
+.rcs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.rcs::-webkit-scrollbar{display:none}
+.rcs button{flex:none;border:1px solid var(--line);background:var(--card2);color:var(--sub);border-radius:999px;padding:5px 12px;min-height:36px;font-size:13px;cursor:pointer}
+.rcs button.on{background:var(--sea);border-color:var(--sea);color:#04202b;font-weight:700}
+.rcr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.rcr .n{flex:none;width:22px;text-align:right;color:var(--sub);font-size:12px}
+.rcr .lv{flex:none}
+.rcr b{flex:1;font-weight:400;font-size:15px}.rcr b small{display:block;font-size:12px;color:var(--sub)}
+.rcr .w{flex:none;text-align:right;font-size:13px;color:var(--sub)}.rcr .w em{display:block;font-style:normal;font-size:15px;color:var(--ink)}
+#recoMsg{font-size:13px;color:var(--sub);margin:10px 0 0}
 .pkh{font-size:12px;color:var(--sub);margin:2px 0 0}
 .pkleg{display:flex;gap:10px;font-size:12px;color:var(--sub);margin-top:6px;flex-wrap:wrap}.pkleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 #pickInfo{margin-top:10px}
@@ -79,6 +90,7 @@ a{color:var(--sea)}
 <header class="top">
 <div class="bar">
 <h1>宮城 釣り天気<span class="ver" id="ver"></span></h1>
+<button class="ib" id="recoBtn" aria-label="風でおすすめの釣り場"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/></svg></button>
 <button class="ib" id="pickBtn" aria-label="地図から釣り場を選ぶ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button>
 <button class="ib" id="recBtn" aria-label="釣果を記録"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12c3-4.5 7-6 11-6 3 0 5.5 2.5 7 6-1.5 3.5-4 6-7 6-4 0-8-1.5-11-6z"/><path d="M3 12l-1-3M3 12l-1 3"/><circle cx="16.5" cy="10.5" r=".8" fill="currentColor"/></svg></button>
 <button class="ib" id="zmBtn" aria-label="表示の倍率"><b style="font-size:15px;letter-spacing:-.5px">Aa</b></button>
@@ -394,6 +406,17 @@ html{scroll-padding-top:150px}
 <div class="shb"><button type="button" id="ordReset">最初の並び（★が先、北から南）に戻す</button><button type="button" class="pri" id="ordDone">閉じる</button></div>
 </div>
 </div>
+<div class="sheet" id="recoSheet" hidden>
+<div class="sh" role="dialog" aria-label="風でおすすめ">
+<h3>風でおすすめ<button class="ib" id="recoClose" aria-label="閉じる">✕</button></h3>
+<div class="rcs" id="recoDays"></div>
+<div class="rcs" id="recoTimes"></div>
+<div class="rcs" id="recoAreas"></div>
+<p id="recoMsg"></p>
+<div id="recoList"></div>
+<div class="shb"><button type="button" id="recoMore" hidden>全部見る</button><button type="button" class="pri" id="recoDone">閉じる</button></div>
+</div>
+</div>
 <div class="sheet" id="recSheet" hidden>
 <div class="sh rf" role="dialog" aria-label="釣果の記録">
 <h3>釣果の記録<button class="ib" id="recClose" aria-label="閉じる">✕</button></h3>
@@ -403,7 +426,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/8 3:40';
+const APP_VER = '12/8 21:30';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1004,6 +1027,115 @@ ordReset.addEventListener('click', () => { delete ORDER[ordArea]; saveOrder(); d
 for (const el of [ordClose, ordDone]) el.addEventListener('click', () => { ordSheet.hidden = true; });
 ordSheet.addEventListener('click', e => { if (e.target === ordSheet) ordSheet.hidden = true; });
 kidtabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSpot(SPOTS.find(s => s.id === b.dataset.id)); });
+
+// ===== 風でおすすめ（全部の浜の風を一度に取り、風裏の判定と風の強さで並べる） =====
+// 1時間ごとに ◎=風が弱い（どこでも）か風裏／△=半分の陰か、陰なしでも風が「注意」まで／×=それ以外。◎を2点・△を1点で数えて多い順
+const RECO_T = [['朝', 4, 9], ['日中', 9, 15], ['夕', 15, 19], ['一日', 4, 19]];
+let reco = { t: 3, a: '全部', d: 0, all: false };
+try { Object.assign(reco, JSON.parse(localStorage.getItem('reco') || '{}')); reco.d = 0; reco.all = false; } catch (e) {}
+const saveReco = () => { try { localStorage.setItem('reco', JSON.stringify({ t: reco.t, a: reco.a })); } catch (e) {} };
+let wxAll = null, wxAllT = 0, wxAllBusy = null, wxAllErr = false;
+const recoMids = () => SPOTS.filter(s => !(s.pin || s.view));
+try { const c = JSON.parse(localStorage.getItem('wxAll') || 'null'); if (c && c.v) { wxAll = c.v; wxAllT = c.t; } } catch (e) {}
+async function loadWxAll() {
+  if (wxAll && Date.now() - wxAllT < H && !wxAllErr) return;
+  if (wxAllBusy) return wxAllBusy;
+  wxAllBusy = (async () => {
+    const ms = recoMids();
+    const q = `latitude=${ms.map(s => s.lat.toFixed(4)).join(',')}&longitude=${ms.map(s => s.lon.toFixed(4)).join(',')}&timezone=Asia%2FTokyo&forecast_days=${DAYS}&wind_speed_unit=ms`;
+    try {
+      const j = await getJSON(`https://api.open-meteo.com/v1/forecast?${q}&models=jma_seamless,ecmwf_ifs,gfs_seamless&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m`);
+      const arr = Array.isArray(j) ? j : [j], v = {};
+      ms.forEach((s, i) => {
+        const h = arr[i] && arr[i].hourly; if (!h || !h.time) return;
+        const ws = pick(h, 'wind_speed_10m', 'jma_seamless'), wd = pick(h, 'wind_direction_10m', 'jma_seamless');
+        const ew = h.wind_speed_10m_ecmwf_ifs || [], eg = h.wind_gusts_10m_ecmwf_ifs || [], fw = h.wind_speed_10m_gfs_seamless || [], fg = h.wind_gusts_10m_gfs_seamless || [];
+        const o = { t0: h.time[0], ws: [], wd: [], g: [] };
+        h.time.forEach((t, k) => {
+          const w = ws[k]; o.ws.push(num(w) ? Math.round(w * 10) / 10 : null); o.wd.push(num(wd[k]) ? Math.round(wd[k]) : null);
+          const [mw, mg] = num(eg[k]) ? [ew[k], eg[k]] : [fw[k], fg[k]];
+          o.g.push(num(w) && num(mg) ? Math.round(w * Math.min(GF_MAX, Math.max(GF_MIN, num(mw) && mw >= 0.5 ? mg / mw : 1.5)) * 10) / 10 : null);
+        });
+        v[s.id] = o;
+      });
+      wxAll = v; wxAllT = Date.now(); wxAllErr = false;
+      try { localStorage.setItem('wxAll', JSON.stringify({ t: wxAllT, v })); } catch (e) {}
+    } catch (e) { wxAllErr = true; }
+    wxAllBusy = null;
+  })();
+  return wxAllBusy;
+}
+// その浜（自分の場所は一番近い浜）の、ある日ある時の風
+function wxAt(s, d, h) {
+  const src = (s.pin || s.view) ? nearestSpot(s.lat, s.lon) : s, o = wxAll && wxAll[src.id]; if (!o) return null;
+  const k = Math.round((Date.parse(`${d}T${String(h).padStart(2, '0')}:00:00+09:00`) - Date.parse(o.t0 + ':00+09:00')) / H);
+  return k >= 0 && k < o.ws.length && num(o.ws[k]) ? { ws: o.ws[k], wd: o.wd[k], g: o.g[k] } : null;
+}
+function recoLv(s, r) {
+  const t = cfg.th, g = num(r.g) ? r.g : r.ws;
+  const W = leeW(s, r);
+  if (r.ws < t.ws0 && g < t.g0 && !(W && W.warn && W.warn.length)) return { e: 0, calm: true, W };
+  if (!W || W.out) return { e: r.ws < t.ws1 && g < t.g1 ? 1 : 2, W };
+  return { e: W.lvl === 2 && r.ws < t.ws1 && g < t.g1 ? 1 : W.lvl, W };
+}
+function recoRank() {
+  const d = dates()[reco.d], [, h0, h1] = RECO_T[reco.t];
+  let list = SPOTS.filter(s => !s.view);
+  if (reco.a === '★') list = list.filter(isFav);
+  else if (reco.a !== '全部') list = list.filter(s => ((s.pin) ? nearestSpot(s.lat, s.lon).area : s.area) === reco.a);
+  const out = [];
+  for (const s of list) {
+    const hs = []; let sc = 0, sum = 0, mx = 0, calm = 0; const warn = new Set(), dirs = [];
+    for (let h = h0; h < h1; h++) {
+      const r = wxAt(s, d, h); if (!r) continue;
+      const L = recoLv(s, r); hs.push([h, L.e]); sc += 2 - L.e; sum += r.ws; mx = Math.max(mx, r.ws); if (L.calm) calm++;
+      if (L.W && L.W.warn) L.W.warn.forEach(w => warn.add(w)); if (num(r.wd)) dirs.push([r.ws, r.wd]);
+    }
+    if (!hs.length) continue;
+    out.push({ s, hs, sc: sc / (hs.length * 2), mean: sum / hs.length, mx, calm: calm === hs.length, warn: [...warn], dir: vecDir(dirs) });
+  }
+  return out.sort((a, b) => b.sc - a.sc || a.mean - b.mean);
+}
+function drawReco() {
+  const ds = dates();
+  recoDays.innerHTML = ds.map((d, i) => { const w = jst(day0(d)).getUTCDay(); return `<button data-d="${i}" class="${i === reco.d ? 'on' : ''}">${i === 0 ? '今日' : i === 1 ? '明日' : WD[w]} ${Number(d.slice(5, 7))}/${Number(d.slice(8))}</button>`; }).join('');
+  recoTimes.innerHTML = RECO_T.map(([n, a, b], i) => `<button data-t="${i}" class="${i === reco.t ? 'on' : ''}">${n} ${a}〜${b}時</button>`).join('');
+  recoAreas.innerHTML = ['全部', '★', ...AREAS].map(a => `<button data-a="${a}" class="${a === reco.a ? 'on' : ''}">${a === '★' ? '★だけ' : a}</button>`).join('');
+  if (!wxAll) { recoMsg.textContent = wxAllErr ? '風の予報を取れませんでした。電波を確かめて開き直してください' : '全部の浜の風を読み込み中…'; recoList.innerHTML = ''; recoMore.hidden = true; return; }
+  if (!DEM) { recoMsg.textContent = DEM === false ? '地形のデータを読めないので、風裏を判定できません' : '地形を読み込み中…'; recoList.innerHTML = ''; recoMore.hidden = true; return; }
+  const R = recoRank();
+  const old = Date.now() - wxAllT > H ? `（${Number(ymd(wxAllT).slice(5, 7))}/${Number(ymd(wxAllT).slice(8))} ${hm(wxAllT)}の予報）` : '';
+  if (!R.length) { recoMsg.textContent = 'この日の予報がまだありません' + old; recoList.innerHTML = ''; recoMore.hidden = true; return; }
+  const calm = R.filter(x => x.calm).length;
+  recoMsg.textContent = (calm === R.length ? 'どこも風が弱め。風で選ぶ必要はなさそう' : calm >= R.length * 0.6 ? `${calm}か所は風が弱め` : '') + old;
+  const n = reco.all ? R.length : Math.min(10, R.length);
+  recoList.innerHTML = R.slice(0, n).map((x, i) => {
+    const best = Math.min(...x.hs.map(y => y[1])), hrs = x.hs.filter(y => y[1] === best).map(y => y[0]);
+    const kid = !!x.s.pin, par = kid ? nearestSpot(x.s.lat, x.s.lon) : null;
+    const tip = x.warn.length ? `<sup>巻</sup>` : '';
+    return `<button class="rcr" data-id="${esc(x.s.id)}" title="${esc(x.warn.join('・'))}"><span class="n">${i + 1}</span><span class="lv bg${best}">${LV[best]}${tip}</span><b>${kid ? '◆' : ''}${isFav(x.s) ? '★' : ''}${esc(x.s.name)}<small>${esc(kid ? par.area + '・' + par.name : x.s.area)}　${LV[best]} ${ranges(hrs)}${x.calm ? '（風弱め）' : ''}</small></b><span class="w"><em>${x.mx.toFixed(0)}m/s</em>${dir16(x.dir)}</span></button>`;
+  }).join('');
+  recoMore.hidden = reco.all || R.length <= 10;
+  recoMore.textContent = `全部見る（${R.length}か所）`;
+}
+async function openReco() {
+  reco.d = dayIdx; reco.all = false; drawReco(); recoSheet.hidden = false;
+  if (DEM === null) loadDem().then(drawReco);
+  await loadWxAll(); drawReco();
+}
+recoBtn.addEventListener('click', openReco);
+recoSheet.addEventListener('click', e => {
+  if (e.target === recoSheet) { recoSheet.hidden = true; return; }
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.d) reco.d = +b.dataset.d;
+  else if (b.dataset.t) { reco.t = +b.dataset.t; saveReco(); }
+  else if (b.dataset.a) { reco.a = b.dataset.a; reco.all = false; saveReco(); }
+  else if (b.dataset.id) { const s = SPOTS.find(x => x.id === b.dataset.id); recoSheet.hidden = true; dayIdx = reco.d; setSpot(s); return; }
+  else if (b === recoMore) reco.all = true;
+  else if (b === recoClose || b === recoDone) { recoSheet.hidden = true; return; }
+  else return;
+  drawReco();
+});
 function daySummary(d) {
   const rows = (dayRows(d) || []).filter(([h]) => h >= 4 && h <= 19);
   if (!rows.length) return null;
