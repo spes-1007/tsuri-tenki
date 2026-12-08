@@ -435,7 +435,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/8 23:30';
+const APP_VER = '12/8 23:40';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1708,7 +1708,7 @@ async function loadAir(sp) {
 // 浜の近く（e^(−距離/1.5km)）に届く真水と、外の海との入れ替わり（囲まれているほど少ない）の割合で薄まるとする
 //   沢の流れる量 = 集水域 ×（ふだんの水 0.025m³/s/km² ＋ 雨：降った量の6割を2日かけて流す）
 //   北上川・旧北上川は洪水予報の流れる量（e^(−距離/3km)）
-//   入れ替わり = 10 + 190 ×（1 − 囲まれ具合）²（m³/s）。囲まれ具合は24方向のうち4km以内に陸がある割合
+//   入れ替わり = 10 + 190 ×（1 − 囲まれ具合）²（m³/s）。囲まれ具合は24方向のうち2km以内に陸がある割合
 //   表面の塩分 = 33.5 ×（1 − 真水 ÷（真水 ＋ 入れ替わり））。1日で6割ずつ近づく。底は表面の薄まりの3割だけ
 const SAL_OFF = 33.5;
 let KAWA = null;
@@ -1718,16 +1718,15 @@ function enclosure(sp) {
   if (!DEM) return 0.5;
   const k = sp.lat.toFixed(4) + ',' + sp.lon.toFixed(4); if (k in enclCache) return enclCache[k];
   const cl = Math.cos(sp.lat * Math.PI / 180); let n = 0;
-  for (let a = 0; a < 360; a += 15) { for (let d = 60; d <= 4000; d += 60) { const h = demAt(sp.lat + d * Math.cos(a * Math.PI / 180) / 111320, sp.lon + d * Math.sin(a * Math.PI / 180) / (111320 * cl)); if (h != null && h > 0) { n++; break; } } }
+  for (let a = 0; a < 360; a += 15) { for (let d = 60; d <= 2000; d += 60) { const h = demAt(sp.lat + d * Math.cos(a * Math.PI / 180) / 111320, sp.lon + d * Math.sin(a * Math.PI / 180) / (111320 * cl)); if (h != null && h > 0) { n++; break; } } }
   return (enclCache[k] = n / 24);
 }
 function saltRun(sp) {
   const A = air[sp.id]; if (!A || !KAWA) return null;
   const e = enclosure(sp), qx = 10 + 190 * (1 - e) ** 2;
   // 間に陸がはさまる（まっすぐ結んだ線の2割以上が陸）出口は、海を回り込むので届きにくい（10分の1）
-  const landFrac = (la, lo) => { if (!DEM) return 0; let n = 0, m = 0; for (let k = 1; k < 20; k++) { const h = demAt(sp.lat + (la - sp.lat) * k / 20, sp.lon + (lo - sp.lon) * k / 20); if (h != null) { m++; if (h > 0) n++; } } return m ? n / m : 0; };
-  const near = KAWA.map(([la, lo, km2]) => { const d = kmOf(sp, { lat: la, lon: lo }); return { km2, w: d > 4.5 ? 0 : Math.exp(-d / 1.5) * (landFrac(la, lo) > 0.2 ? 0.1 : 1) }; }).filter(o => o.w > 0.02);
-  const R = riverOf(sp), Rq = river && river[R.r.name], rw = Math.exp(-R.d / 3);
+  const near = KAWA.map(([la, lo, km2]) => { const d = kmOf(sp, { lat: la, lon: lo }); return { km2, w: d > 4.5 ? 0 : Math.exp(-d / 1.5) * (landBetween(sp, la, lo) > 0.2 ? 0.1 : 1) }; }).filter(o => o.w > 0.02);
+  const R = riverOf(sp), Rq = river && river[R.r.name], rw = riverW(sp, R);
   const out = {}; let res = 0, S = null;
   for (const d of Object.keys(A.days).sort()) {
     const P = num(A.days[d].pr) ? A.days[d].pr : 0;
@@ -1746,6 +1745,7 @@ function saltRun(sp) {
 // 川の流れる量は Open-Meteo の洪水予報（GloFAS、約5kmの網目・1日ごと）。川の網目の上の点を選んである
 // 川の水温は測ったデータがないので、気温を5日ならしたもの（0.5℃より下げない）とする
 // 河口から d km の所は、1日に k = (流れる量 ÷ 150) × e^(−d/3) の割合で川の水に入れ替わる、として足元の計算に入れる（数字は目安）
+// 12kmより遠いか、間に陸がはさまる（雄勝湾と追波湾など）ときは20分の1
 const RIVERS = [
   { name: '北上川', q: [38.575, 141.375], mouth: [38.572, 141.462] },
   { name: '旧北上川', q: [38.425, 141.275], mouth: [38.4135, 141.3075] },
@@ -1762,6 +1762,14 @@ async function loadRiver() {
     river = v; try { localStorage.setItem('river', JSON.stringify({ t: Date.now(), v })); } catch (e) {}
   } catch (e) { river = false; }
 }
+// 2点をまっすぐ結んだ線のうち陸の割合（2割以上なら、海を回り込まないと届かない）
+function landBetween(a, la, lo) {
+  if (!DEM) return 0; let n = 0, m = 0;
+  for (let k = 1; k < 30; k++) { const h = demAt(a.lat + (la - a.lat) * k / 30, a.lon + (lo - a.lon) * k / 30); if (h != null) { m++; if (h > 0) n++; } }
+  return m ? n / m : 0;
+}
+// 川が届く割合：e^(−距離/3km)。12kmより遠いか、間に陸がはさまると20分の1
+const riverW = (sp, R) => R.d > 12 ? 0 : Math.exp(-R.d / 3) * (landBetween(sp, R.r.mouth[0], R.r.mouth[1]) > 0.2 ? 0.05 : 1);
 // いちばん効いている川（河口までの距離つき）
 function riverOf(sp) {
   return RIVERS.map(r => ({ r, d: kmOf(sp, { lat: r.mouth[0], lon: r.mouth[1] }) })).sort((a, b) => a.d - b.d)[0];
@@ -1781,7 +1789,7 @@ function footRun(sp) {
   const A = air[sp.id], st = spotWs(sp), b = sstBias(st, ymd(Date.now()));
   if (!A || !b) return null;
   const f = footOf(sp), ds = Object.keys(A.days).sort(), out = {};
-  const R = riverOf(sp), Rq = river && river[R.r.name], near = Math.exp(-R.d / RIV_L);
+  const R = riverOf(sp), Rq = river && river[R.r.name], near = riverW(sp, R);
   let tw = null, tr = null;
   for (const d of ds) {
     const x = A.days[d]; if (!['ta', 'u', 'rh', 'cc', 'sw'].every(k => num(x[k]))) { tw = null; continue; }
