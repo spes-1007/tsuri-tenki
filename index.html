@@ -435,7 +435,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/8 23:50';
+const APP_VER = '12/8 23:55';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1737,7 +1737,7 @@ function saltRun(sp) {
     const qb = Rq && num(Rq[d]) ? Rq[d] * rw : 0; qf += qb;
     const eq = SAL_OFF * (1 - qf / (qf + qx));
     S = S == null ? eq : S + (eq - S) * 0.6;
-    out[d] = { s: S, sb: SAL_OFF - (SAL_OFF - S) * 0.3, qf, qb, big: qb > (top ? top.v : 0) ? R.r.name : null, e };
+    out[d] = { s: S, sb: SAL_OFF - (SAL_OFF - S) * 0.3, qf, qb, big: qb >= 1 && qb > (top ? top.v : 0) ? R.r.name : null, e };
   }
   return out;
 }
