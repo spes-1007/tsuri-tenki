@@ -435,7 +435,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/8 23:40';
+const APP_VER = '12/8 23:50';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1745,7 +1745,7 @@ function saltRun(sp) {
 // 川の流れる量は Open-Meteo の洪水予報（GloFAS、約5kmの網目・1日ごと）。川の網目の上の点を選んである
 // 川の水温は測ったデータがないので、気温を5日ならしたもの（0.5℃より下げない）とする
 // 河口から d km の所は、1日に k = (流れる量 ÷ 150) × e^(−d/3) の割合で川の水に入れ替わる、として足元の計算に入れる（数字は目安）
-// 12kmより遠いか、間に陸がはさまる（雄勝湾と追波湾など）ときは20分の1
+// 12kmより遠いと0、間に陸がはさまる（雄勝湾と追波湾など）ときは50分の1
 const RIVERS = [
   { name: '北上川', q: [38.575, 141.375], mouth: [38.572, 141.462] },
   { name: '旧北上川', q: [38.425, 141.275], mouth: [38.4135, 141.3075] },
@@ -1765,11 +1765,11 @@ async function loadRiver() {
 // 2点をまっすぐ結んだ線のうち陸の割合（2割以上なら、海を回り込まないと届かない）
 function landBetween(a, la, lo) {
   if (!DEM) return 0; let n = 0, m = 0;
-  for (let k = 1; k < 30; k++) { const h = demAt(a.lat + (la - a.lat) * k / 30, a.lon + (lo - a.lon) * k / 30); if (h != null) { m++; if (h > 0) n++; } }
+  for (let k = 3; k < 27; k++) { const h = demAt(a.lat + (la - a.lat) * k / 30, a.lon + (lo - a.lon) * k / 30); if (h != null) { m++; if (h > 0) n++; } }
   return m ? n / m : 0;
 }
-// 川が届く割合：e^(−距離/3km)。12kmより遠いか、間に陸がはさまると20分の1
-const riverW = (sp, R) => R.d > 12 ? 0 : Math.exp(-R.d / 3) * (landBetween(sp, R.r.mouth[0], R.r.mouth[1]) > 0.2 ? 0.05 : 1);
+// 川が届く割合：e^(−距離/3km)。12kmより遠いと0、間に陸がはさまると50分の1（河口から1.5km以内は河口の岸で線が陸にかかるので見ない）
+const riverW = (sp, R) => R.d > 12 ? 0 : Math.exp(-R.d / 3) * (R.d > 1.5 && landBetween(sp, R.r.mouth[0], R.r.mouth[1]) > 0.2 ? 0.02 : 1);
 // いちばん効いている川（河口までの距離つき）
 function riverOf(sp) {
   return RIVERS.map(r => ({ r, d: kmOf(sp, { lat: r.mouth[0], lon: r.mouth[1] }) })).sort((a, b) => a.d - b.d)[0];
