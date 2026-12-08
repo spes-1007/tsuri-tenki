@@ -1,0 +1,32 @@
+# 深さごとの水温（HYCOM）を取ってきて data/sou.json に貯める係
+name: 深さごとの水温を取る
+on:
+  schedule:
+    # 日本時間 6:20（HYCOM の新しい予報が出たあと）
+    - cron: '20 21 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/sou.py', '.github/workflows/sou.yml']
+permissions:
+  contents: write
+concurrency:
+  group: sou
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: 深さごとの水温を読み取る
+        run: python3 scripts/sou.py
+      - name: 変わっていたら保存する
+        run: |
+          git config user.name "suion-bot"
+          git config user.email "suion-bot@users.noreply.github.com"
+          git add data/sou.json
+          if git diff --cached --quiet; then echo "変化なし"; exit 0; fi
+          git commit -m "深さごとの水温を更新"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin main && exit 0; sleep 5; done
+          exit 1
