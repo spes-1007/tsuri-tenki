@@ -1,0 +1,111 @@
+# 衛星（Sentinel-2、10m）の色から浅場の水深の手がかりを出す（Stumpf の色の比）
+#   比 = ln(1000×青) ÷ ln(1000×緑)。浅いほど青が残りにくく緑が残る → 比が小さい…という関係を、何枚も重ねて真ん中の値をとる
+#   海面のぎらつきは近赤外（B08）で引く（Hedley の方法）。雲・陸・波の白いところは SCL と近赤外ではずす
+# 出すもの（data/）:
+#   sdb_ratio.png … 比を 0〜255 にした白黒（0=データなし）。地図の網目は Webメルカトル（EPSG:3857）
+#   sdb_ratio.json … 範囲（緯度経度）と比の目盛り、使った写真の一覧
+# 水深(m) への直しは、あとで測った水深（ICESat-2 や自分の記録、海底の地図の線）で合わせる
+import json, os, sys, math, datetime, urllib.request
+import numpy as np
+import rasterio
+from rasterio.warp import reproject, Resampling, transform_bounds
+from rasterio.windows import from_bounds
+from PIL import Image
+
+HERE = os.path.dirname(__file__)
+OUTD = os.path.join(HERE, '..', 'data')
+BBOX = [141.12, 38.22, 141.64, 38.64]
+RES = 15.0                      # 出す網目（m、メルカトル上）。38.4°では実際は約12m
+MAXSCENES = 10
+
+def search():
+    body = json.dumps({'collections': ['sentinel-2-l2a'], 'bbox': BBOX, 'datetime': '2023-01-01T00:00:00Z/2027-01-01T00:00:00Z',
+                       'query': {'eo:cloud_cover': {'lt': 3}}, 'limit': 100}).encode()
+    req = urllib.request.Request('https://earth-search.aws.element84.com/v1/search', data=body,
+                                 headers={'Content-Type': 'application/json', 'User-Agent': 'tsuri-tenki'})
+    fs = json.load(urllib.request.urlopen(req, timeout=120)).get('features', [])
+    # 冬〜春（11〜4月）は海が澄みやすいので先に、雲の少ない順
+    def key(f):
+        m = int(f['properties']['datetime'][5:7])
+        return (0 if m in (11, 12, 1, 2, 3, 4) else 1, f['properties'].get('eo:cloud_cover', 9))
+    fs.sort(key=key)
+    seen, out = set(), []
+    for f in fs:
+        d = f['properties']['datetime'][:10]
+        if d in seen:
+            continue
+        seen.add(d)
+        out.append(f)
+        if len(out) >= MAXSCENES:
+            break
+    return out
+
+# 出す網目（EPSG:3857）
+def grid():
+    from rasterio.transform import from_origin
+    x0, y0, x1, y1 = transform_bounds('EPSG:4326', 'EPSG:3857', *BBOX)
+    w, h = int((x1 - x0) / RES), int((y1 - y0) / RES)
+    return from_origin(x0, y1, RES, RES), w, h, (x0, y0, x1, y1)
+
+def read_band(href, tr, w, h, resamp=Resampling.bilinear):
+    with rasterio.open(href) as src:
+        b = transform_bounds('EPSG:3857', src.crs, *GB)
+        win = from_bounds(*b, transform=src.transform).round_offsets().round_lengths()
+        arr = src.read(1, window=win, boundless=True, fill_value=0).astype(np.float32)
+        wtr = src.window_transform(win)
+        dst = np.zeros((h, w), np.float32)
+        reproject(arr, dst, src_transform=wtr, src_crs=src.crs, dst_transform=tr, dst_crs='EPSG:3857', resampling=resamp, src_nodata=0, dst_nodata=0)
+        return dst
+
+TR, W, H, GB = grid()
+scenes = search()
+print('写真', [s['properties']['datetime'][:10] for s in scenes], W, H, flush=True)
+ratios, used = [], []
+for f in scenes:
+    a = f['assets']
+    try:
+        blue = read_band(a['blue']['href'], TR, W, H)
+        green = read_band(a['green']['href'], TR, W, H)
+        nir = read_band(a['nir']['href'], TR, W, H)
+        scl = read_band(a['scl']['href'], TR, W, H, Resampling.nearest)
+    except Exception as e:
+        print('読めない', f['id'], e, flush=True)
+        continue
+    # L2A は 10000 で割ると反射率（2022年以降は +1000 のずらしがある）
+    off = 1000.0 if f['properties']['datetime'][:10] >= '2022-01-25' else 0.0
+    B, G, N = [(x - off) / 10000.0 for x in (blue, green, nir)]
+    water = (scl == 6) & (N < 0.08) & (B > 0) & (G > 0)
+    if water.sum() < 1000:
+        print('水が少ない', f['id'], flush=True)
+        continue
+    # ぎらつき取り（Hedley）：深い所（近赤外が少しある所）で 青・緑 と 近赤外 の傾きを出して引く
+    dz = water & (N > np.percentile(N[water], 5))
+    nmin = np.percentile(N[water], 1)
+    for X in (B, G):
+        sl = np.polyfit(N[dz][:200000], X[dz][:200000], 1)[0] if dz.sum() > 100 else 0
+        X -= max(0.0, min(sl, 2.0)) * (N - nmin)
+    ok = water & (B > 0.0005) & (G > 0.0005)
+    r = np.full((H, W), np.nan, np.float32)
+    r[ok] = np.log(1000 * B[ok]) / np.log(1000 * G[ok])
+    ratios.append(r)
+    used.append({'id': f['id'], 'date': f['properties']['datetime'][:10], 'cloud': f['properties'].get('eo:cloud_cover'), 'water_px': int(ok.sum())})
+    print('使った', used[-1], flush=True)
+
+if not ratios:
+    print('使える写真がありませんでした'); sys.exit(0)
+stack = np.stack(ratios)
+med = np.nanmedian(stack, axis=0)
+cnt = np.sum(~np.isnan(stack), axis=0)
+med[cnt < max(2, len(ratios) // 3)] = np.nan
+v = med[~np.isnan(med)]
+lo, hi = float(np.percentile(v, 1)), float(np.percentile(v, 99))
+img = np.zeros((H, W), np.uint8)
+m = ~np.isnan(med)
+img[m] = np.clip(1 + (med[m] - lo) / (hi - lo) * 254, 1, 255).astype(np.uint8)
+Image.fromarray(img).save(os.path.join(OUTD, 'sdb_ratio.png'), optimize=True)
+w0, s0, e0, n0 = transform_bounds('EPSG:3857', 'EPSG:4326', *GB)
+json.dump({'bounds': [s0, w0, n0, e0], 'width': W, 'height': H, 'res_m_mercator': RES, 'ratio_lo': lo, 'ratio_hi': hi,
+           'scenes': used, 'made': datetime.datetime.utcnow().isoformat(timespec='minutes') + 'Z',
+           'note': '値 1〜255 = 比 lo〜hi の直線。0 = データなし。比が小さいほど浅い（目安）'},
+          open(os.path.join(OUTD, 'sdb_ratio.json'), 'w'), ensure_ascii=False, indent=1)
+print('できた', W, H, lo, hi, len(used), flush=True)
