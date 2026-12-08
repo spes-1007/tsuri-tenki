@@ -57,9 +57,12 @@ a{color:var(--sea)}
 @media (min-width:900px){.sh.pk{max-width:min(1500px,96vw);width:96vw}#pickMap{height:76vh}#pickSheet{align-items:center}.pkcols{display:grid;grid-template-columns:1fr 380px;gap:14px}#pickInfo{max-height:80vh;overflow:auto}}
 .bar .ib{flex:none}.bar h1{min-width:0}
 @media (max-width:420px){.bar{gap:6px}.bar .ib{width:38px;height:38px}.bar h1{font-size:16px}.bar h1 .ver{display:block;margin-left:0}}
-.rcs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px}.rcs::-webkit-scrollbar{display:none}
-.rcs button{flex:none;border:1px solid var(--line);background:var(--card2);color:var(--sub);border-radius:999px;padding:5px 12px;min-height:36px;font-size:13px;cursor:pointer}
-.rcs button.on{background:var(--sea);border-color:var(--sea);color:#04202b;font-weight:700}
+.rcs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;margin-top:8px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px}
+.rcs.r2{grid-auto-flow:row;grid-template-columns:repeat(4,1fr)}
+.rcs button{border:0;background:none;color:var(--sub);border-radius:9px;padding:4px 0;min-height:44px;font-size:14px;line-height:1.2;cursor:pointer;white-space:nowrap}
+.rcs button small{display:block;font-size:10px;color:var(--dim)}
+.rcs button .sat{color:#6cb4ff}.rcs button .sun{color:#ff7b72}
+.rcs button.on{background:var(--sea);color:#04202b;font-weight:700}.rcs button.on small,.rcs button.on span{color:#0b4357}
 .rcr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
 .rcr .n{flex:none;width:22px;text-align:right;color:var(--sub);font-size:12px}
 .rcr .lv{flex:none}
@@ -411,7 +414,7 @@ html{scroll-padding-top:150px}
 <h3>風でおすすめ<button class="ib" id="recoClose" aria-label="閉じる">✕</button></h3>
 <div class="rcs" id="recoDays"></div>
 <div class="rcs" id="recoTimes"></div>
-<div class="rcs" id="recoAreas"></div>
+<div class="rcs r2" id="recoAreas"></div>
 <p id="recoMsg"></p>
 <div id="recoList"></div>
 <div class="shb"><button type="button" id="recoMore" hidden>全部見る</button><button type="button" class="pri" id="recoDone">閉じる</button></div>
@@ -426,7 +429,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/8 21:45';
+const APP_VER = '12/8 21:50';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1096,11 +1099,16 @@ function recoRank() {
   }
   return out.sort((a, b) => b.sc - a.sc || a.mean - b.mean);
 }
+// 選ぶボタンは開いたときに一度だけ作る（押すたびに作り直すと、押した瞬間に動いて見えるため）
+function buildRecoSel() {
+  recoDays.innerHTML = dates().map((d, i) => { const w = jst(day0(d)).getUTCDay(); return `<button data-d="${i}"><span class="${w === 6 ? 'sat' : w === 0 ? 'sun' : ''}">${i === 0 ? '今日' : i === 1 ? '明日' : WD[w]}</span><small>${Number(d.slice(5, 7))}/${Number(d.slice(8))}</small></button>`; }).join('');
+  recoTimes.innerHTML = RECO_T.map(([n, a, b], i) => `<button data-t="${i}">${n}<small>${a}〜${b}時</small></button>`).join('');
+  recoAreas.innerHTML = ['全部', '★', ...AREAS].map(a => `<button data-a="${a}">${a === '★' ? '★だけ' : a}</button>`).join('');
+}
 function drawReco() {
-  const ds = dates();
-  recoDays.innerHTML = ds.map((d, i) => { const w = jst(day0(d)).getUTCDay(); return `<button data-d="${i}" class="${i === reco.d ? 'on' : ''}">${i === 0 ? '今日' : i === 1 ? '明日' : WD[w]} ${Number(d.slice(5, 7))}/${Number(d.slice(8))}</button>`; }).join('');
-  recoTimes.innerHTML = RECO_T.map(([n, a, b], i) => `<button data-t="${i}" class="${i === reco.t ? 'on' : ''}">${n} ${a}〜${b}時</button>`).join('');
-  recoAreas.innerHTML = ['全部', '★', ...AREAS].map(a => `<button data-a="${a}" class="${a === reco.a ? 'on' : ''}">${a === '★' ? '★だけ' : a}</button>`).join('');
+  recoDays.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.d === reco.d));
+  recoTimes.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.t === reco.t));
+  recoAreas.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.a === reco.a));
   if (!wxAll) { recoMsg.textContent = wxAllErr ? '風の予報を取れませんでした。電波を確かめて開き直してください' : '全部の浜の風を読み込み中…'; recoList.innerHTML = ''; recoMore.hidden = true; return; }
   if (!DEM) { recoMsg.textContent = DEM === false ? '地形のデータを読めないので、風裏を判定できません' : '地形を読み込み中…'; recoList.innerHTML = ''; recoMore.hidden = true; return; }
   const R = recoRank();
@@ -1121,7 +1129,7 @@ function drawReco() {
   recoMore.textContent = `全部見る（${R.length}か所）`;
 }
 async function openReco() {
-  reco.d = dayIdx; reco.all = false; drawReco(); recoSheet.hidden = false;
+  reco.d = dayIdx; reco.all = false; buildRecoSel(); drawReco(); recoSheet.hidden = false;
   if (DEM === null) loadDem().then(drawReco);
   await loadWxAll(); drawReco();
 }
