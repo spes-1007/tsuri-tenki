@@ -305,7 +305,7 @@ html{scroll-padding-top:150px}
 <h2>ほかの情報</h2>
 <div class="links" id="moreBtns"></div>
 </section>
-<p class="credit">出典：<a href="https://www.jma.go.jp/">気象庁</a>／<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>／<a href="https://open-meteo.com/">Open-Meteo.com</a>（CC BY 4.0）</p>
+<p class="credit">出典：<a href="https://www.jma.go.jp/">気象庁</a>／<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>／<a href="https://open-meteo.com/">Open-Meteo.com</a>（CC BY 4.0）／川の流れる量：<a href="https://www.globalfloods.eu/">GloFAS（Copernicus）</a></p>
 </main>
 
 <style>
@@ -430,7 +430,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/8 22:10';
+const APP_VER = '12/8 22:20';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1600,6 +1600,30 @@ async function loadAir(sp) {
   air[sp.id] = { days };
   try { localStorage.setItem(ck, JSON.stringify({ t: Date.now(), v: air[sp.id] })); } catch (e) {}
 }
+// ===== 川の水（12/8 夜）=====
+// 川の流れる量は Open-Meteo の洪水予報（GloFAS、約5kmの網目・1日ごと）。川の網目の上の点を選んである
+// 川の水温は測ったデータがないので、気温を5日ならしたもの（0.5℃より下げない）とする
+// 河口から d km の所は、1日に k = (流れる量 ÷ 150) × e^(−d/3) の割合で川の水に入れ替わる、として足元の計算に入れる（数字は目安）
+const RIVERS = [
+  { name: '北上川', q: [38.575, 141.375], mouth: [38.572, 141.462] },
+  { name: '旧北上川', q: [38.425, 141.275], mouth: [38.4135, 141.3075] },
+];
+const RIV_QREF = 150, RIV_L = 3;
+let river = null;
+try { const c = JSON.parse(localStorage.getItem('river') || 'null'); if (c && c.v && Date.now() - c.t < 6 * H) river = c.v; } catch (e) {}
+async function loadRiver() {
+  if (river) return;
+  try {
+    const j = await getJSON(`https://flood-api.open-meteo.com/v1/flood?latitude=${RIVERS.map(r => r.q[0]).join(',')}&longitude=${RIVERS.map(r => r.q[1]).join(',')}&daily=river_discharge&past_days=10&forecast_days=${DAYS}`);
+    const arr = Array.isArray(j) ? j : [j], v = {};
+    RIVERS.forEach((r, i) => { const d = arr[i] && arr[i].daily; if (d && d.time) v[r.name] = Object.fromEntries(d.time.map((t, k) => [t, d.river_discharge[k]]).filter(x => num(x[1]))); });
+    river = v; try { localStorage.setItem('river', JSON.stringify({ t: Date.now(), v })); } catch (e) {}
+  } catch (e) { river = false; }
+}
+// いちばん効いている川（河口までの距離つき）
+function riverOf(sp) {
+  return RIVERS.map(r => ({ r, d: kmOf(sp, { lat: r.mouth[0], lon: r.mouth[1] }) })).sort((a, b) => a.d - b.d)[0];
+}
 const qsat = T => { const e = 6.112 * Math.exp(17.67 * T / (T + 243.5)); return 0.622 * e / (1013 - 0.378 * e); };
 // 水面の熱の出入り（W/m²、プラスで温まる）
 function heatFlux(tw, x) {
@@ -1615,15 +1639,18 @@ function footRun(sp) {
   const A = air[sp.id], st = spotWs(sp), b = sstBias(st, ymd(Date.now()));
   if (!A || !b) return null;
   const f = footOf(sp), ds = Object.keys(A.days).sort(), out = {};
-  let tw = null;
+  const R = riverOf(sp), Rq = river && river[R.r.name], near = Math.exp(-R.d / RIV_L);
+  let tw = null, tr = null;
   for (const d of ds) {
     const x = A.days[d]; if (!['ta', 'u', 'rh', 'cc', 'sw'].every(k => num(x[k]))) { tw = null; continue; }
     const off = num(x.sst) ? x.sst - b.v : null; if (!num(off)) { tw = null; continue; }
     if (tw == null) tw = off;
-    for (let i = 0; i < 6; i++) { const dt = 1 / 6; tw += dt * (heatFlux(tw, x) * 86400 / (4.1e6 * f.h) + f.lam * (off - tw)); }
-    out[d] = { v: tw, off };
+    tr = Math.max(0.5, tr == null ? x.ta : tr + (x.ta - tr) / 5);   // 川の水温：気温を5日ならす
+    const q = Rq && num(Rq[d]) ? Rq[d] : null, kr = num(q) ? q / RIV_QREF * near : 0;
+    for (let i = 0; i < 6; i++) { const dt = 1 / 6; tw += dt * (heatFlux(tw, x) * 86400 / (4.1e6 * f.h) + f.lam * (off - tw) + kr * (tr - tw)); }
+    out[d] = { v: tw, off, q, kr, tr };
   }
-  return { days: out, ...f };
+  return { days: out, ...f, rv: R.r.name, rd: R.d };
 }
 // 当たり具合：係が残した見込み（fc）のうち、1〜3日先のものと実測の差
 function sstScore(st) {
@@ -1645,7 +1672,7 @@ function drawFish() {
     const dl = num(df) ? `<span class="dl ${df > 0.05 ? 'up' : df < -0.05 ? 'dn' : ''}">今日から${Math.abs(df) < 0.05 ? '±' : df > 0 ? '+' : '−'}${Math.abs(df).toFixed(1)}</span>` : '';
     const sc = sstScore(st);
     head = `<div class="wt"><b>${Fd.v.toFixed(1)}<i>℃</i></b>${dl}<span class="wlab">${dw} 足元の見込み</span></div>
-      <p class="wsub">${F.name}・深さ${F.h}mとして計算｜沖の見込み ${E.v.toFixed(1)}℃<br>${obsTxt}・予報とのずれ ${E.bias >= 0 ? '+' : '−'}${Math.abs(E.bias).toFixed(1)}℃｜当たり具合（沖）：${sc ? `1〜3日先は平均±${sc.v.toFixed(1)}℃（${sc.n}回）` : '記録中'}</p>`;
+      <p class="wsub">${F.name}・深さ${F.h}mとして計算｜沖の見込み ${E.v.toFixed(1)}℃${Fd.kr >= 0.05 ? `｜${F.rv}の水が入る（${Math.round(Fd.q)}m³/s・川の水 約${Fd.tr.toFixed(0)}℃・河口から${F.rd.toFixed(1)}km）` : ''}${(() => { const T0 = F.days[ymd(Date.now())]; if (!w || !T0) return ''; const x = T0.v - w.v; return `<br>今日の足元は${st}の実測より${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(1)}℃`; })()}<br>${obsTxt}・予報とのずれ ${E.bias >= 0 ? '+' : '−'}${Math.abs(E.bias).toFixed(1)}℃｜当たり具合（沖）：${sc ? `1〜3日先は平均±${sc.v.toFixed(1)}℃（${sc.n}回）` : '記録中'}</p>`;
   } else if (E) {
     const E0 = dayIdx ? sstEst(spot, dates()[0]) : null, df = E0 ? E.v - E0.v : null;
     const dl = num(df) ? `<span class="dl ${df > 0.05 ? 'up' : df < -0.05 ? 'dn' : ''}">今日から${Math.abs(df) < 0.05 ? '±' : df > 0 ? '+' : '−'}${Math.abs(df).toFixed(1)}</span>` : '';
@@ -2379,7 +2406,7 @@ async function buildRows() {
   let e = rec.end ? toMs(rec.date, rec.end) : (ft.length ? Math.max(...ft) : null);
   if (s == null || e == null) throw new Error('始めた時刻とやめた時刻を入れてください');
   if (e < s) e += 24 * H;                       // 日付をまたいだ夜釣り
-  await Promise.all([loadAir(sp), loadSstSt()]);
+  await Promise.all([loadAir(sp), loadSstSt(), loadRiver()]);
   fish.forEach(f => { if (num(f.ms) && !f.d && f.ms < s - H) f.ms += 24 * H; });
   const d1 = ymd(s), d2 = ymd(e);
   await loadSuion().catch(() => {});
@@ -2478,7 +2505,7 @@ ro.observe(wSvg); ro.observe(tSvg);
 const rm = new ResizeObserver(() => drawMap()); rm.observe(map);
 render();
 loadJma().then(render);
-Promise.all([loadSuion(), loadSstSt()]).then(render);
+Promise.all([loadSuion(), loadSstSt(), loadRiver()]).then(render);
 checkPinLink();
 loadDem().then(render);
 loadObs(spot.tide).then(render);
