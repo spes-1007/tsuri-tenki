@@ -1,0 +1,36 @@
+# 衛星で浅場の水深を出す係（いまは下調べ）。手で動かすか、スクリプトを変えたときに動く
+name: 衛星で浅場の水深
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/sdb_probe.py', 'scripts/sdb.py', '.github/workflows/sdb.yml']
+permissions:
+  contents: write
+concurrency:
+  group: sdb
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 道具を入れる
+        run: pip install -q sliderule geopandas rasterio numpy pillow
+      - name: 下調べ
+        run: python scripts/sdb_probe.py
+      - name: 本番（あれば）
+        run: if [ -f scripts/sdb.py ]; then python scripts/sdb.py; fi
+      - name: 保存する
+        run: |
+          git config user.name "suion-bot"
+          git config user.email "suion-bot@users.noreply.github.com"
+          git add data/sdb_probe.json data/sdb* 2>/dev/null || true
+          if git diff --cached --quiet; then echo "変化なし"; exit 0; fi
+          git commit -m "衛星の水深を更新"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin main && exit 0; sleep 5; done
+          exit 1
