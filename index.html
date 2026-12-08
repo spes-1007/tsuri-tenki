@@ -430,7 +430,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/8 22:00';
+const APP_VER = '12/8 22:10';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1209,7 +1209,7 @@ function drawSummary(td, sd) {
   if (c.gust) t.push(['突風 <span class="ref">※参考</span>', rng('g', 1, 'm/s')]);
   if (c.wave) t.push(['波の高さ <span class="ref">※参考</span>', rng('wv', 1, 'm')]);
   if (c.swell) t.push(['うねり <span class="ref">※参考</span>', rng('sw', 1, 'm')]);
-  if (c.sst) { const E = sstEst(spot, d); t.push(['水温 <span class="ref">見込み</span>', E ? fx(E.v) + '<i> ℃</i>' : '-']); }
+  if (c.sst) { const F = footRun(spot), Fd = F && F.days[d], E = sstEst(spot, d); t.push(['水温 <span class="ref">足元の見込み</span>', Fd ? fx(Fd.v) + '<i> ℃</i>' : E ? fx(E.v) + '<i> ℃</i>' : '-']); }
   if (c.temp) t.push(['気温', rng('tp', 0, '℃')]);
   if (c.rain) t.push(['雨量', all.length ? fx(vals('pr').reduce((a, b) => a + b, 0)) + '<i> mm</i>' : '-']);
   if (c.pop) t.push(['降水確率', popNow(d)]);
@@ -1433,7 +1433,7 @@ function render() {
 }
 async function setSpot(sp) {
   spot = sp; lastByArea[sp.area] = sp; try { localStorage.setItem('spot', spot.id); } catch (er) {}
-  render(); drawMap(); loadObs(spot.tide).then(render); await loadWx(spot); render();
+  render(); drawMap(); loadObs(spot.tide).then(render); loadAir(spot).then(render); await loadWx(spot); render();
 }
 tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.fav) { toggleFav(spot); return; }
@@ -1557,8 +1557,9 @@ function sstBias(st, asOf) {
   const o = obsClean(st), ds = Object.keys(o).filter(d => d <= asOf && d > addDay(asOf, -10) && num(m[d])).sort().slice(-5);
   return ds.length >= 2 ? { v: median(ds.map(d => m[d] - o[d])), n: ds.length } : null;
 }
-// その浜の予報モデルの水温（その日の平均。12時間以上そろったときだけ）
+// その浜の予報モデルの水温（その日の平均。1日ごとの値があればそれ、なければ1時間ごとの値を12時間以上そろえて平均）
 function sstModelDay(sp, d) {
+  const A = air[sp.id]; if (A && A.days[d] && num(A.days[d].sst)) return A.days[d].sst;
   const rows = wx[sp.id]; if (!rows) return null;
   const v = Object.entries(rows).filter(([t, r]) => t.startsWith(d) && num(r.sst)).map(([, r]) => r.sst);
   return v.length >= 12 ? v.reduce((a, b) => a + b, 0) / v.length : null;
@@ -1569,6 +1570,60 @@ function sstEst(sp, d) {
   let m = sstModelDay(sp, d), src = '浜';
   if (!num(m)) { m = sstSt && sstSt[st] && sstSt[st][d]; src = '観測点'; }
   return num(m) ? { v: m - b.v, bias: b.v, n: b.n, src, st } : null;
+}
+// ===== 足元の見込み（12/8 夜。港の中・浅い所は気温に引っぱられる）=====
+// 港の中の水を「深さ h の水の箱」と考えて、1日ごとに熱の出入りを足し引きする（4時間きざみ）
+//   入る：日射（93%を吸う）／出る：水面からの赤外線（雲が多いほど空から返ってくる）・空気に熱を取られる・蒸発
+//   さらに、潮の出入りで外の水（＝沖の見込み）と1日に λ の割合で入れ替わる
+// 10日前から沖の見込みと同じ温度で走らせ始めて、7日先まで出す。数字はどれも目安（測った水温がたまったら合わせる）
+//   港の中：h=4m・λ=0.3／大きい港（種別3以上）：h=8m・λ=0.3／港のない浜・岸：h=3m・λ=1.0（波でよく混ざる）
+const air = {};
+const footOf = sp => {
+  const p = (sp.pin || sp.view) ? nearestSpot(sp.lat, sp.lon) : sp;
+  if (p.kind === 0 || (p.src && p.src !== '漁港')) return { h: 3, lam: 1.0, name: '岸（港の外）' };
+  if (p.kind >= 3) return { h: 8, lam: 0.3, name: '大きい港の中' };
+  return { h: 4, lam: 0.3, name: '港の中' };
+};
+async function loadAir(sp) {
+  if (air[sp.id]) return;
+  const ck = 'air_' + (sp.pin || sp.view ? sp.lat.toFixed(3) + ',' + sp.lon.toFixed(3) : sp.id);
+  try { const c = JSON.parse(localStorage.getItem(ck) || 'null'); if (c && c.v && Date.now() - c.t < 3 * H) { air[sp.id] = c.v; return; } } catch (e) {}
+  const q = `latitude=${sp.lat}&longitude=${sp.lon}&timezone=Asia%2FTokyo&past_days=10&forecast_days=${DAYS}`;
+  const [a, m] = await Promise.allSettled([
+    getJSON(`https://api.open-meteo.com/v1/forecast?${q}&wind_speed_unit=ms&daily=temperature_2m_mean,wind_speed_10m_mean,relative_humidity_2m_mean,cloud_cover_mean,shortwave_radiation_sum`),
+    getJSON(`https://marine-api.open-meteo.com/v1/marine?${q}&daily=sea_surface_temperature_mean`),
+  ]);
+  if (a.status !== 'fulfilled' || m.status !== 'fulfilled') return;
+  const A = a.value.daily, M = m.value.daily, days = {};
+  (A.time || []).forEach((t, k) => { days[t] = { ta: A.temperature_2m_mean[k], u: A.wind_speed_10m_mean[k], rh: A.relative_humidity_2m_mean[k], cc: A.cloud_cover_mean[k], sw: A.shortwave_radiation_sum[k] }; });
+  (M.time || []).forEach((t, k) => { if (days[t]) days[t].sst = M.sea_surface_temperature_mean[k]; });
+  air[sp.id] = { days };
+  try { localStorage.setItem(ck, JSON.stringify({ t: Date.now(), v: air[sp.id] })); } catch (e) {}
+}
+const qsat = T => { const e = 6.112 * Math.exp(17.67 * T / (T + 243.5)); return 0.622 * e / (1013 - 0.378 * e); };
+// 水面の熱の出入り（W/m²、プラスで温まる）
+function heatFlux(tw, x) {
+  const sg = 5.67e-8, K = 273.15, u = Math.max(1, x.u);
+  const sw = 0.93 * x.sw * 1e6 / 86400;
+  const ea = 0.7 + 0.25 * (x.cc / 100);
+  const lw = 0.97 * sg * (tw + K) ** 4 - ea * sg * (x.ta + K) ** 4;
+  const sens = 1.25e3 * 1.3e-3 * u * (x.ta - tw);
+  const lat = 1.2 * 2.5e6 * 1.3e-3 * u * (qsat(x.ta) * x.rh / 100 - qsat(tw));
+  return sw - lw + sens + lat;
+}
+function footRun(sp) {
+  const A = air[sp.id], st = spotWs(sp), b = sstBias(st, ymd(Date.now()));
+  if (!A || !b) return null;
+  const f = footOf(sp), ds = Object.keys(A.days).sort(), out = {};
+  let tw = null;
+  for (const d of ds) {
+    const x = A.days[d]; if (!['ta', 'u', 'rh', 'cc', 'sw'].every(k => num(x[k]))) { tw = null; continue; }
+    const off = num(x.sst) ? x.sst - b.v : null; if (!num(off)) { tw = null; continue; }
+    if (tw == null) tw = off;
+    for (let i = 0; i < 6; i++) { const dt = 1 / 6; tw += dt * (heatFlux(tw, x) * 86400 / (4.1e6 * f.h) + f.lam * (off - tw)); }
+    out[d] = { v: tw, off };
+  }
+  return { days: out, ...f };
 }
 // 当たり具合：係が残した見込み（fc）のうち、1〜3日先のものと実測の差
 function sstScore(st) {
@@ -1581,11 +1636,17 @@ function sstScore(st) {
 function drawFish() {
   const box = fishBody;
   if (suion === null) { box.innerHTML = '<p class="mut">読み込み中…</p>'; return; }
-  const st = spotWs(spot), w = suionAt(st), d = dates()[dayIdx], E = sstEst(spot, d);
+  const st = spotWs(spot), w = suionAt(st), d = dates()[dayIdx], E = sstEst(spot, d), F = footRun(spot), Fd = F && F.days[d];
   const dw = `${Number(d.slice(5, 7))}/${Number(d.slice(8))}（${WD[jst(day0(d)).getUTCDay()]}）`;
   const obsTxt = w ? `実測 ${st} ${w.v.toFixed(1)}℃（${Number(w.date.slice(5, 7))}/${Number(w.date.slice(8))} ${w.time}）` : `実測 ${st} 欠測`;
   let head;
-  if (E) {
+  if (E && Fd) {
+    const F0 = dayIdx ? F.days[dates()[0]] : null, df = F0 ? Fd.v - F0.v : null;
+    const dl = num(df) ? `<span class="dl ${df > 0.05 ? 'up' : df < -0.05 ? 'dn' : ''}">今日から${Math.abs(df) < 0.05 ? '±' : df > 0 ? '+' : '−'}${Math.abs(df).toFixed(1)}</span>` : '';
+    const sc = sstScore(st);
+    head = `<div class="wt"><b>${Fd.v.toFixed(1)}<i>℃</i></b>${dl}<span class="wlab">${dw} 足元の見込み</span></div>
+      <p class="wsub">${F.name}・深さ${F.h}mとして計算｜沖の見込み ${E.v.toFixed(1)}℃<br>${obsTxt}・予報とのずれ ${E.bias >= 0 ? '+' : '−'}${Math.abs(E.bias).toFixed(1)}℃｜当たり具合（沖）：${sc ? `1〜3日先は平均±${sc.v.toFixed(1)}℃（${sc.n}回）` : '記録中'}</p>`;
+  } else if (E) {
     const E0 = dayIdx ? sstEst(spot, dates()[0]) : null, df = E0 ? E.v - E0.v : null;
     const dl = num(df) ? `<span class="dl ${df > 0.05 ? 'up' : df < -0.05 ? 'dn' : ''}">今日から${Math.abs(df) < 0.05 ? '±' : df > 0 ? '+' : '−'}${Math.abs(df).toFixed(1)}</span>` : '';
     const sc = sstScore(st);
@@ -1597,7 +1658,7 @@ function drawFish() {
     head = `<div class="wt"><b>-</b></div><p class="wsub old">${suion === false ? '県の水温を読み込めませんでした' : st + 'の水温が欠測しています'}</p>`;
   }
   fishSub.textContent = '';
-  const t = E ? E.v : w ? w.v : null;
+  const t = Fd ? Fd.v : E ? E.v : w ? w.v : null;
   const rows = FISH_T.map((f, i) => ({ f, i, j: judgeFish(f, t) })).sort((a, b) => (a.j ?? 3) - (b.j ?? 3) || a.i - b.i);
   box.innerHTML = head + '<div class="fl2">' + rows.map(({ f, j }) => {
     const r = fishRange(f);
@@ -2318,6 +2379,7 @@ async function buildRows() {
   let e = rec.end ? toMs(rec.date, rec.end) : (ft.length ? Math.max(...ft) : null);
   if (s == null || e == null) throw new Error('始めた時刻とやめた時刻を入れてください');
   if (e < s) e += 24 * H;                       // 日付をまたいだ夜釣り
+  await Promise.all([loadAir(sp), loadSstSt()]);
   fish.forEach(f => { if (num(f.ms) && !f.d && f.ms < s - H) f.ms += 24 * H; });
   const d1 = ymd(s), d2 = ymd(e);
   await loadSuion().catch(() => {});
@@ -2348,7 +2410,7 @@ async function buildRows() {
     '風向（多い向き）': dir16(vecDir(hrs.filter(r => num(r.ws) && num(r.wd)).map(r => [r.ws, r.wd]))),
     '風裏（釣り中）': (() => { const v = hrs.map(r => leeW(sp, r)).filter(x => x && !x.out); return v.length ? [0, 1, 2].map(l => `${LEE[l]}${v.filter(x => x.lvl === l).length}`).join(' ') + (v.some(x => x.warn.length) ? ' 巻きやすい時間あり' : '') : ''; })(),
     '気温平均': r1(avg(vs('tp'))), '気圧': r1(avg(vs('ps'))), '雨量(mm)': r1(vs('pr').reduce((a, b) => a + b, 0)),
-    '水温': r1(avg(vs('sst'))), '見込み水温': (() => { const E = sstEst(sp, d1); return E ? r1(E.v) : ''; })(), '波(m)': r1(avg(vs('wv'))),
+    '水温': r1(avg(vs('sst'))), '見込み水温': (() => { const E = sstEst(sp, d1); return E ? r1(E.v) : ''; })(), '足元の見込み水温': (() => { const F = footRun(sp), x = F && F.days[d1]; return x ? r1(x.v) : ''; })(), '波(m)': r1(avg(vs('wv'))),
     '日の出': sun ? hm(sun) : '', '日の入り': set ? hm(set) : '',
   };
   const at = t => {
@@ -2422,6 +2484,7 @@ loadDem().then(render);
 loadObs(spot.tide).then(render);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) loadObs(spot.tide).then(render); });
 loadWx(spot).then(render);
+loadAir(spot).then(render);
 loadFrames();
 // 他の釣り場の予報も裏で先に取っておく（切り替えを速くする）
 setTimeout(() => SPOTS.filter(s => s !== spot && isFav(s)).reduce((p, s) => p.then(() => loadWx(s)), Promise.resolve()).then(() => { drawDays(); drawSrc(); }), 1500);
