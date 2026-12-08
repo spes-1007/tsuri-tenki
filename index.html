@@ -197,6 +197,8 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 .wt .dl{font-size:14px;font-weight:700}.wt .dl.up{color:#ff9a94}.wt .dl.dn{color:#7fb4ff}
 .fsort{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;margin:6px 0 4px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px}
 .fsort button{border:0;background:none;color:var(--sub);border-radius:9px;min-height:38px;font-size:13px;cursor:pointer}.fsort button.on{background:var(--sea);color:#04202b;font-weight:700}
+.fsrcb{display:block;margin:10px 0 0 auto;border:0;background:none;color:var(--dim);font-size:12px;text-decoration:underline;cursor:pointer;min-height:32px}
+.fsl h4{margin:14px 0 4px;color:var(--ink);font-size:14px}.fsl p{font-size:12px;margin:2px 0;color:var(--sub)}
 .fgrp{font-size:12px;color:var(--sub);margin:10px 0 2px}
 .fmore{width:100%;min-height:40px;margin-top:6px;border-radius:10px;border:1px dashed var(--line);background:none;color:var(--sub);cursor:pointer}
 .wsub .sou{color:var(--ink)}
@@ -415,6 +417,12 @@ html{scroll-padding-top:150px}
 <div class="shb"><button type="button" id="ordReset">最初の並び（★が先、北から南）に戻す</button><button type="button" class="pri" id="ordDone">閉じる</button></div>
 </div>
 </div>
+<div class="sheet" id="fsrcSheet" hidden>
+<div class="sh" role="dialog" aria-label="根拠と出典">
+<h3>根拠と出典<button class="ib" id="fsrcClose" aria-label="閉じる">✕</button></h3>
+<div id="fsrcBody" class="fsl"></div>
+</div>
+</div>
 <div class="sheet" id="recoSheet" hidden>
 <div class="sh" role="dialog" aria-label="風でおすすめ">
 <h3>風でおすすめ<button class="ib" id="recoClose" aria-label="閉じる">✕</button></h3>
@@ -435,7 +443,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/8 23:55';
+const APP_VER = '12/9 0:00';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1892,14 +1900,20 @@ function drawFish() {
     const r = fishRange(f);
     const mk = j == null ? '<span class="mk n">-</span>' : `<span class="mk bg${j}">${LV[j]}</span>`;
     const rg = (r.ok ? `◎ ${r.ok[0]}〜${r.ok[1]}℃${r.mine ? '<br>（自分の値）' : ''}` : '資料なし') + (f.bt && Bt ? `<br>底 ${Bt.v.toFixed(1)}℃で判定` : '') + (js ? `<br><span class="c${js}">塩分が${js === 2 ? '低すぎ' : '少し低い'}</span>` : '');
-    const det = fishOpen === f.n ? `<div class="fd"><p>${esc(f.b)}</p>${f.sal ? `<p>塩分：${f.sal[0]}psu以上なら平気、${f.sal[1]}〜${f.sal[0]}psuは△、${f.sal[1]}psuより下は×（海は約33.5）。${f.sal[1] <= 4 ? '川や汽水にも入れる。' : f.sal[0] >= 30 ? '雨のあとの水潮に弱い。' : ''}</p><p class="mut" style="font-size:11px">${SAL_NOTE}</p>${SAL_SRC.map(([a, u]) => `<p>出典：<a href="${esc(u)}" target="_blank" rel="noopener">${esc(a)}</a></p>`).join('')}` : ''}
-      ${f.src.map(([a, u]) => `<p>出典：<a href="${esc(u)}" target="_blank" rel="noopener">${esc(a)}</a></p>`).join('')}
+    const det = fishOpen === f.n ? `<div class="fd"><p>${esc(f.b)}</p>${f.sal ? `<p>塩分：${f.sal[0]}psu以上なら平気、${f.sal[1]}〜${f.sal[0]}psuは△、${f.sal[1]}psuより下は×（海は約33.5）。${f.sal[1] <= 4 ? '川や汽水にも入れる。' : f.sal[0] >= 30 ? '雨のあとの水潮に弱い。' : ''}</p>` : ''}
       <div class="ed" data-fe="${esc(f.n)}"><span class="rgx">◎ <input type="number" inputmode="decimal" step="0.5" data-k="o0" value="${r.ok ? r.ok[0] : ''}">〜<input type="number" inputmode="decimal" step="0.5" data-k="o1" value="${r.ok ? r.ok[1] : ''}">℃</span>
       <span class="rgx">△ <input type="number" inputmode="decimal" step="0.5" data-k="f0" value="${r.fair ? r.fair[0] : ''}">〜<input type="number" inputmode="decimal" step="0.5" data-k="f1" value="${r.fair ? r.fair[1] : ''}">℃</span>
       <button type="button" data-fsave>自分の値にする</button>${r.mine ? '<button type="button" data-freset>資料の値に戻す</button>' : ''}</div></div>` : '';
     return sep + `<button type="button" class="fr" data-fn="${esc(f.n)}">${mk}<span class="nm">${esc(f.n)}${f.sp ? `<small>${esc(f.sp)}<span class="gr ${f.g}">${esc(f.gl)}</span></small>` : `<small><span class="gr ${f.g}" style="margin-left:0">${esc(f.gl)}</span></small>`}</span><span class="rg">${rg}</span></button>${det}`;
-  }).join('') + '</div>' + (hid ? `<button type="button" class="fmore" data-fall="1">×の魚も見る（${hid}種）</button>` : fishAll ? '<button type="button" class="fmore" data-fall="0">×の魚をたたむ</button>' : '');
+  }).join('') + '</div>' + (hid ? `<button type="button" class="fmore" data-fall="1">×の魚も見る（${hid}種）</button>` : fishAll ? '<button type="button" class="fmore" data-fall="0">×の魚をたたむ</button>' : '') + '<button type="button" class="fsrcb" data-fsrc="1">根拠と出典の一覧</button>';
 }
+function openFishSrc() {
+  const L = (a, u) => `<p><a href="${esc(u)}" target="_blank" rel="noopener">${esc(a)}</a></p>`;
+  fsrcBody.innerHTML = `<h4>塩分の強さ（全部の魚に共通）</h4><p>${esc(SAL_NOTE)}</p>${SAL_SRC.map(([a, u]) => L(a, u)).join('')}`
+    + FISH_T.map(f => `<h4>${esc(f.n)}${f.sp ? `（${esc(f.sp)}）` : ''}</h4>${f.src.map(([a, u]) => L(a, u)).join('')}`).join('');
+  fsrcSheet.hidden = false; fsrcSheet.querySelector('.sh').scrollTop = 0;
+}
+fsrcSheet.addEventListener('click', e => { if (e.target === fsrcSheet || e.target.closest('#fsrcClose')) fsrcSheet.hidden = true; });
 fishBody.addEventListener('click', e => {
   const sv = e.target.closest('[data-fsave]'), rs = e.target.closest('[data-freset]');
   if (sv || rs) {
@@ -1913,6 +1927,7 @@ fishBody.addEventListener('click', e => {
     }
     saveCfg(); drawFish(); return;
   }
+  if (e.target.closest('[data-fsrc]')) { openFishSrc(); return; }
   const so = e.target.closest('[data-fsort]'); if (so) { fishSort = so.dataset.fsort; try { localStorage.setItem('fishSort', fishSort); } catch (er) {} drawFish(); return; }
   const fa = e.target.closest('[data-fall]'); if (fa) { fishAll = fa.dataset.fall === '1'; drawFish(); return; }
   const b = e.target.closest('.fr'); if (!b) return;
