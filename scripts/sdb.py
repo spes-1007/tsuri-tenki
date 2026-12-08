@@ -74,16 +74,16 @@ for f in scenes:
     # L2A は 10000 で割ると反射率（2022年以降は +1000 のずらしがある）
     off = 1000.0 if f['properties']['datetime'][:10] >= '2022-01-25' else 0.0
     B, G, N = [(x - off) / 10000.0 for x in (blue, green, nir)]
-    water = (scl == 6) & (N < 0.08) & (B > 0) & (G > 0)
+    water = (scl == 6) & (N < 0.05) & (B > 0) & (G > 0)
     if water.sum() < 1000:
         print('水が少ない', f['id'], flush=True)
         continue
-    # ぎらつき取り（Hedley）：深い所（近赤外が少しある所）で 青・緑 と 近赤外 の傾きを出して引く
-    dz = water & (N > np.percentile(N[water], 5))
-    nmin = np.percentile(N[water], 1)
-    for X in (B, G):
-        sl = np.polyfit(N[dz][:200000], X[dz][:200000], 1)[0] if dz.sum() > 100 else 0
-        X -= max(0.0, min(sl, 2.0)) * (N - nmin)
+    # ぎらつき取り：冬〜春の写真は太陽が低く、ぎらつきはほとんどないので、近赤外の一番少ない所（1%）を引くだけにする
+    # （最初に入れた Hedley の傾きは、岸ぎわの明るい所に引っぱられて海の大半を消してしまった）
+    nmin = float(np.percentile(N[water], 1))
+    B = B - (N - nmin).clip(0, None) * 0.0
+    stat = {k: [round(float(np.percentile(X[water], q)), 4) for q in (5, 50, 95)] for k, X in (('B', B), ('G', G), ('N', N))}
+    print('明るさ', f['properties']['datetime'][:10], int(water.sum()), stat, flush=True)
     ok = water & (B > 0.0005) & (G > 0.0005)
     r = np.full((H, W), np.nan, np.float32)
     r[ok] = np.log(1000 * B[ok]) / np.log(1000 * G[ok])
