@@ -403,9 +403,9 @@ html{scroll-padding-top:150px}
 <div class="sh pk" role="dialog" aria-label="地図から選ぶ">
 <h3>地図から選ぶ<button class="ib" id="pickClose" aria-label="閉じる">✕</button></h3>
 <p class="pkh" id="pickHint"></p>
-<div class="pkbar"><button type="button" id="lyMap" class="on">地図</button><button type="button" id="lyPhoto">航空写真</button><span class="sp"></span><button type="button" id="pinSend">場所を送る・取り込む</button></div>
+<div class="pkbar"><button type="button" id="lyMap" class="on">地図</button><button type="button" id="lyPhoto">航空写真</button><button type="button" id="lySea" title="水深の線と、底が砂か泥か岩か（国土地理院の沿岸海域土地条件図。震災より前の調べ）">＋海底</button><button type="button" id="lyOld" title="昔の2万5千分の1地形図。今の地図にない小さい地名が載っている">＋昔の地名</button><span class="sp"></span><button type="button" id="pinSend">場所を送る・取り込む</button></div>
 <div class="pkcols"><div><div id="pickMap"></div>
-<div class="pkleg"><span><i style="background:var(--ok)"></i>風裏</span><span><i style="background:var(--warn)"></i>半分</span><span><i style="background:var(--bad)"></i>陰なし</span><span><i style="background:#8aa0ab"></i>判定なし</span><span>★お気に入り</span><span><i style="background:none;border:2px dashed #3fb8d9;width:8px;height:8px"></i>漁港（◆の数＝自分の場所）</span><span><i style="border-radius:2px;transform:rotate(45deg);background:#8aa0ab;border:2px solid #3fb8d9;width:7px;height:7px"></i>自分の場所（寄ると出ます）</span></div></div>
+<div class="pkleg"><span><i style="background:var(--ok)"></i>風裏</span><span><i style="background:var(--warn)"></i>半分</span><span><i style="background:var(--bad)"></i>陰なし</span><span><i style="background:#8aa0ab"></i>判定なし</span><span>★お気に入り</span><span><a href="https://www.gsi.go.jp/bousaichiri/engan139.html" target="_blank" rel="noopener">海底の記号の見方</a></span><span><i style="background:none;border:2px dashed #3fb8d9;width:8px;height:8px"></i>漁港（◆の数＝自分の場所）</span><span><i style="border-radius:2px;transform:rotate(45deg);background:#8aa0ab;border:2px solid #3fb8d9;width:7px;height:7px"></i>自分の場所（寄ると出ます）</span></div></div>
 <div id="pickInfo"></div></div>
 </div>
 </div>
@@ -443,7 +443,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/9 0:00';
+const APP_VER = '12/9 0:20';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -744,7 +744,7 @@ const STATIONS = {
 // ===== 設定（表示項目と判定基準） =====
 const ITEMS = {
   sec: [['week','日付の欄（くわしく）'],['summary','まとめ'],['fish','水温と魚'],['hourly','1時間ごと'],['windchart','風の変化グラフ'],['tide','潮位'],['radar','雨雲レーダー'],['jma','気象庁の予報']],
-  tile: [['verdict','判定（釣りやすさ）'],['wind','風速（最小〜最大）'],['gust','突風 ※参考'],['wave','波の高さ ※参考'],['swell','うねり ※参考'],['sst','水温（見込み）'],['temp','気温'],['rain','雨量'],['pop','降水確率（今）'],['tide','満潮・干潮'],['sun','日の出・日の入り'],['mazume','マズメ'],['moon','潮の名前'],['pres','気圧'],['lee','風裏の時間']],
+  tile: [['verdict','判定（釣りやすさ）'],['wind','風速（最小〜最大）'],['gust','突風 ※参考'],['wave','波の高さ ※参考'],['swell','うねり ※参考'],['sst','水温（見込み）'],['nigori','濁り（見込み）'],['temp','気温'],['rain','雨量'],['pop','降水確率（今）'],['tide','満潮・干潮'],['sun','日の出・日の入り'],['mazume','マズメ'],['moon','潮の名前'],['pres','気圧'],['lee','風裏の時間']],
   row: [['wx','天気'],['temp','気温'],['feel','体感温度'],['precip','降水量'],['pop','降水確率 ※参考'],['cloud','雲量'],['wdir','風向'],['lee','風裏'],['ws','風速'],['gust','突風 ※参考'],['wave','波の高さ ※参考'],['wper','波の周期 ※参考'],['wvdir','波の向き ※参考'],['swell','うねり ※参考'],['tmove','潮の動き'],['pres','気圧'],['hum','湿度'],['vis','見通し ※参考'],['judge','判定']],
   week: [['wx','天気'],['wind','最大風速'],['pop','降水確率'],['moon','潮名']],
 };
@@ -753,7 +753,7 @@ const SCALES = [[0.9,'小'],[1,'標準'],[1.15,'大'],[1.3,'特大'],[1.5,'最�
 // 初期表示：場所・天気・風速・最大風速・水温・気温・雨量・降水確率・潮名・潮位
 const DEF_ON = {
   sec: ['summary','fish','hourly','windchart','tide'],
-  tile: ['wind','lee','sst','temp','rain','pop','moon'],
+  tile: ['wind','lee','sst','nigori','temp','rain','pop','moon'],
   row: ['wx','temp','precip','pop','wdir','lee','ws'],
   week: ['wx','wind','pop','moon'],
 };
@@ -1222,6 +1222,7 @@ function drawSummary(td, sd) {
   if (c.gust) t.push(['突風 <span class="ref">※参考</span>', rng('g', 1, 'm/s')]);
   if (c.wave) t.push(['波の高さ <span class="ref">※参考</span>', rng('wv', 1, 'm')]);
   if (c.swell) t.push(['うねり <span class="ref">※参考</span>', rng('sw', 1, 'm')]);
+  if (c.nigori) { const N = nigoriOf(spot, d); t.push(['濁り <span class="ref">見込み</span>', N ? NIG[N.lv] : '-']); }
   if (c.sst) { const F = footRun(spot), Fd = F && F.days[d], E = sstEst(spot, d); t.push(['水温 <span class="ref">足元の見込み</span>', Fd ? fx(Fd.v) + '<i> ℃</i>' : E ? fx(E.v) + '<i> ℃</i>' : '-']); }
   if (c.temp) t.push(['気温', rng('tp', 0, '℃')]);
   if (c.rain) t.push(['雨量', all.length ? fx(vals('pr').reduce((a, b) => a + b, 0)) + '<i> mm</i>' : '-']);
@@ -1486,7 +1487,7 @@ const FISH_T = [
   { n:'ドンコ', sal:[25,18], bt:1, sp:'チゴダラ', ok:[7,13], fair:[5,17], g:'l', gl:'地元の記録＋水槽',
     b:'記録：雄勝1月の7℃（海水温サイト）で表層に出て4匹、牡鹿12月の表層11℃でドンコばかり、女川湾2月の11〜12℃で7匹。鮎川港では11〜1月がよく、夏はほとんど釣れない。水槽（東北大・アクアマリンふくしま）では12.0〜14.3℃で飼って産卵まで見られた。「何度で食べなくなるか」の実験は見つからなかったので、上と下の境目は仮。あなたの記録で直していく。',
     src:[['BABYMEBAL釣行記 ドンコをトップで釣る？','https://ameblo.jp/babymebal-fishing/entry-12720318301.html'],['ほぼ日釣り日記 宮城（ドンコ）','https://hobofishing.net/tag/%E3%83%89%E3%83%B3%E3%82%B3/'],['河北新報 釣り場情報 女川、岸釣りでアイナメ','https://kahoku.news/articles/20250214khn000006.html'],['宮城の堤防で冬に狙える魚','https://miyagi-tsuri-navi.netlify.app/articles/winter-fish'],['Maturation and spawning of Japanese codling（Ichthyological Research）','https://link.springer.com/article/10.1007/s10228-026-01056-z']] },
-  { n:'スズキ', sal:[3,0], sp:'シーバス', ok:[14,25], fair:[10,28], g:'l', gl:'地元の記録＋漁獲',
+  { n:'スズキ', ng:1, sal:[3,0], sp:'シーバス', ok:[14,25], fair:[10,28], g:'l', gl:'地元の記録＋漁獲',
     b:'北上川の記録：18.1℃・21.5℃でよく釣れ、28℃前後は「高すぎ」でも1匹、9℃前後はアタリなし。県の整理資料では松島湾・仙台湾に出るのは16〜24℃。実験で好む水温が29〜30℃と出ているが、小さい魚を水槽で測った値なので判定には使っていない。',
     src:[['ほぼ日釣り日記 宮城（北上川河口）','https://hobofishing.net/tag/%E5%8C%97%E4%B8%8A%E5%B7%9D%E6%B2%B3%E5%8F%A3/page/7/'],['ほぼ日釣り日記 宮城（最新）','https://hobofishing.net/'],['水産庁 主要対象生物の発育段階の生態的知見の収集・整理','https://www.jfa.maff.go.jp/j/gyoko_gyozyo/g_thema/pdf/sub40b.pdf']] },
   { n:'アナゴ', sal:[20,12], bt:1, sp:'マアナゴ', ok:[12,25], fair:[8,27], g:'l', gl:'地元の記録＋実験',
@@ -1532,19 +1533,19 @@ const FISH_T = [
   { n:'ナメタガレイ', sal:[28,22], bt:1, sp:'ババガレイ', ok:[7,12], fair:[5,14], g:'e', gl:'釣期×県の水温', more:1,
     b:'宮城の岸での釣期（冬）を、県の仙台湾水温情報の月ごとの水温（1月8〜10℃・3月7〜9℃・5月12〜15℃・6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめた目安。深めの投げ・船。記録がたまったら自分の値に直す。',
     src:[['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf'], ['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
-  { n:'ハゼ', sal:[3,0], bt:1, sp:'マハゼ', ok:[14,25], fair:[10,27], g:'e', gl:'釣期×県の水温', more:1,
+  { n:'ハゼ', ng:-1, sal:[3,0], bt:1, sp:'マハゼ', ok:[14,25], fair:[10,27], g:'e', gl:'釣期×県の水温', more:1,
     b:'宮城の岸での釣期（夏〜秋）を、県の仙台湾水温情報の月ごとの水温（1月8〜10℃・3月7〜9℃・5月12〜15℃・6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめた目安。松島湾・万石浦・河口。冬は深場へ。記録がたまったら自分の値に直す。',
     src:[['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf'], ['松島湾のハゼ図鑑','https://www.artscouncil-tokyo.jp/uploads/2019/03/2016_astt_document_hazezukan.pdf'], ['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
-  { n:'シロギス', sal:[25,18], bt:1, sp:'', ok:[18,26], fair:[15,27], g:'e', gl:'釣期×県の水温', more:1,
+  { n:'シロギス', ng:-1, sal:[25,18], bt:1, sp:'', ok:[18,26], fair:[15,27], g:'e', gl:'釣期×県の水温', more:1,
     b:'宮城の岸での釣期（6〜9月）を、県の仙台湾水温情報の月ごとの水温（1月8〜10℃・3月7〜9℃・5月12〜15℃・6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめた目安。夏の砂浜の投げ釣り。濁りに弱い。記録がたまったら自分の値に直す。',
     src:[['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf'], ['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
-  { n:'イシモチ', sal:[18,10], bt:1, sp:'ニベ', ok:[15,24], fair:[12,26], g:'e', gl:'釣期×県の水温', more:1,
+  { n:'イシモチ', ng:1, sal:[18,10], bt:1, sp:'ニベ', ok:[15,24], fair:[12,26], g:'e', gl:'釣期×県の水温', more:1,
     b:'宮城の岸での釣期（夏〜秋）を、県の仙台湾水温情報の月ごとの水温（1月8〜10℃・3月7〜9℃・5月12〜15℃・6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめた目安。濁った日の砂浜・夜の投げ。記録がたまったら自分の値に直す。',
     src:[['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf'], ['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
   { n:'マゴチ', sal:[22,15], bt:1, sp:'', ok:[18,26], fair:[16,27], g:'e', gl:'釣期×県の水温', more:1,
     b:'宮城の岸での釣期（6〜9月）を、県の仙台湾水温情報の月ごとの水温（1月8〜10℃・3月7〜9℃・5月12〜15℃・6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめた目安。夏の砂地。ルアー・泳がせ。記録がたまったら自分の値に直す。',
     src:[['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf'], ['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
-  { n:'クロダイ', sal:[8,2], sp:'チヌ', ok:[15,25], fair:[12,27], g:'e', gl:'釣期×県の水温', more:1,
+  { n:'クロダイ', ng:1, sal:[8,2], sp:'チヌ', ok:[15,25], fair:[12,27], g:'e', gl:'釣期×県の水温', more:1,
     b:'宮城の岸での釣期（5〜11月）を、県の仙台湾水温情報の月ごとの水温（1月8〜10℃・3月7〜9℃・5月12〜15℃・6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめた目安。近年の宮城で増えている。記録がたまったら自分の値に直す。',
     src:[['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf'], ['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
   { n:'マダイ', sal:[26,18], sp:'', ok:[15,24], fair:[12,26], g:'e', gl:'釣期×県の水温', more:1,
@@ -1571,10 +1572,10 @@ const FISH_T = [
   { n:'タチウオ', sal:[28,22], sp:'', ok:[18,24], fair:[16,26], g:'e', gl:'釣期×県の水温', more:1,
     b:'宮城の岸での釣期（9〜11月）を、県の仙台湾水温情報の月ごとの水温（1月8〜10℃・3月7〜9℃・5月12〜15℃・6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめた目安。温かい年に回ってくる。記録がたまったら自分の値に直す。',
     src:[['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf'], ['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
-  { n:'ヤリイカ', sal:[31,26], sp:'', ok:[8,12], fair:[6,15], g:'e', gl:'釣期×県の水温', more:1,
+  { n:'ヤリイカ', ng:-1, sal:[31,26], sp:'', ok:[8,12], fair:[6,15], g:'e', gl:'釣期×県の水温', more:1,
     b:'宮城の岸での釣期（冬〜春）を、県の仙台湾水温情報の月ごとの水温（1月8〜10℃・3月7〜9℃・5月12〜15℃・6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめた目安。夜の港。記録がたまったら自分の値に直す。',
     src:[['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf'], ['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
-  { n:'スルメイカ', sal:[31,26], sp:'', ok:[15,21], fair:[12,24], g:'e', gl:'釣期×県の水温', more:1,
+  { n:'スルメイカ', ng:-1, sal:[31,26], sp:'', ok:[15,21], fair:[12,24], g:'e', gl:'釣期×県の水温', more:1,
     b:'宮城の岸での釣期（6〜10月）を、県の仙台湾水温情報の月ごとの水温（1月8〜10℃・3月7〜9℃・5月12〜15℃・6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめた目安。夏〜秋の夜。記録がたまったら自分の値に直す。',
     src:[['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf'], ['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
   { n:'マダコ', sal:[28,22], bt:1, sp:'', ok:[18,25], fair:[15,27], g:'e', gl:'釣期×県の水温', more:1,
@@ -1735,7 +1736,7 @@ function saltRun(sp) {
   // 間に陸がはさまる（まっすぐ結んだ線の2割以上が陸）出口は、海を回り込むので届きにくい（10分の1）
   const near = KAWA.map(([la, lo, km2]) => { const d = kmOf(sp, { lat: la, lon: lo }); return { km2, w: d > 4.5 ? 0 : Math.exp(-d / 1.5) * (landBetween(sp, la, lo) > 0.2 ? 0.1 : 1) }; }).filter(o => o.w > 0.02);
   const R = riverOf(sp), Rq = river && river[R.r.name], rw = riverW(sp, R);
-  const out = {}; let res = 0, S = null;
+  const out = {}; let res = 0, S = null, qmin = Infinity;
   for (const d of Object.keys(A.days).sort()) {
     const P = num(A.days[d].pr) ? A.days[d].pr : 0;
     res = res * Math.exp(-1 / 2) + 0.6 * P;                     // 雨を2日かけて流す（mm）
@@ -1743,11 +1744,33 @@ function saltRun(sp) {
     let qf = 0, top = null;
     for (const o of near) { const v = o.km2 * q1 * o.w; qf += v; if (!top || v > top.v) top = { v, km2: o.km2 }; }
     const qb = Rq && num(Rq[d]) ? Rq[d] * rw : 0; qf += qb;
+    // 濁りのもと：雨で増えた分だけ（ふだんの水は澄んでいる）。大きい川は10日の中で一番少ない日からの増えた分
+    if (Rq && num(Rq[d])) qmin = Math.min(qmin, Rq[d]);
+    let qq = 0; for (const o of near) qq += o.km2 * ((res / 2) * 1e3 / 86400) * o.w;
+    if (Rq && num(Rq[d]) && qmin < Infinity) qq += (Rq[d] - qmin) * rw;
     const eq = SAL_OFF * (1 - qf / (qf + qx));
     S = S == null ? eq : S + (eq - S) * 0.6;
-    out[d] = { s: S, sb: SAL_OFF - (SAL_OFF - S) * 0.3, qf, qb, big: qb >= 1 && qb > (top ? top.v : 0) ? R.r.name : null, e };
+    out[d] = { s: S, sb: SAL_OFF - (SAL_OFF - S) * 0.3, qf, qb, big: qb >= 1 && qb > (top ? top.v : 0) ? R.r.name : null, e, qq, qx };
   }
   return out;
+}
+// ===== 濁りの見込み（12/9）=====
+// 川の濁り：雨で増えた流れ込み ÷（それ ＋ 外の海との入れ替わり）。0.5%・2%・6% で4段
+// 波の濁り（底荒れ）：その日と前の日の一番高い波。0.7m・1.3m・2.2m で4段。囲まれた港（85%以上）は1段下げる
+// 両方の悪いほう。濁りを嫌う魚（イカ・シロギス・ハゼ）は「濁り」で△、「強い濁り」で×。好む魚（スズキ・クロダイ・イシモチ）には印をつける
+const NIG = ['澄み', '少し濁り', '濁り', '強い濁り'];
+function nigoriOf(sp, d) {
+  const SR = saltRun(sp), x = SR && SR[d]; if (!x) return null;
+  const r = x.qq / (x.qq + x.qx), a = r < 0.005 ? 0 : r < 0.02 ? 1 : r < 0.06 ? 2 : 3;
+  const rows = wx[sp.id] || {}, prev = addDay(d, -1);
+  const wv = Object.entries(rows).filter(([t, v]) => (t.startsWith(d) || t.startsWith(prev)) && num(v.wv)).map(([, v]) => v.wv);
+  const mw = wv.length ? Math.max(...wv) : null;
+  let b = mw == null ? 0 : mw < 0.7 ? 0 : mw < 1.3 ? 1 : mw < 2.2 ? 2 : 3;
+  if (x.e >= 0.85) b = Math.max(0, b - 1);
+  const why = [];
+  if (a) why.push('雨のあとの川・沢の水');
+  if (b) why.push(`波${mw.toFixed(1)}m`);
+  return { lv: Math.max(a, b), why, r, mw };
 }
 // ===== 川の水（12/8 夜）=====
 // 川の流れる量は Open-Meteo の洪水予報（GloFAS、約5kmの網目・1日ごと）。川の網目の上の点を選んである
@@ -1870,7 +1893,7 @@ function drawFish() {
     const dl = num(df) ? `<span class="dl ${df > 0.05 ? 'up' : df < -0.05 ? 'dn' : ''}">今日から${Math.abs(df) < 0.05 ? '±' : df > 0 ? '+' : '−'}${Math.abs(df).toFixed(1)}</span>` : '';
     const sc = sstScore(st);
     head = `<div class="wt"><b>${Fd.v.toFixed(1)}<i>℃</i></b>${dl}<span class="wlab">${dw} 足元の見込み</span></div>
-      <p class="wsub">${F.name}・深さ${F.h}mとして計算｜沖の見込み ${E.v.toFixed(1)}℃${Fd.kr >= 0.05 ? `｜${F.rv}の水が入る（${Math.round(Fd.q)}m³/s・川の水 約${Fd.tr.toFixed(0)}℃・河口から${F.rd.toFixed(1)}km）` : ''}${(() => { const T0 = F.days[ymd(Date.now())]; if (!w || !T0) return ''; const x = T0.v - w.v; return `<br>今日の足元は${st}の実測より${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(1)}℃`; })()}${Sd ? `<br>塩分の見込み 表面${Sd.s.toFixed(1)}・底${Sd.sb.toFixed(1)}psu（海は${SAL_OFF}。流れ込む真水 約${Sd.qf.toFixed(1)}m³/s${Sd.big ? '・主に' + Sd.big : ''}・囲まれ具合${Math.round(Sd.e * 100)}%）` : ''}${Bt ? `<br>底の見込み ${Bt.v.toFixed(1)}℃（沖で${Bt.z}mは表面より${Bt.dz >= 0 ? '+' : '−'}${Math.abs(Bt.dz).toFixed(1)}℃。底の魚はこれで判定）` : ''}${(() => { const S = souOf(spot, d); return S ? `<br>海の中（${S.n}）：<b class="sou">${S.st[0]}</b>　表面${S.s.toFixed(1)}℃・底${S.zb}m ${S.b.toFixed(1)}℃（${S.st[1]}）` : ''; })()}<br>${obsTxt}・予報とのずれ ${E.bias >= 0 ? '+' : '−'}${Math.abs(E.bias).toFixed(1)}℃｜当たり具合（沖）：${sc ? `1〜3日先は平均±${sc.v.toFixed(1)}℃（${sc.n}回）` : '記録中'}</p>`;
+      <p class="wsub">${F.name}・深さ${F.h}mとして計算｜沖の見込み ${E.v.toFixed(1)}℃${Fd.kr >= 0.05 ? `｜${F.rv}の水が入る（${Math.round(Fd.q)}m³/s・川の水 約${Fd.tr.toFixed(0)}℃・河口から${F.rd.toFixed(1)}km）` : ''}${(() => { const T0 = F.days[ymd(Date.now())]; if (!w || !T0) return ''; const x = T0.v - w.v; return `<br>今日の足元は${st}の実測より${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(1)}℃`; })()}${(() => { const N = nigoriOf(spot, d); return N ? `<br>濁りの見込み <b class="sou">${NIG[N.lv]}</b>${N.why.length ? '（' + N.why.join('・') + '）' : ''}` : ''; })()}${Sd ? `<br>塩分の見込み 表面${Sd.s.toFixed(1)}・底${Sd.sb.toFixed(1)}psu（海は${SAL_OFF}。流れ込む真水 約${Sd.qf.toFixed(1)}m³/s${Sd.big ? '・主に' + Sd.big : ''}・囲まれ具合${Math.round(Sd.e * 100)}%）` : ''}${Bt ? `<br>底の見込み ${Bt.v.toFixed(1)}℃（沖で${Bt.z}mは表面より${Bt.dz >= 0 ? '+' : '−'}${Math.abs(Bt.dz).toFixed(1)}℃。底の魚はこれで判定）` : ''}${(() => { const S = souOf(spot, d); return S ? `<br>海の中（${S.n}）：<b class="sou">${S.st[0]}</b>　表面${S.s.toFixed(1)}℃・底${S.zb}m ${S.b.toFixed(1)}℃（${S.st[1]}）` : ''; })()}<br>${obsTxt}・予報とのずれ ${E.bias >= 0 ? '+' : '−'}${Math.abs(E.bias).toFixed(1)}℃｜当たり具合（沖）：${sc ? `1〜3日先は平均±${sc.v.toFixed(1)}℃（${sc.n}回）` : '記録中'}</p>`;
   } else if (E) {
     const E0 = dayIdx ? sstEst(spot, dates()[0]) : null, df = E0 ? E.v - E0.v : null;
     const dl = num(df) ? `<span class="dl ${df > 0.05 ? 'up' : df < -0.05 ? 'dn' : ''}">今日から${Math.abs(df) < 0.05 ? '±' : df > 0 ? '+' : '−'}${Math.abs(df).toFixed(1)}</span>` : '';
@@ -1886,7 +1909,8 @@ function drawFish() {
   const t = Fd ? Fd.v : E ? E.v : w ? w.v : null;
   const tOf = f => f.bt && Bt ? Bt.v : t;
   const sOf = f => Sd ? (f.bt ? Sd.sb : Sd.s) : null;
-  const jOf = f => { const a = judgeFish(f, tOf(f)); return a == null ? null : Math.max(a, judgeSal(f, sOf(f))); };
+  const NG = nigoriOf(spot, d), jNg = f => f.ng === -1 && NG ? (NG.lv >= 3 ? 2 : NG.lv >= 2 ? 1 : 0) : 0;
+  const jOf = f => { const a = judgeFish(f, tOf(f)); return a == null ? null : Math.max(a, judgeSal(f, sOf(f)), jNg(f)); };
   // 並べ方：釣れそう順（◎→△→×。同じなら最初の10種が先）／名前順／底と上で分ける。×は畳んでおく
   const all = FISH_T.map((f, i) => ({ f, i, j: jOf(f), js: judgeSal(f, sOf(f)) }));
   const byJ = (a, b) => (a.j ?? 3) - (b.j ?? 3) || (!!a.f.more - !!b.f.more) || a.i - b.i;
@@ -1899,7 +1923,7 @@ function drawFish() {
     const sep = fishSort === 'bt' && lastBt !== !!f.bt ? `<p class="fgrp">${f.bt ? '底の魚（底の見込みで判定）' : '上・中層の魚（足元の見込みで判定）'}</p>` : ''; lastBt = !!f.bt;
     const r = fishRange(f);
     const mk = j == null ? '<span class="mk n">-</span>' : `<span class="mk bg${j}">${LV[j]}</span>`;
-    const rg = (r.ok ? `◎ ${r.ok[0]}〜${r.ok[1]}℃${r.mine ? '<br>（自分の値）' : ''}` : '資料なし') + (f.bt && Bt ? `<br>底 ${Bt.v.toFixed(1)}℃で判定` : '') + (js ? `<br><span class="c${js}">塩分が${js === 2 ? '低すぎ' : '少し低い'}</span>` : '');
+    const rg = (r.ok ? `◎ ${r.ok[0]}〜${r.ok[1]}℃${r.mine ? '<br>（自分の値）' : ''}` : '資料なし') + (f.bt && Bt ? `<br>底 ${Bt.v.toFixed(1)}℃で判定` : '') + (js ? `<br><span class="c${js}">塩分が${js === 2 ? '低すぎ' : '少し低い'}</span>` : '') + (jNg(f) ? `<br><span class="c${jNg(f)}">濁りに弱い</span>` : f.ng === 1 && NG && NG.lv >= 1 ? '<br><span class="c0">濁りが味方</span>' : '');
     const det = fishOpen === f.n ? `<div class="fd"><p>${esc(f.b)}</p>${f.sal ? `<p>塩分：${f.sal[0]}psu以上なら平気、${f.sal[1]}〜${f.sal[0]}psuは△、${f.sal[1]}psuより下は×（海は約33.5）。${f.sal[1] <= 4 ? '川や汽水にも入れる。' : f.sal[0] >= 30 ? '雨のあとの水潮に弱い。' : ''}</p>` : ''}
       <div class="ed" data-fe="${esc(f.n)}"><span class="rgx">◎ <input type="number" inputmode="decimal" step="0.5" data-k="o0" value="${r.ok ? r.ok[0] : ''}">〜<input type="number" inputmode="decimal" step="0.5" data-k="o1" value="${r.ok ? r.ok[1] : ''}">℃</span>
       <span class="rgx">△ <input type="number" inputmode="decimal" step="0.5" data-k="f0" value="${r.fair ? r.fair[0] : ''}">〜<input type="number" inputmode="decimal" step="0.5" data-k="f1" value="${r.fair ? r.fair[1] : ''}">℃</span>
@@ -2039,6 +2063,11 @@ async function openPick() {
     pLay.map = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', { maxZoom: 18, attribution: at });
     pLay.photo = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg', { maxZoom: 18, attribution: at });
     setLayer(lsGet('pickLayer') === 'photo' ? 'photo' : 'map');
+    // 重ねる地図（暗くする反転をかけない別の層に置く）。どちらも国土地理院。縮尺16まで
+    pmap.createPane('over'); pmap.getPane('over').style.zIndex = 250;
+    pOver.sea = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/ccm2/{z}/{x}/{y}.png', { pane: 'over', maxNativeZoom: 16, maxZoom: 18, opacity: 0.85, attribution: '沿岸海域土地条件図（' + at + '）' });
+    pOver.old = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/lcmfc2/{z}/{x}/{y}.png', { pane: 'over', maxNativeZoom: 16, maxZoom: 18, opacity: 0.85, attribution: '昔の地図（' + at + '）' });
+    for (const k of ['sea', 'old']) if (lsGet('over_' + k) === '1') setOver(k, true);
     pmap.on('click', e => mapTap(e));
     let zPrev = pmap.getZoom();
     pmap.on('zoomend', () => { const z = pmap.getZoom(); pickMap.classList.toggle('z12', z >= 12); if ((z >= KID_Z) !== (zPrev >= KID_Z) || (z >= MID_Z) !== (zPrev >= MID_Z)) drawPins(); zPrev = z; });
@@ -2048,7 +2077,14 @@ async function openPick() {
   drawPins();
 }
 // 背景の切り替え（地図／航空写真）。写真のときは暗くする色の反転をやめる
-const pLay = {};
+const pLay = {}, pOver = {};
+// 重ねる地図のオン・オフ（海底＝水深の線と底の砂・泥・岩／昔の地名）
+function setOver(k, on) {
+  if (!pmap || !pOver[k]) return;
+  if (on) pOver[k].addTo(pmap); else pmap.removeLayer(pOver[k]);
+  (k === 'sea' ? lySea : lyOld).classList.toggle('on', on);
+  try { localStorage.setItem('over_' + k, on ? '1' : '0'); } catch (e) {}
+}
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function setLayer(k) {
   for (const n of ['map', 'photo']) if (pLay[n] && pmap.hasLayer(pLay[n])) pmap.removeLayer(pLay[n]);
@@ -2058,6 +2094,8 @@ function setLayer(k) {
 }
 lyMap.addEventListener('click', () => pmap && setLayer('map'));
 lyPhoto.addEventListener('click', () => pmap && setLayer('photo'));
+lySea.addEventListener('click', () => pmap && setOver('sea', !pmap.hasLayer(pOver.sea)));
+lyOld.addEventListener('click', () => pmap && setOver('old', !pmap.hasLayer(pOver.old)));
 
 // 保存した場所を別の端末へ：名前と位置だけを短い文字にしてリンクとQRコードにする
 const b64e = t => btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -2657,6 +2695,7 @@ async function buildRows() {
     '気温平均': r1(avg(vs('tp'))), '気圧': r1(avg(vs('ps'))), '雨量(mm)': r1(vs('pr').reduce((a, b) => a + b, 0)),
     '水温': r1(avg(vs('sst'))), '見込み水温': (() => { const E = sstEst(sp, d1); return E ? r1(E.v) : ''; })(), '足元の見込み水温': (() => { const F = footRun(sp), x = F && F.days[d1]; return x ? r1(x.v) : ''; })(),
     '底の見込み水温': (() => { const F = footRun(sp), x = F && F.days[d1], B = x ? bottomEst(sp, d1, x.v) : null; return B ? r1(B.v) : ''; })(),
+    '濁りの見込み': (() => { const N = nigoriOf(sp, d1); return N ? NIG[N.lv] : ''; })(),
     '塩分の見込み': (() => { const R = saltRun(sp), x = R && R[d1]; return x ? r1(x.s) : ''; })(),
     '海の中': (() => { const S = souOf(sp, d1); return S ? S.st[0] : ''; })(), '表面と底の差': (() => { const S = souOf(sp, d1); return S ? r1(S.dt) : ''; })(), '波(m)': r1(avg(vs('wv'))),
     '日の出': sun ? hm(sun) : '', '日の入り': set ? hm(set) : '',
