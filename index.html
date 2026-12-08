@@ -443,7 +443,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/9 0:20';
+const APP_VER = '12/9 0:25';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1755,13 +1755,13 @@ function saltRun(sp) {
   return out;
 }
 // ===== 濁りの見込み（12/9）=====
-// 川の濁り：雨で増えた流れ込み ÷（それ ＋ 外の海との入れ替わり）。0.5%・2%・6% で4段
+// 川の濁り：雨で増えた流れ込み ÷（それ ＋ 外の海との入れ替わり）。1%・4%・12% で4段
 // 波の濁り（底荒れ）：その日と前の日の一番高い波。0.7m・1.3m・2.2m で4段。囲まれた港（85%以上）は1段下げる
 // 両方の悪いほう。濁りを嫌う魚（イカ・シロギス・ハゼ）は「濁り」で△、「強い濁り」で×。好む魚（スズキ・クロダイ・イシモチ）には印をつける
 const NIG = ['澄み', '少し濁り', '濁り', '強い濁り'];
 function nigoriOf(sp, d) {
   const SR = saltRun(sp), x = SR && SR[d]; if (!x) return null;
-  const r = x.qq / (x.qq + x.qx), a = r < 0.005 ? 0 : r < 0.02 ? 1 : r < 0.06 ? 2 : 3;
+  const r = x.qq / (x.qq + x.qx), a = r < 0.01 ? 0 : r < 0.04 ? 1 : r < 0.12 ? 2 : 3;
   const rows = wx[sp.id] || {}, prev = addDay(d, -1);
   const wv = Object.entries(rows).filter(([t, v]) => (t.startsWith(d) || t.startsWith(prev)) && num(v.wv)).map(([, v]) => v.wv);
   const mw = wv.length ? Math.max(...wv) : null;
