@@ -66,6 +66,7 @@ for f in scenes:
     try:
         blue = read_band(a['blue']['href'], TR, W, H)
         green = read_band(a['green']['href'], TR, W, H)
+        red = read_band(a['red']['href'], TR, W, H)
         nir = read_band(a['nir']['href'], TR, W, H)
         scl = read_band(a['scl']['href'], TR, W, H, Resampling.nearest)
     except Exception as e:
@@ -74,7 +75,7 @@ for f in scenes:
     # L2A は 10000 で割ると反射率（2022年以降は +1000 のずらしがある）
     # AWS のこのカタログは、ずらしをもう引いてある写真が多い（earthsearch:boa_offset_applied）。引いてなければ引く
     off = 0.0 if f['properties'].get('earthsearch:boa_offset_applied') else (1000.0 if f['properties']['datetime'][:10] >= '2022-01-25' else 0.0)
-    B, G, N = [(x - off) / 10000.0 for x in (blue, green, nir)]
+    B, G, R, N = [(x - off) / 10000.0 for x in (blue, green, red, nir)]
     water = (scl == 6) & (N < 0.05) & (B > 0) & (G > 0)
     if water.sum() < 1000:
         print('水が少ない', f['id'], flush=True)
@@ -85,6 +86,18 @@ for f in scenes:
     B = B - (N - nmin).clip(0, None) * 0.0
     stat = {k: [round(float(np.percentile(X[water], q)), 4) for q in (5, 50, 95)] for k, X in (('B', B), ('G', G), ('N', N))}
     print('明るさ', f['properties']['datetime'][:10], 'ずらし', off, int(water.sum()), int((scl == 6).sum()), stat, flush=True)
+    # 見本：雄勝湾・女川湾・石巻湾の切り抜きを本当の色で（海を見やすく明るめに）
+    import math
+    def yx(lat, lon):
+        f = lambda la: math.log(math.tan(math.pi / 4 + math.radians(la) / 2))
+        s0, w0, n0, e0 = transform_bounds('EPSG:3857', 'EPSG:4326', *GB)[1], transform_bounds('EPSG:3857', 'EPSG:4326', *GB)[0], transform_bounds('EPSG:3857', 'EPSG:4326', *GB)[3], transform_bounds('EPSG:3857', 'EPSG:4326', *GB)[2]
+        return int((f(n0) - f(lat)) / (f(n0) - f(s0)) * H), int((lon - w0) / (e0 - w0) * W)
+    os.makedirs(os.path.join(OUTD, 'sdb_look'), exist_ok=True)
+    for nm, (la1, lo0, la0, lo1) in {'ogatsu': (38.545, 141.44, 38.49, 141.53), 'onagawa': (38.46, 141.43, 38.40, 141.53), 'ishinomaki': (38.43, 141.25, 38.37, 141.35)}.items():
+        y0, x0 = yx(la1, lo0); y1, x1 = yx(la0, lo1)
+        rgb = np.stack([R[y0:y1, x0:x1], G[y0:y1, x0:x1], B[y0:y1, x0:x1]], -1)
+        rgb = np.clip(rgb / 0.08 * 255, 0, 255).astype(np.uint8)
+        Image.fromarray(rgb).save(os.path.join(OUTD, 'sdb_look', f"{nm}_{f['properties']['datetime'][:10]}.png"), optimize=True)
     ok = water & (B > 0.0005) & (G > 0.0005)
     r = np.full((H, W), np.nan, np.float32)
     r[ok] = np.log(1000 * B[ok]) / np.log(1000 * G[ok])
