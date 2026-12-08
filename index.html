@@ -426,7 +426,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/8 21:30';
+const APP_VER = '12/8 21:45';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1110,10 +1110,12 @@ function drawReco() {
   recoMsg.textContent = (calm === R.length ? 'どこも風が弱め。風で選ぶ必要はなさそう' : calm >= R.length * 0.6 ? `${calm}か所は風が弱め` : '') + old;
   const n = reco.all ? R.length : Math.min(10, R.length);
   recoList.innerHTML = R.slice(0, n).map((x, i) => {
+    // 印は時間帯全体の点（◎が4分の3以上で◎、4割以上で△）。下の行は、いちばん良い時間帯
+    const mk = x.sc >= 0.75 ? 0 : x.sc >= 0.4 ? 1 : 2;
     const best = Math.min(...x.hs.map(y => y[1])), hrs = x.hs.filter(y => y[1] === best).map(y => y[0]);
     const kid = !!x.s.pin, par = kid ? nearestSpot(x.s.lat, x.s.lon) : null;
     const tip = x.warn.length ? `<sup>巻</sup>` : '';
-    return `<button class="rcr" data-id="${esc(x.s.id)}" title="${esc(x.warn.join('・'))}"><span class="n">${i + 1}</span><span class="lv bg${best}">${LV[best]}${tip}</span><b>${kid ? '◆' : ''}${isFav(x.s) ? '★' : ''}${esc(x.s.name)}<small>${esc(kid ? par.area + '・' + par.name : x.s.area)}　${LV[best]} ${ranges(hrs)}${x.calm ? '（風弱め）' : ''}</small></b><span class="w"><em>${x.mx.toFixed(0)}m/s</em>${dir16(x.dir)}</span></button>`;
+    return `<button class="rcr" data-id="${esc(x.s.id)}" title="${esc(x.warn.join('・'))}"><span class="n">${i + 1}</span><span class="lv bg${mk}">${LV[mk]}${tip}</span><b>${kid ? '◆' : ''}${isFav(x.s) ? '★' : ''}${esc(x.s.name)}<small>${esc(kid ? par.area + '・' + par.name : x.s.area)}　${best < 2 ? LV[best] + ' ' + ranges(hrs) : 'ずっと×'}${x.calm ? '（風弱め）' : ''}</small></b><span class="w"><em>${x.mx.toFixed(0)}m/s</em>${dir16(x.dir)}</span></button>`;
   }).join('');
   recoMore.hidden = reco.all || R.length <= 10;
   recoMore.textContent = `全部見る（${R.length}か所）`;
