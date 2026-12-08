@@ -443,7 +443,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/9 0:25';
+const APP_VER = '12/9 0:30';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1747,7 +1747,7 @@ function saltRun(sp) {
     // 濁りのもと：雨で増えた分だけ（ふだんの水は澄んでいる）。大きい川は10日の中で一番少ない日からの増えた分
     if (Rq && num(Rq[d])) qmin = Math.min(qmin, Rq[d]);
     let qq = 0; for (const o of near) qq += o.km2 * ((res / 2) * 1e3 / 86400) * o.w;
-    if (Rq && num(Rq[d]) && qmin < Infinity) qq += (Rq[d] - qmin) * rw;
+    if (Rq && num(Rq[d]) && qmin < Infinity) qq += (Rq[d] - qmin) * rw * 0.5;   // 大きい川の濁りは沖へ広がるので半分
     const eq = SAL_OFF * (1 - qf / (qf + qx));
     S = S == null ? eq : S + (eq - S) * 0.6;
     out[d] = { s: S, sb: SAL_OFF - (SAL_OFF - S) * 0.3, qf, qb, big: qb >= 1 && qb > (top ? top.v : 0) ? R.r.name : null, e, qq, qx };
