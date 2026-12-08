@@ -72,7 +72,8 @@ for f in scenes:
         print('読めない', f['id'], e, flush=True)
         continue
     # L2A は 10000 で割ると反射率（2022年以降は +1000 のずらしがある）
-    off = 1000.0 if f['properties']['datetime'][:10] >= '2022-01-25' else 0.0
+    # AWS のこのカタログは、ずらしをもう引いてある写真が多い（earthsearch:boa_offset_applied）。引いてなければ引く
+    off = 0.0 if f['properties'].get('earthsearch:boa_offset_applied') else (1000.0 if f['properties']['datetime'][:10] >= '2022-01-25' else 0.0)
     B, G, N = [(x - off) / 10000.0 for x in (blue, green, nir)]
     water = (scl == 6) & (N < 0.05) & (B > 0) & (G > 0)
     if water.sum() < 1000:
@@ -83,7 +84,7 @@ for f in scenes:
     nmin = float(np.percentile(N[water], 1))
     B = B - (N - nmin).clip(0, None) * 0.0
     stat = {k: [round(float(np.percentile(X[water], q)), 4) for q in (5, 50, 95)] for k, X in (('B', B), ('G', G), ('N', N))}
-    print('明るさ', f['properties']['datetime'][:10], int(water.sum()), stat, flush=True)
+    print('明るさ', f['properties']['datetime'][:10], 'ずらし', off, int(water.sum()), int((scl == 6).sum()), stat, flush=True)
     ok = water & (B > 0.0005) & (G > 0.0005)
     r = np.full((H, W), np.nan, np.float32)
     r[ok] = np.log(1000 * B[ok]) / np.log(1000 * G[ok])
