@@ -6,7 +6,7 @@ import json, os, datetime, urllib.request
 OUT = os.path.join(os.path.dirname(__file__), '..', 'data', 'sou.json')
 # 湾の外（モデルで海になっている所）。名前は画面に出す
 POINTS = {
-    '追波湾': (38.58, 141.53),
+    '追波湾': (38.60, 141.56),
     '雄勝湾の外': (38.50, 141.56),
     '女川湾の外': (38.44, 141.56),
     '牡鹿の東': (38.30, 141.58),
@@ -127,6 +127,14 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8') as fp:
         json.dump(data, fp, ensure_ascii=False, separators=(',', ':'))
+    # 画面用の軽い版：直近21日と先の予報だけ、深さは50mまで
+    since = (now - datetime.timedelta(days=21)).astimezone(JST).strftime('%Y-%m-%d')
+    light = {k: data[k] for k in ('checked', 'today') if k in data}
+    light['points'] = {n: {'lat': p['lat'], 'lon': p['lon'], 'days': {d: {z: v for z, v in pr.items() if float(z) <= 50}
+                                                                        for d, pr in p['days'].items() if d >= since}}
+                       for n, p in pts.items() if p.get('days')}
+    with open(OUT.replace('sou.json', 'sou_now.json'), 'w', encoding='utf-8') as fp:
+        json.dump(light, fp, ensure_ascii=False, separators=(',', ':'))
     print(json.dumps({'checked': data['checked'], 'error': errs, 'n': {k: len(v['days']) for k, v in pts.items()}}, ensure_ascii=False))
 
 

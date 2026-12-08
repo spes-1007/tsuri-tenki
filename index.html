@@ -195,6 +195,7 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 .wt{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .wt b{font-size:30px;line-height:1.1}.wt b i{font-style:normal;font-size:15px;color:var(--sub)}
 .wt .dl{font-size:14px;font-weight:700}.wt .dl.up{color:#ff9a94}.wt .dl.dn{color:#7fb4ff}
+.wsub .sou{color:var(--ink)}
 .wt .wlab{margin-left:auto;font-size:13px;color:var(--sub)}
 .wt select{margin-left:auto;font:inherit;font-size:14px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);max-width:56%}
 .wsub{font-size:12px;color:var(--sub);margin:2px 0 8px}.wsub.old{color:var(--warn)}
@@ -305,7 +306,7 @@ html{scroll-padding-top:150px}
 <h2>ほかの情報</h2>
 <div class="links" id="moreBtns"></div>
 </section>
-<p class="credit">出典：<a href="https://www.jma.go.jp/">気象庁</a>／<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>／<a href="https://open-meteo.com/">Open-Meteo.com</a>（CC BY 4.0）／川の流れる量：<a href="https://www.globalfloods.eu/">GloFAS（Copernicus）</a></p>
+<p class="credit">出典：<a href="https://www.jma.go.jp/">気象庁</a>／<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>／<a href="https://open-meteo.com/">Open-Meteo.com</a>（CC BY 4.0）／深さごとの水温：<a href="https://www.hycom.org/">HYCOM</a>／川の流れる量：<a href="https://www.globalfloods.eu/">GloFAS（Copernicus）</a></p>
 </main>
 
 <style>
@@ -430,7 +431,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/8 22:20';
+const APP_VER = '12/8 22:40';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1652,6 +1653,31 @@ function footRun(sp) {
   }
   return { days: out, ...f, rv: R.r.name, rd: R.d };
 }
+// ===== 海の中の混ざり具合（12/8 夜）=====
+// 係（scripts/sou.py）が HYCOM の深さごとの水温を湾の外の5か所で1日1つ取って data/sou_now.json に置いている
+// 表面と底（30mまでで一番深い所）の差で見る：
+//   +1.0℃以上 = 層になっている（表面だけ温かい。底は冷たいまま）
+//   −0.5℃以下 = 表面が冷たい（冷えた水や川の水が上に乗っている）
+//   差が0.3℃未満で、14日以内に「層になっている」日があった = 混ざったばかり（ターンオーバー。濁りやすく、底の魚の食いが落ちやすい）
+//   それ以外 = よく混ざっている
+let sou = null;
+async function loadSou() { try { sou = await getJSON('data/sou_now.json?t=' + Math.floor(Date.now() / 3600e3)); } catch (e) { sou = false; } }
+function souOf(sp, d) {
+  if (!sou || !sou.points) return null;
+  const ps = Object.entries(sou.points).map(([n, p]) => ({ n, p, k: kmOf(sp, p) })).sort((a, b) => a.k - b.k);
+  if (!ps.length) return null;
+  const { n, p } = ps[0];
+  const at = dd => { const pr = p.days[dd]; if (!pr) return null; const zs = Object.keys(pr).map(Number).filter(z => z <= 30).sort((a, b) => a - b); if (!zs.length) return null; const zb = zs[zs.length - 1]; return { s: pr[String(zs[0])] ?? pr['0'], b: pr[String(zb)], zb, dt: (pr[String(zs[0])] ?? pr['0']) - pr[String(zb)] }; };
+  const x = at(d); if (!x || !num(x.s) || !num(x.b)) return null;
+  let st;
+  if (x.dt >= 1) st = ['層になっている', '表面だけ温かい。底は冷たいまま'];
+  else if (x.dt <= -0.5) st = ['表面が冷たい', '冷えた水や川の水が上に乗っている'];
+  else {
+    const was = Array.from({ length: 14 }, (_, k) => at(addDay(d, -1 - k))).some(y => y && y.dt >= 1);
+    st = Math.abs(x.dt) < 0.3 && was ? ['混ざったばかり', 'ターンオーバー。濁りやすく、底の魚の食いが落ちやすい'] : ['よく混ざっている', '表面から底まで同じくらい'];
+  }
+  return { n, ...x, st };
+}
 // 当たり具合：係が残した見込み（fc）のうち、1〜3日先のものと実測の差
 function sstScore(st) {
   const fc = suion && suion.fc; if (!fc) return null;
@@ -1672,7 +1698,7 @@ function drawFish() {
     const dl = num(df) ? `<span class="dl ${df > 0.05 ? 'up' : df < -0.05 ? 'dn' : ''}">今日から${Math.abs(df) < 0.05 ? '±' : df > 0 ? '+' : '−'}${Math.abs(df).toFixed(1)}</span>` : '';
     const sc = sstScore(st);
     head = `<div class="wt"><b>${Fd.v.toFixed(1)}<i>℃</i></b>${dl}<span class="wlab">${dw} 足元の見込み</span></div>
-      <p class="wsub">${F.name}・深さ${F.h}mとして計算｜沖の見込み ${E.v.toFixed(1)}℃${Fd.kr >= 0.05 ? `｜${F.rv}の水が入る（${Math.round(Fd.q)}m³/s・川の水 約${Fd.tr.toFixed(0)}℃・河口から${F.rd.toFixed(1)}km）` : ''}${(() => { const T0 = F.days[ymd(Date.now())]; if (!w || !T0) return ''; const x = T0.v - w.v; return `<br>今日の足元は${st}の実測より${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(1)}℃`; })()}<br>${obsTxt}・予報とのずれ ${E.bias >= 0 ? '+' : '−'}${Math.abs(E.bias).toFixed(1)}℃｜当たり具合（沖）：${sc ? `1〜3日先は平均±${sc.v.toFixed(1)}℃（${sc.n}回）` : '記録中'}</p>`;
+      <p class="wsub">${F.name}・深さ${F.h}mとして計算｜沖の見込み ${E.v.toFixed(1)}℃${Fd.kr >= 0.05 ? `｜${F.rv}の水が入る（${Math.round(Fd.q)}m³/s・川の水 約${Fd.tr.toFixed(0)}℃・河口から${F.rd.toFixed(1)}km）` : ''}${(() => { const T0 = F.days[ymd(Date.now())]; if (!w || !T0) return ''; const x = T0.v - w.v; return `<br>今日の足元は${st}の実測より${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(1)}℃`; })()}${(() => { const S = souOf(spot, d); return S ? `<br>海の中（${S.n}）：<b class="sou">${S.st[0]}</b>　表面${S.s.toFixed(1)}℃・底${S.zb}m ${S.b.toFixed(1)}℃（${S.st[1]}）` : ''; })()}<br>${obsTxt}・予報とのずれ ${E.bias >= 0 ? '+' : '−'}${Math.abs(E.bias).toFixed(1)}℃｜当たり具合（沖）：${sc ? `1〜3日先は平均±${sc.v.toFixed(1)}℃（${sc.n}回）` : '記録中'}</p>`;
   } else if (E) {
     const E0 = dayIdx ? sstEst(spot, dates()[0]) : null, df = E0 ? E.v - E0.v : null;
     const dl = num(df) ? `<span class="dl ${df > 0.05 ? 'up' : df < -0.05 ? 'dn' : ''}">今日から${Math.abs(df) < 0.05 ? '±' : df > 0 ? '+' : '−'}${Math.abs(df).toFixed(1)}</span>` : '';
@@ -2406,7 +2432,7 @@ async function buildRows() {
   let e = rec.end ? toMs(rec.date, rec.end) : (ft.length ? Math.max(...ft) : null);
   if (s == null || e == null) throw new Error('始めた時刻とやめた時刻を入れてください');
   if (e < s) e += 24 * H;                       // 日付をまたいだ夜釣り
-  await Promise.all([loadAir(sp), loadSstSt(), loadRiver()]);
+  await Promise.all([loadAir(sp), loadSstSt(), loadRiver(), sou ? null : loadSou()]);
   fish.forEach(f => { if (num(f.ms) && !f.d && f.ms < s - H) f.ms += 24 * H; });
   const d1 = ymd(s), d2 = ymd(e);
   await loadSuion().catch(() => {});
@@ -2437,7 +2463,8 @@ async function buildRows() {
     '風向（多い向き）': dir16(vecDir(hrs.filter(r => num(r.ws) && num(r.wd)).map(r => [r.ws, r.wd]))),
     '風裏（釣り中）': (() => { const v = hrs.map(r => leeW(sp, r)).filter(x => x && !x.out); return v.length ? [0, 1, 2].map(l => `${LEE[l]}${v.filter(x => x.lvl === l).length}`).join(' ') + (v.some(x => x.warn.length) ? ' 巻きやすい時間あり' : '') : ''; })(),
     '気温平均': r1(avg(vs('tp'))), '気圧': r1(avg(vs('ps'))), '雨量(mm)': r1(vs('pr').reduce((a, b) => a + b, 0)),
-    '水温': r1(avg(vs('sst'))), '見込み水温': (() => { const E = sstEst(sp, d1); return E ? r1(E.v) : ''; })(), '足元の見込み水温': (() => { const F = footRun(sp), x = F && F.days[d1]; return x ? r1(x.v) : ''; })(), '波(m)': r1(avg(vs('wv'))),
+    '水温': r1(avg(vs('sst'))), '見込み水温': (() => { const E = sstEst(sp, d1); return E ? r1(E.v) : ''; })(), '足元の見込み水温': (() => { const F = footRun(sp), x = F && F.days[d1]; return x ? r1(x.v) : ''; })(),
+    '海の中': (() => { const S = souOf(sp, d1); return S ? S.st[0] : ''; })(), '表面と底の差': (() => { const S = souOf(sp, d1); return S ? r1(S.dt) : ''; })(), '波(m)': r1(avg(vs('wv'))),
     '日の出': sun ? hm(sun) : '', '日の入り': set ? hm(set) : '',
   };
   const at = t => {
@@ -2505,7 +2532,7 @@ ro.observe(wSvg); ro.observe(tSvg);
 const rm = new ResizeObserver(() => drawMap()); rm.observe(map);
 render();
 loadJma().then(render);
-Promise.all([loadSuion(), loadSstSt(), loadRiver()]).then(render);
+Promise.all([loadSuion(), loadSstSt(), loadRiver(), loadSou()]).then(render);
 checkPinLink();
 loadDem().then(render);
 loadObs(spot.tide).then(render);
