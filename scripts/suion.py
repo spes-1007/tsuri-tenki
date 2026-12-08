@@ -75,6 +75,73 @@ def parse_rows(text):
         rows[date] = {s: {'10': f[2 * k], '15': f[2 * k + 1]} for k, s in enumerate(STATIONS)}
     return rows
 
+# ===== 見込み水温の記録（あとで当たり具合を出すため）=====
+# 画面（index.html の sstEst）と同じ計算：見込み = 観測点の予報モデルの水温（1日の平均） − ずれ
+# ずれ = 「予報モデル − 実測」の、実測のある直近5日（10日以内）の真ん中の値。実測は10時と15時の平均で、前後3日の真ん中から1.5℃以上離れた値ははじく
+ST_LL = {'江島': (38.395, 141.597), '田代島': (38.297, 141.424)}
+FC_KEEP_DAYS = 90
+
+def median(a):
+    b = sorted(x for x in a if x is not None)
+    n = len(b)
+    return None if not n else (b[(n - 1) // 2] if n % 2 else (b[n // 2 - 1] + b[n // 2]) / 2)
+
+def add_day(d, k):
+    return (datetime.date.fromisoformat(d) + datetime.timedelta(days=k)).isoformat()
+
+def obs_clean(history, st):
+    raw = {}
+    for x in history:
+        if x['st'] != st:
+            continue
+        v = [t for t in (x.get('t10'), x.get('t15')) if t is not None]
+        if v:
+            raw[x['date']] = sum(v) / len(v)
+    out = {}
+    for d, v in raw.items():
+        nb = [raw[add_day(d, k)] for k in (-3, -2, -1, 1, 2, 3) if add_day(d, k) in raw]
+        if len(nb) >= 2 and abs(v - median(nb)) > 1.5:
+            continue
+        out[d] = v
+    return out
+
+def model_sst():
+    ns = list(ST_LL)
+    q = urllib.parse.urlencode({
+        'latitude': ','.join(str(ST_LL[n][0]) for n in ns), 'longitude': ','.join(str(ST_LL[n][1]) for n in ns),
+        'timezone': 'Asia/Tokyo', 'past_days': 10, 'forecast_days': 7, 'daily': 'sea_surface_temperature_mean'})
+    req = urllib.request.Request('https://marine-api.open-meteo.com/v1/marine?' + q, headers={'User-Agent': 'tsuri-tenki'})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        j = json.load(r)
+    arr = j if isinstance(j, list) else [j]
+    out = {}
+    for n, a in zip(ns, arr):
+        d = a.get('daily') or {}
+        out[n] = {t: v for t, v in zip(d.get('time', []), d.get('sea_surface_temperature_mean', [])) if v is not None}
+    return out
+
+def record_forecast(data, today):
+    try:
+        m = model_sst()
+    except Exception as e:
+        data['fc_error'] = f'予報の水温を取れませんでした: {e}'
+        return
+    data.pop('fc_error', None)
+    fc = data.get('fc', {})
+    snap = {}
+    for st, md in m.items():
+        o = obs_clean(data.get('history', []), st)
+        ds = sorted(d for d in o if add_day(today, -10) < d <= today and d in md)[-5:]
+        if len(ds) < 2:
+            continue
+        bias = median([md[d] - o[d] for d in ds])
+        snap[st] = {'bias': round(bias, 2), 'n': len(ds),
+                    'est': {d: round(v - bias, 2) for d, v in md.items() if d > today}}
+    if snap:
+        fc[today] = snap   # 同じ日に何度か動いたら、その日の最後の見込みで上書き
+    cutoff = add_day(today, -FC_KEEP_DAYS)
+    data['fc'] = {d: v for d, v in sorted(fc.items()) if d >= cutoff}
+
 def main():
     try:
         with open(OUT, encoding='utf-8') as fp:
@@ -116,6 +183,7 @@ def main():
         t = texts[0] if texts else ''
         i = t.find('定地水温')
         data['debug'] = t[max(0, i - 200): i + 1500]
+    record_forecast(data, now.strftime('%Y-%m-%d'))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8') as fp:
         json.dump(data, fp, ensure_ascii=False, indent=1)
