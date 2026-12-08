@@ -1,10 +1,9 @@
 # 深さごとの水温（HYCOM ESPC-D-V02、約8kmの網目・3時間ごと・8日先まで）を、湾の外の数か所で1日1つずつ取って
 # data/sou.json に貯める。表面と底の差から「層になっている／混ざっている／混ざり始め（ターンオーバー）」を見るため
 # 画面（ブラウザ）からは HYCOM を直接読めない（CORS）ので、GitHub の係が取ってくる
-import json, os, csv, io, datetime, urllib.request, urllib.parse
+import json, os, datetime, urllib.request
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'data', 'sou.json')
-URL = 'https://ncss.hycom.org/thredds/ncss/FMRC_ESPC-D-V02_t3z/FMRC_ESPC-D-V02_t3z_best.ncd'
 # 湾の外（モデルで海になっている所）。名前は画面に出す
 POINTS = {
     '追波湾': (38.58, 141.53),
@@ -17,35 +16,79 @@ KEEP_DAYS = 400
 JST = datetime.timezone(datetime.timedelta(hours=9))
 
 
+DAP = 'https://tds.hycom.org/thredds/dodsC/FMRC_ESPC-D-V02_t3z/FMRC_ESPC-D-V02_t3z_best.ncd'
+_axes = {}
+
+
+def get(url, timeout=240):
+    req = urllib.request.Request(url, headers={'User-Agent': 'tsuri-tenki'})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode('utf-8', 'replace')
+
+
+def ascii_values(txt):
+    # OPeNDAP の ascii：区切り線のあとに「名前[n]」の行、その下に数字。格子は「[i][j][k], 値, 値…」
+    body = txt.split('---------------------------------------------', 1)[-1]
+    out = []
+    for line in body.splitlines()[1:]:
+        line = line.strip()
+        if not line:
+            continue
+        if line.startswith('['):
+            line = line.split(',', 1)[1] if ',' in line else ''
+        for x in line.split(','):
+            x = x.strip()
+            try:
+                out.append(float(x))
+            except ValueError:
+                pass
+    return out
+
+
+def axes():
+    if _axes:
+        return _axes
+    das = get(DAP + '.das', 120)
+    import re
+    m = re.search(r'time \{[^}]*?units "([^"]+)"', das, re.S)
+    unit = m.group(1) if m else 'hours since 2000-01-01 00:00:00'
+    base = datetime.datetime.fromisoformat(re.search(r'since (\d{4}-\d\d-\d\d[ T]\d\d:\d\d:\d\d)', unit).group(1).replace(' ', 'T')).replace(tzinfo=datetime.timezone.utc)
+    step = 3600 if unit.startswith('hours') else 86400 if unit.startswith('days') else 60
+    _axes['time'] = [base + datetime.timedelta(seconds=v * step) for v in ascii_values(get(DAP + '.ascii?time'))]
+    _axes['lat'] = ascii_values(get(DAP + '.ascii?lat'))
+    _axes['lon'] = ascii_values(get(DAP + '.ascii?lon'))
+    _axes['depth'] = ascii_values(get(DAP + '.ascii?depth'))
+    return _axes
+
+
 def fetch_point(lat, lon, t0, t1):
-    q = urllib.parse.urlencode({'var': 'water_temp', 'latitude': lat, 'longitude': lon,
-                                'time_start': t0, 'time_end': t1, 'timeStride': 8, 'accept': 'csv'})
-    req = urllib.request.Request(URL + '?' + q, headers={'User-Agent': 'tsuri-tenki'})
-    with urllib.request.urlopen(req, timeout=180) as r:
-        txt = r.read().decode('utf-8', 'replace')
-    rows = list(csv.reader(io.StringIO(txt)))
-    head = [h.lower() for h in rows[0]]
-    it = next(i for i, h in enumerate(head) if h.startswith('time'))
-    iz = next(i for i, h in enumerate(head) if 'depth' in h or h.startswith('vertcoord'))
-    iv = next(i for i, h in enumerate(head) if h.startswith('water_temp'))
-    ila = next((i for i, h in enumerate(head) if h.startswith('lat')), None)
-    ilo = next((i for i, h in enumerate(head) if h.startswith('lon')), None)
-    prof, grid = {}, None
-    for r in rows[1:]:
-        if len(r) <= max(it, iz, iv):
-            continue
-        try:
-            v, z = float(r[iv]), float(r[iz])
-        except ValueError:
-            continue
-        if v != v or v < -5 or v > 40:   # 欠け（陸・海底より下）
-            continue
-        t = datetime.datetime.fromisoformat(r[it].replace('Z', '+00:00')).astimezone(JST)
-        d = t.strftime('%Y-%m-%d')
-        prof.setdefault(d, {})[str(int(z)) if z == int(z) else str(z)] = round(v, 2)
-        if grid is None and ila is not None:
-            grid = [float(r[ila]), float(r[ilo])]
-    return prof, grid, txt[:300]
+    A = axes()
+    near = lambda arr, v: min(range(len(arr)), key=lambda i: abs(arr[i] - v))
+    j = near(A['lat'], lat)
+    lon360 = lon % 360
+    i = near(A['lon'], lon360 if max(A['lon']) > 180 else lon)
+    ts = [k for k, t in enumerate(A['time']) if t0 <= t <= t1 and t.hour == 3]   # 日本時間の正午
+    if not ts:
+        return {}, None, 'その期間の時刻がありません'
+    k0, k1 = ts[0], ts[-1]
+    stride = 1 if len(ts) < 2 else ts[1] - ts[0]
+    nz = len(A['depth'])
+    txt = get(f"{DAP}.ascii?water_temp[{k0}:{stride}:{k1}][0:1:{nz - 1}][{j}][{i}]")
+    vals = ascii_values(txt)
+    want = list(range(k0, k1 + 1, stride))
+    prof = {}
+    for a, k in enumerate(want):
+        d = A['time'][k].astimezone(JST).strftime('%Y-%m-%d')
+        for b in range(nz):
+            idx = a * nz + b
+            if idx >= len(vals):
+                break
+            v = vals[idx]
+            if v != v or v < -5 or v > 40:
+                continue
+            z = A['depth'][b]
+            prof.setdefault(d, {})[str(int(z)) if z == int(z) else str(z)] = round(v, 2)
+    return prof, [A['lat'][j], A['lon'][i]], txt[:200]
 
 
 def main():
@@ -55,9 +98,9 @@ def main():
     except Exception:
         data = {}
     now = datetime.datetime.now(datetime.timezone.utc)
-    t0 = (now - datetime.timedelta(days=7)).strftime('%Y-%m-%dT03:00:00Z')   # 日本時間の正午ごろ
-    t1 = (now + datetime.timedelta(days=8)).strftime('%Y-%m-%dT03:00:00Z')
-    data['source'] = URL
+    t0 = now - datetime.timedelta(days=7)
+    t1 = now + datetime.timedelta(days=9)
+    data['source'] = DAP
     data['checked'] = now.astimezone(JST).isoformat(timespec='minutes')
     pts = data.get('points', {})
     errs = {}
