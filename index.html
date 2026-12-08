@@ -195,6 +195,10 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 .wt{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .wt b{font-size:30px;line-height:1.1}.wt b i{font-style:normal;font-size:15px;color:var(--sub)}
 .wt .dl{font-size:14px;font-weight:700}.wt .dl.up{color:#ff9a94}.wt .dl.dn{color:#7fb4ff}
+.fsort{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;margin:6px 0 4px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px}
+.fsort button{border:0;background:none;color:var(--sub);border-radius:9px;min-height:38px;font-size:13px;cursor:pointer}.fsort button.on{background:var(--sea);color:#04202b;font-weight:700}
+.fgrp{font-size:12px;color:var(--sub);margin:10px 0 2px}
+.fmore{width:100%;min-height:40px;margin-top:6px;border-radius:10px;border:1px dashed var(--line);background:none;color:var(--sub);cursor:pointer}
 .wsub .sou{color:var(--ink)}
 .wt .wlab{margin-left:auto;font-size:13px;color:var(--sub)}
 .wt select{margin-left:auto;font:inherit;font-size:14px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);max-width:56%}
@@ -431,7 +435,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/8 22:50';
+const APP_VER = '12/8 23:00';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1453,7 +1457,8 @@ days.addEventListener('click', e => { const b = e.target.closest('.day,.dm'); if
 // ===== 水温と魚（県の定地水温 × 魚ごとの適水温） =====
 // 水温は GitHub の係が数時間おきに宮城水産NAVIから取ってきて data/suion.json に置いている
 const WST = ['気仙沼','歌津','江島','田代島','佐須浜','桂島','亘理'];
-let suion = null, fishOpen = null;
+let suion = null, fishOpen = null, fishAll = false, fishSort = 'j';
+try { fishSort = localStorage.getItem('fishSort') || 'j'; } catch (e) {}
 async function loadSuion() {
   try { suion = await getJSON('data/suion.json?t=' + Math.floor(Date.now() / 600e3)); saveCache('suion', suion); srcSt['定地水温'] = true; }
   catch (e) { const c = readCache('suion'); suion = c ? c.v : false; srcSt['定地水温'] = false; }
@@ -1491,6 +1496,97 @@ const FISH_T = [
   { n:'ヒラメ', bt:1, sp:'', ok:[13,24], fair:[10,26], g:'l', gl:'地元の記録＋実験',
     b:'宮城のサーフ釣り師：11℃台で活性が落ちはじめ、10℃台ではなかなか口を使わない。春は13℃を超える日が出たら狙い始め、13〜14℃が2日以上続いた朝がよい。実験（青森の越冬飼育）では8℃前後でまれ、7.5℃以下で全く食べず、高いほどよく食べた。成長に最もよいのは20〜25℃。体が食べる温度より、岸で釣れる温度のほうが3℃ほど高い。',
     src:[['TSURI HACK 宮城県サーフ フィールドレポートVol.2','https://tsurihack.com/4862'],['東北ハンターブログ 春ヒラメを求めて','https://ameblo.jp/tohokuhunter/entry-12590685195.html'],['青森県水産増殖センター（1984）ヒラメ若齢魚の越冬飼育','https://www.aomori-itc.or.jp/_files/00082266/233-236.pdf']] },
+  // 12/8 夜に足した魚（宮城で岸から釣れるもの）。境目は一般の目安で、宮城の記録ではまだ確かめていない
+  { n:'カサゴ', bt:1, sp:'', ok:[13,22], fair:[9,26], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。岩の穴・テトラ。宮城では数は少なめ。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'ムラソイ', bt:1, sp:'', ok:[10,20], fair:[6,24], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。浅い磯・ゴロタの穴釣り。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'ガヤ', sp:'エゾメバル', ok:[6,14], fair:[2,18], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。冷たい水が好きな小型のメバル。冬〜春の港。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'クジメ', bt:1, sp:'', ok:[8,18], fair:[4,22], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。アイナメの仲間。港の岩まわり。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'ボッケ', bt:1, sp:'ケムシカジカ', ok:[3,10], fair:[1,13], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。冬に浅場へ卵を産みに来る。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'ホッケ', sp:'', ok:[5,12], fair:[2,15], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。冷たい年の冬〜春に回ってくる。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'マガレイ', bt:1, sp:'', ok:[5,13], fair:[2,17], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。冬〜春の投げ釣り。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'イシガレイ', bt:1, sp:'', ok:[8,18], fair:[4,22], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。河口・砂地の投げ釣り。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'ナメタガレイ', bt:1, sp:'ババガレイ', ok:[5,13], fair:[2,16], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。冬の船・深めの投げ。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'ハゼ', bt:1, sp:'マハゼ', ok:[15,25], fair:[10,28], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。夏〜秋の河口・万石浦。冬は深場へ。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'シロギス', bt:1, sp:'', ok:[17,25], fair:[14,28], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。夏の砂浜の投げ釣り。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'イシモチ', bt:1, sp:'ニベ', ok:[13,22], fair:[10,25], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。濁った日の砂浜・夜の投げ。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'マゴチ', bt:1, sp:'', ok:[18,27], fair:[15,29], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。夏の砂地。ルアー・泳がせ。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'クロダイ', sp:'チヌ', ok:[14,25], fair:[10,28], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。近年の宮城で増えている。夏〜秋。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'マダイ', sp:'', ok:[15,24], fair:[12,27], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。岸からはまれ。秋の船。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'ウミタナゴ', sp:'', ok:[10,18], fair:[7,22], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。港の浮き釣り。春に子を産む。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'サヨリ', sp:'', ok:[13,22], fair:[10,25], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。秋の港の表層。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'イワシ', sp:'カタクチ・マイワシ', ok:[14,22], fair:[11,25], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。サビキ。夏〜秋。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'コノシロ', sp:'', ok:[12,24], fair:[8,27], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。港・河口のサビキ。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'イナダ', sp:'ブリの若魚', ok:[16,21], fair:[13,25], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。夏〜秋の回遊。ルアー。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'サゴシ', sp:'サワラの若魚', ok:[16,22], fair:[13,25], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。秋の回遊。ルアー。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'タチウオ', sp:'', ok:[18,25], fair:[15,27], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。温かい年の秋に回ってくる。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'ヤリイカ', sp:'', ok:[10,15], fair:[7,18], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。冬〜春の夜の港。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'スルメイカ', sp:'', ok:[14,20], fair:[10,23], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。夏〜秋の夜。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'マダコ', bt:1, sp:'', ok:[15,25], fair:[12,28], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。夏の港・岩場。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'ミズダコ', bt:1, sp:'', ok:[4,12], fair:[2,16], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。冷たい季節の港・岩場。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'フグ', sp:'クサフグ', ok:[15,25], fair:[12,28], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。夏のエサ取り。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'ボラ', sp:'', ok:[13,26], fair:[8,30], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。河口・港。一年中いる。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'ホウボウ', bt:1, sp:'', ok:[12,20], fair:[9,23], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。砂地の投げ・船。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
+  { n:'キュウセン', bt:1, sp:'ベラ', ok:[18,26], fair:[15,28], g:'e', gl:'一般の目安', more:1,
+    b:'釣り人向けの一般的な目安（宮城の記録ではまだ確かめていない）。夏の岩まわり。水温が下がると砂に潜る。記録がたまったら自分の値に直す。',
+    src:[['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
 ];
 const fishRange = f => { const o = (cfg.fishT || {})[f.n]; return o && Array.isArray(o.ok) ? { ok:o.ok, fair:o.fair || f.fair, mine:true } : { ok:f.ok, fair:f.fair, mine:false }; };
 function judgeFish(f, t) {
@@ -1728,8 +1824,16 @@ function drawFish() {
   fishSub.textContent = '';
   const t = Fd ? Fd.v : E ? E.v : w ? w.v : null;
   const tOf = f => f.bt && Bt ? Bt.v : t;
-  const rows = FISH_T.map((f, i) => ({ f, i, j: judgeFish(f, tOf(f)) })).sort((a, b) => (a.j ?? 3) - (b.j ?? 3) || a.i - b.i);
-  box.innerHTML = head + '<div class="fl2">' + rows.map(({ f, j }) => {
+  // 並べ方：釣れそう順（◎→△→×。同じなら最初の10種が先）／名前順／底と上で分ける。×は畳んでおく
+  const all = FISH_T.map((f, i) => ({ f, i, j: judgeFish(f, tOf(f)) }));
+  const byJ = (a, b) => (a.j ?? 3) - (b.j ?? 3) || (!!a.f.more - !!b.f.more) || a.i - b.i;
+  const srt = fishSort === 'name' ? (a, b) => a.f.n.localeCompare(b.f.n, 'ja') : fishSort === 'bt' ? (a, b) => (!a.f.bt - !b.f.bt) || byJ(a, b) : byJ;
+  const sorted = all.sort(srt), shown = fishAll ? sorted : sorted.filter(x => x.j !== 2), hid = sorted.length - shown.length;
+  const ctl = `<div class="fsort">${[['j', '釣れそう順'], ['bt', '底と上で分ける'], ['name', '名前順']].map(([k, n]) => `<button type="button" data-fsort="${k}" class="${fishSort === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+  let lastBt = null;
+  const rows = shown;
+  box.innerHTML = head + ctl + '<div class="fl2">' + rows.map(({ f, j }) => {
+    const sep = fishSort === 'bt' && lastBt !== !!f.bt ? `<p class="fgrp">${f.bt ? '底の魚（底の見込みで判定）' : '上・中層の魚（足元の見込みで判定）'}</p>` : ''; lastBt = !!f.bt;
     const r = fishRange(f);
     const mk = j == null ? '<span class="mk n">-</span>' : `<span class="mk bg${j}">${LV[j]}</span>`;
     const rg = (r.ok ? `◎ ${r.ok[0]}〜${r.ok[1]}℃${r.mine ? '<br>（自分の値）' : ''}` : '資料なし') + (f.bt && Bt ? `<br>底 ${Bt.v.toFixed(1)}℃で判定` : '');
@@ -1738,8 +1842,8 @@ function drawFish() {
       <div class="ed" data-fe="${esc(f.n)}"><span class="rgx">◎ <input type="number" inputmode="decimal" step="0.5" data-k="o0" value="${r.ok ? r.ok[0] : ''}">〜<input type="number" inputmode="decimal" step="0.5" data-k="o1" value="${r.ok ? r.ok[1] : ''}">℃</span>
       <span class="rgx">△ <input type="number" inputmode="decimal" step="0.5" data-k="f0" value="${r.fair ? r.fair[0] : ''}">〜<input type="number" inputmode="decimal" step="0.5" data-k="f1" value="${r.fair ? r.fair[1] : ''}">℃</span>
       <button type="button" data-fsave>自分の値にする</button>${r.mine ? '<button type="button" data-freset>資料の値に戻す</button>' : ''}</div></div>` : '';
-    return `<button type="button" class="fr" data-fn="${esc(f.n)}">${mk}<span class="nm">${esc(f.n)}${f.sp ? `<small>${esc(f.sp)}<span class="gr ${f.g}">${esc(f.gl)}</span></small>` : `<small><span class="gr ${f.g}" style="margin-left:0">${esc(f.gl)}</span></small>`}</span><span class="rg">${rg}</span></button>${det}`;
-  }).join('') + '</div>';
+    return sep + `<button type="button" class="fr" data-fn="${esc(f.n)}">${mk}<span class="nm">${esc(f.n)}${f.sp ? `<small>${esc(f.sp)}<span class="gr ${f.g}">${esc(f.gl)}</span></small>` : `<small><span class="gr ${f.g}" style="margin-left:0">${esc(f.gl)}</span></small>`}</span><span class="rg">${rg}</span></button>${det}`;
+  }).join('') + '</div>' + (hid ? `<button type="button" class="fmore" data-fall="1">×の魚も見る（${hid}種）</button>` : fishAll ? '<button type="button" class="fmore" data-fall="0">×の魚をたたむ</button>' : '');
 }
 fishBody.addEventListener('click', e => {
   const sv = e.target.closest('[data-fsave]'), rs = e.target.closest('[data-freset]');
@@ -1754,6 +1858,8 @@ fishBody.addEventListener('click', e => {
     }
     saveCfg(); drawFish(); return;
   }
+  const so = e.target.closest('[data-fsort]'); if (so) { fishSort = so.dataset.fsort; try { localStorage.setItem('fishSort', fishSort); } catch (er) {} drawFish(); return; }
+  const fa = e.target.closest('[data-fall]'); if (fa) { fishAll = fa.dataset.fall === '1'; drawFish(); return; }
   const b = e.target.closest('.fr'); if (!b) return;
   fishOpen = fishOpen === b.dataset.fn ? null : b.dataset.fn; drawFish();
 });
@@ -2222,7 +2328,7 @@ const EXTRA = {
   'サビキ': [['タナ','one',['表層','中層','底']],['群れ','one',['いた','いなかった','わからない']]],
   '穴釣り': [['穴の場所','one',['テトラ','岩の間','岸壁','その他']],['深さ(m)','num'],['エサ','text']],
 };
-const FISH = ['アジ','サバ','イワシ','サッパ','コノシロ','カレイ','ヒラメ','アイナメ','ソイ','クロソイ','メバル','カサゴ','ドンコ','ハゼ','シロギス','フグ','ウミタナゴ','スズキ','イナダ','サヨリ'];
+const FISH = [...new Set(['アジ','サバ','イワシ','サッパ','コノシロ','カレイ','ヒラメ','アイナメ','ソイ','クロソイ','メバル','カサゴ','ドンコ','ハゼ','シロギス','フグ','ウミタナゴ','スズキ','イナダ','サヨリ', ...FISH_T.map(f => f.n)])];
 const SIZES = ['小さい','ふつう','大きい'];
 const recCfg = () => { try { return JSON.parse(localStorage.getItem('rec_cfg') || '{}'); } catch (e) { return {}; } };
 const pending = () => { try { return JSON.parse(localStorage.getItem('rec_pending') || '[]'); } catch (e) { return []; } };
