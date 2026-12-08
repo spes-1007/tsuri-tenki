@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: 道具を入れる
-        run: pip install -q sliderule geopandas rasterio numpy pillow
+        run: pip install -q rasterio numpy pillow scipy
       - name: 本番（あれば）
         run: if [ -f scripts/sdb.py ]; then python scripts/sdb.py; fi
       - name: 保存する
