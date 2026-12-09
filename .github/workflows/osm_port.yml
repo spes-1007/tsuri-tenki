@@ -1,0 +1,32 @@
+# 港の形（防波堤・岸壁・桟橋など）を OpenStreetMap から取る係。手で動かすか、スクリプトを変えたときに動く
+name: 港の形
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/osm_port.py', '.github/workflows/osm_port.yml']
+permissions:
+  contents: write
+concurrency:
+  group: osm_port
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 取ってくる
+        run: python scripts/osm_port.py
+      - name: 保存する
+        run: |
+          git config user.name "suion-bot"
+          git config user.email "suion-bot@users.noreply.github.com"
+          git add data/osm_port.json
+          if git diff --cached --quiet; then echo "変化なし"; exit 0; fi
+          git commit -m "港の形を更新"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin main && exit 0; sleep 5; done
+          exit 1
