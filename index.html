@@ -403,9 +403,9 @@ html{scroll-padding-top:150px}
 <div class="sh pk" role="dialog" aria-label="地図から選ぶ">
 <h3>地図から選ぶ<button class="ib" id="pickClose" aria-label="閉じる">✕</button></h3>
 <p class="pkh" id="pickHint"></p>
-<div class="pkbar"><button type="button" id="lyMap" class="on">地図</button><button type="button" id="lyPhoto">航空写真</button><button type="button" id="lySea" title="水深の線と、底が砂か泥か岩か（国土地理院の沿岸海域土地条件図。震災より前の調べ）">＋海底</button><button type="button" id="lySdb" title="衛星の写真20枚から出した、底が見えるくらい浅い帯（黄色）。濃いほど浅いか底が明るい。石巻湾は濁りで出せない">＋浅場</button><button type="button" id="lyOld" title="昔の2万5千分の1地形図。今の地図にない小さい地名が載っている">＋昔の地名</button><span class="sp"></span><button type="button" id="pinSend">場所を送る・取り込む</button></div>
+<div class="pkbar"><button type="button" id="lyMap" class="on">地図</button><button type="button" id="lyPhoto">航空写真</button><button type="button" id="lySea" title="水深の線と、底が砂か泥か岩か（国土地理院の沿岸海域土地条件図。震災より前の調べ）">＋海底</button><button type="button" id="lySdb" title="衛星の写真20枚から出した、底が見えるくらい浅い帯（黄色）。濃いほど浅いか底が明るい。石巻湾は濁りで出せない">＋浅場</button><button type="button" id="lyDep" title="人工衛星のレーザー（ICESat-2）で測った海底の点。色は、いちばん潮が引いたときの深さの目安。点を押すと数字">＋水深の点</button><button type="button" id="lyOld" title="昔の2万5千分の1地形図。今の地図にない小さい地名が載っている">＋昔の地名</button><span class="sp"></span><button type="button" id="pinSend">場所を送る・取り込む</button></div>
 <div class="pkcols"><div><div id="pickMap"></div>
-<div class="pkleg"><span><i style="background:var(--ok)"></i>風裏</span><span><i style="background:var(--warn)"></i>半分</span><span><i style="background:var(--bad)"></i>陰なし</span><span><i style="background:#8aa0ab"></i>判定なし</span><span>★お気に入り</span><span><a href="https://www.gsi.go.jp/bousaichiri/engan139.html" target="_blank" rel="noopener">海底の記号の見方</a></span><span><i style="background:none;border:2px dashed #3fb8d9;width:8px;height:8px"></i>漁港（◆の数＝自分の場所）</span><span><i style="border-radius:2px;transform:rotate(45deg);background:#8aa0ab;border:2px solid #3fb8d9;width:7px;height:7px"></i>自分の場所（寄ると出ます）</span></div></div>
+<div class="pkleg"><span><i style="background:var(--ok)"></i>風裏</span><span><i style="background:var(--warn)"></i>半分</span><span><i style="background:var(--bad)"></i>陰なし</span><span><i style="background:#8aa0ab"></i>判定なし</span><span>★お気に入り</span><span><a href="https://www.gsi.go.jp/bousaichiri/engan139.html" target="_blank" rel="noopener">海底の記号の見方</a></span><span id="depLeg" hidden>水深（大潮の干潮）：<i style="background:#c9b27c"></i>干上がる <i style="background:#ffe066"></i>〜1m <i style="background:#ffb347"></i>〜2m <i style="background:#ff7a59"></i>〜5m <i style="background:#d65db1"></i>〜10m <i style="background:#7b6cf0"></i>〜20m <i style="background:#3b5fc4"></i>20m〜</span><span><i style="background:none;border:2px dashed #3fb8d9;width:8px;height:8px"></i>漁港（◆の数＝自分の場所）</span><span><i style="border-radius:2px;transform:rotate(45deg);background:#8aa0ab;border:2px solid #3fb8d9;width:7px;height:7px"></i>自分の場所（寄ると出ます）</span></div></div>
 <div id="pickInfo"></div></div>
 </div>
 </div>
@@ -443,7 +443,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/9 1:00';
+const APP_VER = '12/9 22:57';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -2069,7 +2069,10 @@ async function openPick() {
     pOver.old = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/lcmfc2/{z}/{x}/{y}.png', { pane: 'over', maxNativeZoom: 16, maxZoom: 18, opacity: 0.85, attribution: '昔の地図（' + at + '）' });
     // 衛星（Sentinel-2）の写真20枚から出した「底が見えるくらい浅い帯」（scripts/sdb.py → sdb_overlay.py）。石巻湾は濁りが強いので出さない
     pOver.sdb = L.imageOverlay('data/sdb_shallow.png', [[38.220000, 141.120000], [38.640000, 141.640000]], { pane: 'over', opacity: 0.9, attribution: '浅場：Copernicus Sentinel-2 の写真から計算' });
-    for (const k of ['sea', 'old', 'sdb']) if (lsGet('over_' + k) === '1') setOver(k, true);
+    // 人工衛星のレーザー（ICESat-2 ATL24）で測った海底の点（scripts/atl24.py → depth_pts.py）。押すと深さ
+    pmap.createPane('dep'); pmap.getPane('dep').style.zIndex = 420;
+    pOver.dep = L.layerGroup([], { pane: 'dep', attribution: '水深の点：NASA NSIDC ICESat-2 ATL24' });
+    for (const k of ['sea', 'old', 'sdb', 'dep']) if (lsGet('over_' + k) === '1') setOver(k, true);
     pmap.on('click', e => mapTap(e));
     let zPrev = pmap.getZoom();
     pmap.on('zoomend', () => { const z = pmap.getZoom(); pickMap.classList.toggle('z12', z >= 12); if ((z >= KID_Z) !== (zPrev >= KID_Z) || (z >= MID_Z) !== (zPrev >= MID_Z)) drawPins(); zPrev = z; });
@@ -2084,7 +2087,8 @@ const pLay = {}, pOver = {};
 function setOver(k, on) {
   if (!pmap || !pOver[k]) return;
   if (on) pOver[k].addTo(pmap); else pmap.removeLayer(pOver[k]);
-  ({ sea: lySea, old: lyOld, sdb: lySdb })[k].classList.toggle('on', on);
+  ({ sea: lySea, old: lyOld, sdb: lySdb, dep: lyDep })[k].classList.toggle('on', on);
+  if (k === 'dep') { depLeg.hidden = !on; if (on) loadDepth(); }
   try { localStorage.setItem('over_' + k, on ? '1' : '0'); } catch (e) {}
 }
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -2099,6 +2103,24 @@ lyPhoto.addEventListener('click', () => pmap && setLayer('photo'));
 lySea.addEventListener('click', () => pmap && setOver('sea', !pmap.hasLayer(pOver.sea)));
 lyOld.addEventListener('click', () => pmap && setOver('old', !pmap.hasLayer(pOver.old)));
 lySdb.addEventListener('click', () => pmap && setOver('sdb', !pmap.hasLayer(pOver.sdb)));
+lyDep.addEventListener('click', () => pmap && setOver('dep', !pmap.hasLayer(pOver.dep)));
+// 水深の点：色は「いちばん潮が引いたときの深さ」＝平均の海面からの深さ − Z0（気象庁の鮎川 88cm・石巻 90cm の間をとって 89cm）
+const DEP_BANDS = [[0, '#c9b27c', '干上がる'], [1, '#ffe066'], [2, '#ffb347'], [5, '#ff7a59'], [10, '#d65db1'], [20, '#7b6cf0'], [1e9, '#3b5fc4']];
+const depCol = d => (DEP_BANDS.find(b => d < b[0]) || DEP_BANDS[DEP_BANDS.length - 1])[1];
+let depLoaded = null;
+function loadDepth() {
+  if (depLoaded) return depLoaded;
+  depLoaded = fetch('data/depth_pts.json', { cache: 'no-cache' }).then(r => r.json()).then(j => {
+    const rd = L.canvas({ pane: 'dep', padding: 0.3 }), z0 = j.z0 || 0.89;
+    for (const [la, lo, cm, n, ym] of j.pts) {
+      const msl = cm / 100, low = msl - z0;
+      const m = L.circleMarker([la, lo], { renderer: rd, radius: 3.5, weight: 0, fillOpacity: 0.9, fillColor: depCol(low), bubblingMouseEvents: false });
+      m.bindPopup(`<b>${low < 0 ? '大潮の干潮で干上がる（' + (-low).toFixed(1) + 'm 出る）' : '大潮の干潮で 約' + low.toFixed(1) + 'm'}</b><br>平均の海面から ${msl.toFixed(1)}m・測った点 ${n}・20${ym.slice(0, 2)}年${+ym.slice(2)}月<br><span class="mut">人工衛星のレーザー（ICESat-2）。数十cmずれることがあります</span>`);
+      pOver.dep.addLayer(m);
+    }
+  }).catch(e => { depLoaded = null; depLeg.textContent = '水深の点を読み込めませんでした。電波を確かめて、もう一度押してください'; });
+  return depLoaded;
+}
 
 // 保存した場所を別の端末へ：名前と位置だけを短い文字にしてリンクとQRコードにする
 const b64e = t => btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

@@ -26,12 +26,12 @@ jobs:
         env:
           EARTHDATA_USERNAME: ${{ secrets.EARTHDATA_USERNAME }}
           EARTHDATA_PASSWORD: ${{ secrets.EARTHDATA_PASSWORD }}
-        run: python scripts/atl24.py
+        run: python scripts/atl24.py && python scripts/depth_pts.py
       - name: 保存する
         run: |
           git config user.name "suion-bot"
           git config user.email "suion-bot@users.noreply.github.com"
-          git add data/atl24* 2>/dev/null || true
+          git add data/atl24* data/depth_pts.json 2>/dev/null || true
           if git diff --cached --quiet; then echo "変化なし"; exit 0; fi
           git commit -m "衛星のレーザーの水深を更新"
           for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin main && exit 0; sleep 5; done
