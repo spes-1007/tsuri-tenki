@@ -407,7 +407,7 @@ html{scroll-padding-top:150px}
 <p class="pkh" id="pickHint"></p>
 <div class="pkbar"><button type="button" id="lyMap" class="on">地図</button><button type="button" id="lyPhoto">航空写真</button><button type="button" id="lySea" title="水深の線と、底が砂か泥か岩か（国土地理院の沿岸海域土地条件図。震災より前の調べ）">＋海底</button><button type="button" id="lySdb" title="衛星の写真20枚から出した、底が見えるくらい浅い帯（黄色）。濃いほど浅いか底が明るい。石巻湾は濁りで出せない">＋浅場</button><button type="button" id="lyDep" title="人工衛星のレーザー（ICESat-2）で測った海底の点。色は、いちばん潮が引いたときの深さの目安。点を押すと数字">＋水深の点</button><button type="button" id="lyPort" title="防波堤・岸壁・桟橋・船揚場の線（OpenStreetMap）。押すと種類">＋港の形</button><button type="button" id="lyMark" class="on" title="自分でつけた印（釣りできる・立入禁止・足場・深さ）">自分の印</button><button type="button" id="lyOld" title="昔の2万5千分の1地形図。今の地図にない小さい地名が載っている">＋昔の地名</button><span class="sp"></span><button type="button" id="pinSend">場所を送る・取り込む</button></div>
 <div class="pkcols"><div><div id="pickMap"></div>
-<div class="pkleg"><span><i style="background:var(--ok)"></i>風裏</span><span><i style="background:var(--warn)"></i>半分</span><span><i style="background:var(--bad)"></i>陰なし</span><span><i style="background:#8aa0ab"></i>判定なし</span><span>★お気に入り</span><span><a href="https://www.gsi.go.jp/bousaichiri/engan139.html" target="_blank" rel="noopener">海底の記号の見方</a></span><span id="portLeg" hidden>港の形：<i style="background:#ffffff;border-radius:2px"></i>防波堤・突堤 <i style="background:#39d0ff;border-radius:2px"></i>桟橋・岸壁 <i style="background:#ffd166;border-radius:2px"></i>船揚場 <i style="background:none;border:2px dashed #9be7ff;border-radius:2px;width:7px;height:7px"></i>港の範囲</span><span id="depLeg" hidden>水深（大潮の干潮）：<i style="background:#c9b27c"></i>干上がる <i style="background:#ffe066"></i>〜1m <i style="background:#ffb347"></i>〜2m <i style="background:#ff7a59"></i>〜5m <i style="background:#d65db1"></i>〜10m <i style="background:#7b6cf0"></i>〜20m <i style="background:#3b5fc4"></i>20m〜</span><span><i style="background:none;border:2px dashed #3fb8d9;width:8px;height:8px"></i>漁港（◆の数＝自分の場所）</span><span><i style="border-radius:2px;transform:rotate(45deg);background:#8aa0ab;border:2px solid #3fb8d9;width:7px;height:7px"></i>自分の場所（寄ると出ます）</span></div></div>
+<div class="pkleg"><span><i style="background:var(--ok)"></i>風裏</span><span><i style="background:var(--warn)"></i>半分</span><span><i style="background:var(--bad)"></i>陰なし</span><span><i style="background:#8aa0ab"></i>判定なし</span><span>★お気に入り</span><span><a href="https://www.gsi.go.jp/bousaichiri/engan139.html" target="_blank" rel="noopener">海底の記号の見方</a></span><span id="portLeg" hidden>港の形：<i style="background:#ffffff;border-radius:2px"></i>防波堤・突堤 <i style="background:#39d0ff;border-radius:2px"></i>桟橋・岸壁 <i style="background:#ffd166;border-radius:2px"></i>船揚場 <i style="background:none;border:2px dashed #9be7ff;border-radius:2px;width:7px;height:7px"></i>港の範囲 <i style="background:#ff8fab"></i>出入り口（押すと流れ）</span><span id="depLeg" hidden>水深（大潮の干潮）：<i style="background:#c9b27c"></i>干上がる <i style="background:#ffe066"></i>〜1m <i style="background:#ffb347"></i>〜2m <i style="background:#ff7a59"></i>〜5m <i style="background:#d65db1"></i>〜10m <i style="background:#7b6cf0"></i>〜20m <i style="background:#3b5fc4"></i>20m〜</span><span><i style="background:none;border:2px dashed #3fb8d9;width:8px;height:8px"></i>漁港（◆の数＝自分の場所）</span><span><i style="border-radius:2px;transform:rotate(45deg);background:#8aa0ab;border:2px solid #3fb8d9;width:7px;height:7px"></i>自分の場所（寄ると出ます）</span></div></div>
 <div id="pickInfo"></div></div>
 </div>
 </div>
@@ -445,7 +445,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/9 23:20';
+const APP_VER = '12/9 23:22';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -2060,7 +2060,7 @@ function loadLeaflet() {
 }
 const LCOL = ['#35c98a', '#f0b429', '#ff6b61'];
 async function openPick() {
-  pickSheet.hidden = false; pickSel = null; drawPickInfo();
+  pickSheet.hidden = false; pickSel = null; drawPickInfo(); loadPF();
   try { await loadLeaflet(); } catch (e) { pickMap.innerHTML = '<p class="mut" style="padding:12px">地図の部品を読み込めませんでした。電波を確認してください。</p>'; return; }
   if (!pmap) {
     pmap = L.map(pickMap, { zoomControl: true, attributionControl: true }).setView([spot.lat, spot.lon], 11);
@@ -2115,6 +2115,34 @@ lyDep.addEventListener('click', () => pmap && setOver('dep', !pmap.hasLayer(pOve
 lyPort.addEventListener('click', () => pmap && setOver('port', !pmap.hasLayer(pOver.port)));
 // 港の形（scripts/osm_port.py）：防波堤＝白・桟橋や岸壁＝水色・船揚場＝黄・港の範囲＝点線
 const PORT_STY = { breakwater: ['#ffffff', 4, '防波堤'], groyne: ['#ffffff', 3, '突堤'], tetra: ['#dddddd', 4, '消波ブロック'], pier: ['#39d0ff', 3, '桟橋・岸壁'], quay: ['#39d0ff', 3, '岸壁'], slipway: ['#ffd166', 4, '船揚場'], harbour: ['#9be7ff', 1.5, '港の範囲'], other: ['#ffd166', 3, 'そのほか'] };
+// 港の中の流れ（目安）：港の中の広さ×潮の上がり下がりの速さ÷（出入り口の幅×深さ）。data/port_flow.json（scripts/port_flow.py）
+//   深さは分からないので、第1・2種の漁港 3m、第3種より大きい港 5m と仮に置く
+let PF = null, pfLoading = null;
+function loadPF() { if (!pfLoading) pfLoading = fetch('data/port_flow.json', { cache: 'no-cache' }).then(r => r.json()).then(j => { PF = Object.values(j.ports); if (pickSel) drawPickInfo(); }).catch(e => { pfLoading = null; }); return pfLoading; }
+function pfFor(sp) {
+  if (!PF || !sp) return null;
+  let best = null, bd = 0.7;
+  for (const f of PF) { const d = Math.hypot((f.e[0] - sp.lat) * 111, (f.e[1] - sp.lon) * 87); if (d < bd) { bd = d; best = f; } }
+  return best;
+}
+function flowAt(f, st, ms) {
+  const dep = +f.kind >= 3 ? 5 : 3;
+  const dh = (predict(st, ms + 18e5) - predict(st, ms - 18e5)) / 100 / 3600; // m/秒
+  return { v: f.a * dh / (f.w * dep), dep };
+}
+const flowWord = v => { const a = Math.abs(v) * 100; return a < 1 ? 'ほとんど動かない' : a < 3 ? 'ゆるい' : a < 8 ? 'ふつうに流れる' : 'よく流れる'; };
+function flowHtml(f, sp) {
+  const st = STATIONS[sp.tide] || STATIONS[nearestSpot(sp.lat, sp.lon).tide]; if (!st) return '';
+  const now = Date.now(), { v, dep } = flowAt(f, st, now);
+  let pk = null, lo = 9e9, hi = -9e9;
+  for (let h = 0; h <= 12; h += 0.5) { const t = now + h * 36e5, x = flowAt(f, st, t).v; if (!pk || Math.abs(x) > Math.abs(pk.v)) pk = { v: x, t }; const y = predict(st, t); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+  const rg = (hi - lo) / 100, ex = Math.min(rg / (dep + rg / 2), 1);
+  const hm = t => { const d = jst(t); return `${d.getUTCHours()}時${d.getUTCMinutes() ? '半' : ''}`; };
+  return `<p style="font-size:13px"><b>港の中の流れ（目安）</b><br>いまは潮が<b>${v > 0 ? '入る' : '出る'}</b>：出入り口で 約${Math.round(Math.abs(v) * 100)}cm/秒（${flowWord(v)}）<br>`
+    + `この先12時間でいちばん流れるのは ${hm(pk.t)}ごろ（${pk.v > 0 ? '入る' : '出る'}・約${Math.round(Math.abs(pk.v) * 100)}cm/秒）<br>`
+    + `1回の満ち引きで、港の水の約${Math.round(ex * 10)}割が入れ替わる${f.far > 300 ? `<br>出入り口から奥まで約${f.far}m。奥は入れ替わりにくく、よどみやすい（夏は温まり、冬は冷えやすい）` : ''}`
+    + `<br><span class="mut">港の中 約${(f.a / 10000).toFixed(1)}ha・出入り口 約${f.w}m・深さ${dep}mと仮定。形は OpenStreetMap から。風や川の水は入っていません</span></p>`;
+}
 let portLoaded = null;
 function loadPortShape() {
   if (portLoaded) return portLoaded;
@@ -2128,6 +2156,13 @@ function loadPortShape() {
       if (f.k !== 'harbour') l.bindPopup(`<b>${lab}</b><br><span class="mut">OpenStreetMap の線。無い所・古い所もあります</span>`);
       pOver.port.addLayer(l);
     }
+    return loadPF().then(() => {
+      for (const f of PF || []) {
+        const m = L.circleMarker(f.e, { radius: 6, color: '#ffffff', weight: 2, fillColor: '#ff8fab', fillOpacity: 1, bubblingMouseEvents: false });
+        m.bindPopup(() => `<b>${esc(f.n)}の出入り口</b>${flowHtml(f, nearestSpot(f.e[0], f.e[1]))}`);
+        pOver.port.addLayer(m);
+      }
+    });
   }).catch(e => { portLoaded = null; portLeg.textContent = '港の形を読み込めませんでした。電波を確かめて、もう一度押してください'; });
   return portLoaded;
 }
@@ -2342,6 +2377,7 @@ function drawPickInfo() {
     ${lv ? `<p>${lv}</p>` : ''}${L0 ? `<p>${esc(leeTxt(L0))}</p>` : ''}
     ${s.tmp ? '<p class="mut" style="font-size:12px">ずれていたら、青い点を指で動かすか、正しい場所を押し直してください。</p>' : ''}
     ${pmove && pmove.s === s ? '<p style="font-size:13px;color:var(--warn)">黄色い点を正しい場所まで動かしてください。動かすとすぐ保存されます。</p>' : ''}
+    ${(() => { const f = pfFor(s); return f && !s.tmp ? flowHtml(f, s) : ''; })()}
     <div class="pkref" id="pkRef">${refBase(s)}</div>
     ${s.tmp ? `<p><input type="text" id="pkName" placeholder="名前（例：韮浜の入り江）" style="width:100%;font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></p>` : ''}
     <div class="shb"><button type="button" class="pri" id="pkGo">ここの天気を見る</button>${s.tmp ? '<button type="button" id="pkKeep">名前をつけて保存</button><button type="button" id="pkSave">保存して★にも入れる</button>' : `<button type="button" id="pkFav">${isFav(s) ? '★から外す' : '★に入れる'}</button>`}</div>
