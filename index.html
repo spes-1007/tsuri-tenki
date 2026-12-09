@@ -75,6 +75,8 @@ a{color:var(--sea)}
 .pki{background:var(--card2);border-radius:12px;padding:10px 12px}
 .pkdot{width:18px;height:18px;border-radius:50%;background:#3fb8d9;border:3px solid #fff;box-shadow:0 0 0 2px #081219,0 2px 6px rgba(0,0,0,.6);box-sizing:border-box}
 .pkdot.mv{background:#ffe08a}
+.umk{display:grid;place-items:center;min-width:22px;height:22px;padding:0 3px;border-radius:6px;border:2px solid #081219;font:700 12px/1 system-ui,sans-serif;color:#081219;box-shadow:0 1px 4px rgba(0,0,0,.6);box-sizing:border-box;white-space:nowrap}
+.mkf{margin-top:8px;display:grid;gap:6px}.mkf label{font-size:13px;display:grid;gap:3px}.mkf input,.mkf select,.mkf textarea{font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .areab{display:inline-block;transform:translate(-50%,-50%);white-space:nowrap;background:rgba(8,18,25,.88);border:2px solid #3fb8d9;border-radius:12px;padding:4px 10px;color:#e4eef3;font-weight:700;font-size:14px;cursor:pointer}
 .areab small{font-weight:400;font-size:11px;color:var(--sub);margin-left:6px}.areab.cur{border-color:#fff}
 .kid{transform:rotate(45deg);border:2px solid #3fb8d9;border-radius:3px;box-sizing:border-box;box-shadow:0 0 0 1px #081219}
@@ -403,9 +405,9 @@ html{scroll-padding-top:150px}
 <div class="sh pk" role="dialog" aria-label="地図から選ぶ">
 <h3>地図から選ぶ<button class="ib" id="pickClose" aria-label="閉じる">✕</button></h3>
 <p class="pkh" id="pickHint"></p>
-<div class="pkbar"><button type="button" id="lyMap" class="on">地図</button><button type="button" id="lyPhoto">航空写真</button><button type="button" id="lySea" title="水深の線と、底が砂か泥か岩か（国土地理院の沿岸海域土地条件図。震災より前の調べ）">＋海底</button><button type="button" id="lySdb" title="衛星の写真20枚から出した、底が見えるくらい浅い帯（黄色）。濃いほど浅いか底が明るい。石巻湾は濁りで出せない">＋浅場</button><button type="button" id="lyDep" title="人工衛星のレーザー（ICESat-2）で測った海底の点。色は、いちばん潮が引いたときの深さの目安。点を押すと数字">＋水深の点</button><button type="button" id="lyOld" title="昔の2万5千分の1地形図。今の地図にない小さい地名が載っている">＋昔の地名</button><span class="sp"></span><button type="button" id="pinSend">場所を送る・取り込む</button></div>
+<div class="pkbar"><button type="button" id="lyMap" class="on">地図</button><button type="button" id="lyPhoto">航空写真</button><button type="button" id="lySea" title="水深の線と、底が砂か泥か岩か（国土地理院の沿岸海域土地条件図。震災より前の調べ）">＋海底</button><button type="button" id="lySdb" title="衛星の写真20枚から出した、底が見えるくらい浅い帯（黄色）。濃いほど浅いか底が明るい。石巻湾は濁りで出せない">＋浅場</button><button type="button" id="lyDep" title="人工衛星のレーザー（ICESat-2）で測った海底の点。色は、いちばん潮が引いたときの深さの目安。点を押すと数字">＋水深の点</button><button type="button" id="lyPort" title="防波堤・岸壁・桟橋・船揚場の線（OpenStreetMap）。押すと種類">＋港の形</button><button type="button" id="lyMark" class="on" title="自分でつけた印（釣りできる・立入禁止・足場・深さ）">自分の印</button><button type="button" id="lyOld" title="昔の2万5千分の1地形図。今の地図にない小さい地名が載っている">＋昔の地名</button><span class="sp"></span><button type="button" id="pinSend">場所を送る・取り込む</button></div>
 <div class="pkcols"><div><div id="pickMap"></div>
-<div class="pkleg"><span><i style="background:var(--ok)"></i>風裏</span><span><i style="background:var(--warn)"></i>半分</span><span><i style="background:var(--bad)"></i>陰なし</span><span><i style="background:#8aa0ab"></i>判定なし</span><span>★お気に入り</span><span><a href="https://www.gsi.go.jp/bousaichiri/engan139.html" target="_blank" rel="noopener">海底の記号の見方</a></span><span id="depLeg" hidden>水深（大潮の干潮）：<i style="background:#c9b27c"></i>干上がる <i style="background:#ffe066"></i>〜1m <i style="background:#ffb347"></i>〜2m <i style="background:#ff7a59"></i>〜5m <i style="background:#d65db1"></i>〜10m <i style="background:#7b6cf0"></i>〜20m <i style="background:#3b5fc4"></i>20m〜</span><span><i style="background:none;border:2px dashed #3fb8d9;width:8px;height:8px"></i>漁港（◆の数＝自分の場所）</span><span><i style="border-radius:2px;transform:rotate(45deg);background:#8aa0ab;border:2px solid #3fb8d9;width:7px;height:7px"></i>自分の場所（寄ると出ます）</span></div></div>
+<div class="pkleg"><span><i style="background:var(--ok)"></i>風裏</span><span><i style="background:var(--warn)"></i>半分</span><span><i style="background:var(--bad)"></i>陰なし</span><span><i style="background:#8aa0ab"></i>判定なし</span><span>★お気に入り</span><span><a href="https://www.gsi.go.jp/bousaichiri/engan139.html" target="_blank" rel="noopener">海底の記号の見方</a></span><span id="portLeg" hidden>港の形：<i style="background:#ffffff;border-radius:2px"></i>防波堤・突堤 <i style="background:#39d0ff;border-radius:2px"></i>桟橋・岸壁 <i style="background:#ffd166;border-radius:2px"></i>船揚場 <i style="background:none;border:2px dashed #9be7ff;border-radius:2px;width:7px;height:7px"></i>港の範囲</span><span id="depLeg" hidden>水深（大潮の干潮）：<i style="background:#c9b27c"></i>干上がる <i style="background:#ffe066"></i>〜1m <i style="background:#ffb347"></i>〜2m <i style="background:#ff7a59"></i>〜5m <i style="background:#d65db1"></i>〜10m <i style="background:#7b6cf0"></i>〜20m <i style="background:#3b5fc4"></i>20m〜</span><span><i style="background:none;border:2px dashed #3fb8d9;width:8px;height:8px"></i>漁港（◆の数＝自分の場所）</span><span><i style="border-radius:2px;transform:rotate(45deg);background:#8aa0ab;border:2px solid #3fb8d9;width:7px;height:7px"></i>自分の場所（寄ると出ます）</span></div></div>
 <div id="pickInfo"></div></div>
 </div>
 </div>
@@ -443,7 +445,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/9 22:57';
+const APP_VER = '12/9 23:20';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -728,6 +730,10 @@ if (lsGetRaw('pinsReset1') !== '1') {
 }
 for (const p of PINS) SPOTS.push(p);
 const savePins = () => { try { localStorage.setItem('pins', JSON.stringify(PINS)); } catch (e) {} };
+// 自分の印（この端末に保存）。k: ok=釣りできる / no=立入禁止 / ft=足場わるい / dp=深さ・底 / ot=そのほか
+//   d=測った深さm・t=測った時刻・lw=大潮の干潮にそろえた深さ（d − そのときの潮の高さ。潮の高さは最低水面からの計算値）
+let MARKS = []; try { MARKS = JSON.parse(localStorage.getItem('marks') || '[]').filter(m => m && m.id && num2(m.lat) && num2(m.lon)); } catch (e) {}
+const saveMarks = () => { try { localStorage.setItem('marks', JSON.stringify(MARKS)); } catch (e) {} };
 // お気に入り（上の釣り場の列に出るもの）。最初は今までの8か所
 const FAV_DEF = ['myojin','nafuri','kugunari','fukkiura','takehama','ishinomaki','onagawa','ayukawa'];
 let FAV = FAV_DEF.slice(); try { const f = JSON.parse(localStorage.getItem('fav') || 'null'); if (Array.isArray(f)) FAV = f; } catch (e) {}
@@ -2072,7 +2078,8 @@ async function openPick() {
     // 人工衛星のレーザー（ICESat-2 ATL24）で測った海底の点（scripts/atl24.py → depth_pts.py）。押すと深さ
     pmap.createPane('dep'); pmap.getPane('dep').style.zIndex = 420;
     pOver.dep = L.layerGroup([], { pane: 'dep', attribution: '水深の点：NASA NSIDC ICESat-2 ATL24' });
-    for (const k of ['sea', 'old', 'sdb', 'dep']) if (lsGet('over_' + k) === '1') setOver(k, true);
+    pOver.port = L.layerGroup([], { attribution: '港の形：© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' });
+    for (const k of ['sea', 'old', 'sdb', 'dep', 'port']) if (lsGet('over_' + k) === '1') setOver(k, true);
     pmap.on('click', e => mapTap(e));
     let zPrev = pmap.getZoom();
     pmap.on('zoomend', () => { const z = pmap.getZoom(); pickMap.classList.toggle('z12', z >= 12); if ((z >= KID_Z) !== (zPrev >= KID_Z) || (z >= MID_Z) !== (zPrev >= MID_Z)) drawPins(); zPrev = z; });
@@ -2087,8 +2094,9 @@ const pLay = {}, pOver = {};
 function setOver(k, on) {
   if (!pmap || !pOver[k]) return;
   if (on) pOver[k].addTo(pmap); else pmap.removeLayer(pOver[k]);
-  ({ sea: lySea, old: lyOld, sdb: lySdb, dep: lyDep })[k].classList.toggle('on', on);
+  ({ sea: lySea, old: lyOld, sdb: lySdb, dep: lyDep, port: lyPort })[k].classList.toggle('on', on);
   if (k === 'dep') { depLeg.hidden = !on; if (on) loadDepth(); }
+  if (k === 'port') { portLeg.hidden = !on; if (on) loadPortShape(); }
   try { localStorage.setItem('over_' + k, on ? '1' : '0'); } catch (e) {}
 }
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -2104,6 +2112,25 @@ lySea.addEventListener('click', () => pmap && setOver('sea', !pmap.hasLayer(pOve
 lyOld.addEventListener('click', () => pmap && setOver('old', !pmap.hasLayer(pOver.old)));
 lySdb.addEventListener('click', () => pmap && setOver('sdb', !pmap.hasLayer(pOver.sdb)));
 lyDep.addEventListener('click', () => pmap && setOver('dep', !pmap.hasLayer(pOver.dep)));
+lyPort.addEventListener('click', () => pmap && setOver('port', !pmap.hasLayer(pOver.port)));
+// 港の形（scripts/osm_port.py）：防波堤＝白・桟橋や岸壁＝水色・船揚場＝黄・港の範囲＝点線
+const PORT_STY = { breakwater: ['#ffffff', 4, '防波堤'], groyne: ['#ffffff', 3, '突堤'], tetra: ['#dddddd', 4, '消波ブロック'], pier: ['#39d0ff', 3, '桟橋・岸壁'], quay: ['#39d0ff', 3, '岸壁'], slipway: ['#ffd166', 4, '船揚場'], harbour: ['#9be7ff', 1.5, '港の範囲'], other: ['#ffd166', 3, 'そのほか'] };
+let portLoaded = null;
+function loadPortShape() {
+  if (portLoaded) return portLoaded;
+  portLoaded = fetch('data/osm_port.json', { cache: 'no-cache' }).then(r => r.json()).then(j => {
+    for (const f of j.f) {
+      const [c, w, nm] = PORT_STY[f.k] || PORT_STY.other, lab = nm + (f.n ? '：' + f.n : '');
+      let l;
+      if (f.g.length === 1) l = L.circleMarker(f.g[0], { radius: 5, color: '#222', weight: 1, fillColor: c, fillOpacity: 1, bubblingMouseEvents: false });
+      else if (f.k === 'harbour') l = L.polygon(f.g, { color: c, weight: w, dashArray: '5 5', fill: false, interactive: false });
+      else l = L.polyline(f.g, { color: c, weight: w, opacity: 0.95, bubblingMouseEvents: false });
+      if (f.k !== 'harbour') l.bindPopup(`<b>${lab}</b><br><span class="mut">OpenStreetMap の線。無い所・古い所もあります</span>`);
+      pOver.port.addLayer(l);
+    }
+  }).catch(e => { portLoaded = null; portLeg.textContent = '港の形を読み込めませんでした。電波を確かめて、もう一度押してください'; });
+  return portLoaded;
+}
 // 水深の点：色は「いちばん潮が引いたときの深さ」＝平均の海面からの深さ − Z0（気象庁の鮎川 88cm・石巻 90cm の間をとって 89cm）
 const DEP_BANDS = [[0, '#c9b27c', '干上がる'], [1, '#ffe066'], [2, '#ffb347'], [5, '#ff7a59'], [10, '#d65db1'], [20, '#7b6cf0'], [1e9, '#3b5fc4']];
 const depCol = d => (DEP_BANDS.find(b => d < b[0]) || DEP_BANDS[DEP_BANDS.length - 1])[1];
@@ -2125,7 +2152,11 @@ function loadDepth() {
 // 保存した場所を別の端末へ：名前と位置だけを短い文字にしてリンクとQRコードにする
 const b64e = t => btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const b64d = t => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
-function pinLink() { return location.origin + location.pathname + '#pins=' + b64e(JSON.stringify(PINS.map(p => [p.name, p.lat, p.lon]))); }
+// 印も送る：#pins=（場所）.（印）。印は [種類, 緯度, 経度, 深さ, 時刻(分), 底, メモ]
+function pinLink() {
+  const mk = MARKS.map(m => [m.k, m.lat, m.lon, num2(m.d) ? m.d : 0, num2(m.t) ? Math.round(m.t / 60000) : 0, m.b || '', m.memo || '']);
+  return location.origin + location.pathname + '#pins=' + b64e(JSON.stringify(PINS.map(p => [p.name, p.lat, p.lon]))) + (mk.length ? '.' + b64e(JSON.stringify(mk)) : '');
+}
 function loadQr() {
   if (window.qrcode) return Promise.resolve();
   return new Promise((ok, ng) => { const sc = document.createElement('script'); sc.src = 'vendor/qrcode.js'; sc.onload = ok; sc.onerror = ng; document.head.appendChild(sc); });
@@ -2137,12 +2168,12 @@ async function showSend() {
     <p style="font-size:13px">ホーム画面に置いた釣り天気で取り込むときは、送られてきたリンクをここに貼ってください。</p>
     <p><input type="text" id="pkLink" placeholder="リンクを貼る" style="width:100%;font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></p>
     <div class="shb"><button type="button" id="pkRecv">取り込む</button></div></div>`;
-  if (!PINS.length) { pickInfo.innerHTML = '<p class="mut" style="font-size:13px">まだ保存した場所がありません。地図を押して「名前をつけて★に入れる」で保存してください。</p>' + recv; return; }
+  if (!PINS.length && !MARKS.length) { pickInfo.innerHTML = '<p class="mut" style="font-size:13px">まだ保存した場所も印もありません。地図を押して「名前をつけて★に入れる」で保存してください。</p>' + recv; return; }
   const url = pinLink();
   let qr = '';
   try { await loadQr(); const q = qrcode(0, 'L'); q.addData(url); q.make(); qr = `<img alt="QRコード" src="${q.createDataURL(Math.max(3, Math.floor(300 / q.getModuleCount())), 2)}">`; }
   catch (e) { qr = '<p class="mut" style="font-size:13px">場所が多すぎてQRコードにできませんでした。下のリンクを使ってください。</p>'; }
-  pickInfo.innerHTML = `<div class="pki"><b>保存した場所 ${PINS.length}か所を送る</b>
+  pickInfo.innerHTML = `<div class="pki"><b>${[PINS.length ? `保存した場所 ${PINS.length}か所` : '', MARKS.length ? `印 ${MARKS.length}個` : ''].filter(Boolean).join('と')}を送る</b>
     <p style="font-size:13px">iPhoneのカメラでこのQRコードを写して、出てきた案内を押してください。釣り天気が開いて、取り込むか聞かれます。</p>
     <div id="qrBox">${qr}</div>
     <p style="font-size:13px;margin-top:8px">QRコードが使えないときは、リンクをコピーして自分あてのメールなどで送ってください。</p>
@@ -2152,11 +2183,23 @@ async function showSend() {
 pinSend.addEventListener('click', showSend);
 // リンクから開いたとき：取り込むか確かめてから足す（同じ場所＝30m以内はとばす）
 function checkPinLink(src) {
-  const m = (src || location.hash).match(/#pins=([\w-]+)/); if (!m) { if (src) alert('釣り天気の「場所を送る」リンクではないようです。'); return; }
-  let list = [];
+  const m = (src || location.hash).match(/#pins=([\w-]*)(?:\.([\w-]+))?/); if (!m) { if (src) alert('釣り天気の「場所を送る」リンクではないようです。'); return; }
+  let list = [], mks = [];
   try { list = JSON.parse(b64d(m[1])).filter(a => Array.isArray(a) && typeof a[0] === 'string' && num2(a[1]) && num2(a[2])); } catch (e) {}
+  try { if (m[2]) mks = JSON.parse(b64d(m[2])).filter(a => Array.isArray(a) && MK[a[0]] && num2(a[1]) && num2(a[2])); } catch (e) {}
   if (!src) history.replaceState(null, '', location.pathname + location.search);
   const near = (a, b) => Math.hypot(a.lat - b.lat, (a.lon - b.lon) * 0.78) < 0.00027;
+  // 印：同じ種類で5m以内のものはとばす
+  const mkNew = mks.filter(a => !MARKS.some(x => x.k === a[0] && Math.hypot(x.lat - a[1], (x.lon - a[2]) * 0.78) < 0.000045));
+  if (mkNew.length && confirm(`送られてきた印を${mkNew.length}個取り込みます。`)) {
+    for (const a of mkNew) {
+      const mm = { id: 'mk' + Date.now() + '_' + MARKS.length, k: a[0], lat: +a[1], lon: +a[2], b: String(a[5] || '').slice(0, 20), memo: String(a[6] || '').slice(0, 80) };
+      if (num2(a[3]) && a[3] > 0) { mm.d = a[3]; mm.t = (a[4] || 0) * 60000; const th = tideMAt(mm.lat, mm.lon, mm.t); if (th !== null) { mm.th = +th.toFixed(2); mm.lw = +(mm.d - th).toFixed(1); } }
+      MARKS.push(mm);
+    }
+    saveMarks(); if (pmap) drawMarks();
+  }
+  if (!list.length && mks.length) return;
   const fresh = list.map(a => ({ name: a[0].slice(0, 40), lat: +a[1], lon: +a[2] })).filter(a => !PINS.some(p => near(p, a)));
   if (!list.length) { alert('リンクの中身を読めませんでした。'); return; }
   if (!fresh.length) { alert('送られてきた場所は、もう全部入っています。'); return; }
@@ -2173,6 +2216,7 @@ window.addEventListener('hashchange', () => checkPinLink());
 
 function drawPins() {
   if (!pmap) return;
+  drawMarks();
   for (const m of pmk) m.remove(); pmk = [];
   const w = windNow(spot);
   pickHint.textContent = !DEM ? (DEM === false ? '地形のデータを読めなかったので、風裏の色は出せません' : '地形を読み込み中…')
@@ -2301,6 +2345,7 @@ function drawPickInfo() {
     <div class="pkref" id="pkRef">${refBase(s)}</div>
     ${s.tmp ? `<p><input type="text" id="pkName" placeholder="名前（例：韮浜の入り江）" style="width:100%;font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></p>` : ''}
     <div class="shb"><button type="button" class="pri" id="pkGo">ここの天気を見る</button>${s.tmp ? '<button type="button" id="pkKeep">名前をつけて保存</button><button type="button" id="pkSave">保存して★にも入れる</button>' : `<button type="button" id="pkFav">${isFav(s) ? '★から外す' : '★に入れる'}</button>`}</div>
+    ${s.tmp ? '<div class="shb"><button type="button" id="pkMark">ここに印をつける（釣りできる・立入禁止・深さ など）</button></div><div id="mkForm"></div>' : ''}
     ${s.pin ? `<div class="shb"><button type="button" id="pkRen">名前を変える</button><button type="button" id="pkMove">${pmove && pmove.s === s ? '位置を直し終わる' : '位置を直す'}</button><button type="button" id="pkDel">消す</button></div>` : ''}</div>`;
   refMore(s);
 }
@@ -2314,9 +2359,60 @@ function addPin(s, name) {
   const p = { id: 'pin' + Date.now() + (pinSeq++ ? '_' + pinSeq : ''), name: (name || '').trim() || '地図の地点 ' + (PINS.length + 1), area: s.area, lat: s.lat, lon: s.lon, tide: s.tide, ws: s.ws, city: s.city, pin: true };
   PINS.push(p); SPOTS.push(p); savePins(); return p;
 }
+// ===== 自分の印 =====
+const MK = { ok: ['釣', '#35c98a', '釣りできる'], no: ['禁', '#ff6b61', '立入禁止'], ft: ['足', '#f0b429', '足場わるい'], dp: ['深', '#6fc3ff', '深さ・底'], ot: ['他', '#c7b3ff', 'そのほか'] };
+const BOT = ['', '砂', '泥', '岩', '海藻', 'かき殻・貝', '石ころ'];
+const pad2 = n => String(n).padStart(2, '0');
+function localDT(ms) { const d = jst(ms); return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}T${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`; }
+function markForm(sel) {
+  const el = document.getElementById('mkForm'); if (!el) return;
+  el.innerHTML = `<div class="mkf">
+    <label>種類<select id="mkK">${Object.entries(MK).map(([k, v]) => `<option value="${k}">${v[2]}</option>`).join('')}</select></label>
+    <label>深さ（m。測ったときだけ。オモリが底に着くまでの長さなど）<input type="number" id="mkD" inputmode="decimal" step="0.1" min="0" placeholder="例：3.5"></label>
+    <label>測った日時（潮の高さを引いて、大潮の干潮の深さにそろえます）<input type="datetime-local" id="mkT" value="${localDT(Date.now())}"></label>
+    <label>底のようす<select id="mkB">${BOT.map(b => `<option>${b}</option>`).join('')}</select></label>
+    <label>メモ<input type="text" id="mkM" placeholder="例：岸壁の角は根がかり多い／夜は門が閉まる"></label>
+    <div class="shb"><button type="button" class="pri" id="mkSave">印を保存</button></div></div>`;
+}
+function tideMAt(lat, lon, ms) { const nr = nearestSpot(lat, lon), st = STATIONS[nr.tide]; return st ? predict(st, ms) / 100 : null; }
+function saveMark(sel) {
+  const g = id => (document.getElementById(id) || {}).value || '';
+  const k = g('mkK') || 'ot', d = parseFloat(g('mkD')), tv = g('mkT');
+  // 入力欄の日時は日本時間として読む
+  const t = tv ? Date.UTC(+tv.slice(0, 4), +tv.slice(5, 7) - 1, +tv.slice(8, 10), +tv.slice(11, 13) - 9, +tv.slice(14, 16)) : Date.now();
+  const m = { id: 'mk' + Date.now(), k, lat: sel.lat, lon: sel.lon, b: g('mkB'), memo: g('mkM').slice(0, 80) };
+  if (num2(d)) { const th = tideMAt(sel.lat, sel.lon, t); m.d = d; m.t = t; if (th !== null) { m.th = +th.toFixed(2); m.lw = +(d - th).toFixed(1); } }
+  MARKS.push(m); saveMarks();
+  if (ptmp) { ptmp.remove(); ptmp = null; } pickSel = null; drawPickInfo(); drawMarks();
+}
+let mkLayer = null;
+function markLabel(m) { return m.k === 'dp' && num2(m.lw) ? (m.lw < 0 ? '干' : m.lw.toFixed(m.lw < 10 ? 1 : 0)) : MK[m.k][0]; }
+function drawMarks() {
+  if (!pmap) return;
+  if (!mkLayer) { pmap.createPane('mk'); pmap.getPane('mk').style.zIndex = 640; mkLayer = L.layerGroup(); }
+  mkLayer.clearLayers();
+  for (const m of MARKS) {
+    const [, c, nm] = MK[m.k] || MK.ot;
+    const mk = L.marker([m.lat, m.lon], { pane: 'mk', icon: L.divIcon({ className: '', html: `<div class="umk" style="background:${c}">${esc(markLabel(m))}</div>`, iconSize: [24, 22], iconAnchor: [12, 11] }), bubblingMouseEvents: false });
+    const dep = num2(m.d) ? `<br>測った深さ ${m.d}m（${new Date(m.t).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}${num2(m.th) ? `・そのときの潮 ${Math.round(m.th * 100)}cm` : ''}）${num2(m.lw) ? `<br><b>大潮の干潮で 約${m.lw < 0 ? '干上がる' : m.lw + 'm'}</b>` : ''}` : '';
+    mk.bindPopup(`<b>${nm}</b>${m.b ? '・底：' + esc(m.b) : ''}${dep}${m.memo ? '<br>' + esc(m.memo) : ''}<br><button type="button" data-mkdel="${m.id}" style="margin-top:6px">この印を消す</button>`);
+    mkLayer.addLayer(mk);
+  }
+  const on = lsGet('over_mark') !== '0';
+  if (on && !pmap.hasLayer(mkLayer)) mkLayer.addTo(pmap); else if (!on && pmap.hasLayer(mkLayer)) pmap.removeLayer(mkLayer);
+  lyMark.classList.toggle('on', on); lyMark.textContent = `自分の印${MARKS.length ? ' ' + MARKS.length : ''}`;
+}
+lyMark.addEventListener('click', () => { if (!pmap) return; try { localStorage.setItem('over_mark', lsGet('over_mark') === '0' ? '1' : '0'); } catch (e) {} drawMarks(); });
+pickMap.addEventListener('click', e => {
+  const b = e.target.closest('[data-mkdel]'); if (!b) return;
+  const m = MARKS.find(x => x.id === b.dataset.mkdel); if (!m || !confirm(`この印（${(MK[m.k] || MK.ot)[2]}）を消します。元に戻せません。よろしいですか？`)) return;
+  MARKS = MARKS.filter(x => x !== m); saveMarks(); pmap.closePopup(); drawMarks();
+});
 pickInfo.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || (!pickSel && b.id !== 'pkCopy' && b.id !== 'pkRecv')) return;
   if (b.id === 'pkRecv') { checkPinLink((document.getElementById('pkLink') || {}).value || ''); return; }
+  if (b.id === 'pkMark') { markForm(pickSel); return; }
+  if (b.id === 'mkSave') { saveMark(pickSel); return; }
   if (b.id === 'pkRen') { const n = prompt('新しい名前', pickSel.name); if (n && n.trim()) { pickSel.name = n.trim().slice(0, 40); savePins(); drawPins(); drawPickInfo(); drawTabs(); } return; }
   if (b.id === 'pkMove') {
     if (pmove && pmove.s === pickSel) { endMove(); drawPickInfo(); return; }

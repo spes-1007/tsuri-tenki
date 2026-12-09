@@ -41,7 +41,7 @@ def kind(tg):
         return mm
     if tg.get('barrier') in ('wave_breaker', 'breakwater'):
         return 'tetra'
-    if tg.get('leisure') == 'slipway':
+    if tg.get('leisure') == 'slipway' or 'slipway' in json.dumps(tg):
         return 'slipway'
     if tg.get('natural') == 'coastline':
         return 'coast'
@@ -63,6 +63,10 @@ for el in els:
     feats.append(f)
     cnt[k] = cnt.get(k, 0) + 1
 print('種類ごと', cnt, flush=True)
-json.dump({'made': time.strftime('%Y-%m-%dT%H:%MZ', time.gmtime()), 'source': '© OpenStreetMap contributors (ODbL)', 'count': cnt, 'f': feats},
+# 地図に出す分（海岸線は地図にもう描いてあるので外す）と、港の中の流れの計算に使う海岸線を分ける
+made = time.strftime('%Y-%m-%dT%H:%MZ', time.gmtime())
+json.dump({'made': made, 'source': '© OpenStreetMap contributors (ODbL)', 'count': cnt, 'f': [f for f in feats if f['k'] != 'coast']},
           open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump({'made': made, 'source': '© OpenStreetMap contributors (ODbL)', 'f': [f['g'] for f in feats if f['k'] == 'coast']},
+          open(OUT.replace('osm_port', 'osm_coast'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print('大きさ', os.path.getsize(OUT))
