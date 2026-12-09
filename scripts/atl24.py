@@ -16,6 +16,11 @@ MAXG = 300
 import earthaccess
 import h5py
 
+# 金庫の中身の前後に空白や改行が入っていると通らないので取る。中身は出さず、形だけ確かめて出す
+for k in ('EARTHDATA_USERNAME', 'EARTHDATA_PASSWORD'):
+    v = os.environ.get(k, '')
+    print(k, '長さ', len(v), '前後の空白', v != v.strip(), '@を含む', '@' in v, '全角を含む', any(ord(ch) > 127 for ch in v), flush=True)
+    os.environ[k] = v.strip()
 auth = earthaccess.login(strategy='environment')
 if not auth or not getattr(auth, 'authenticated', True):
     print('ログインできませんでした（金庫の名前か中身を確かめる）'); sys.exit(1)
