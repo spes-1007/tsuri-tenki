@@ -1,0 +1,38 @@
+# 人工衛星のレーザーで測った海底（ICESat-2 ATL24）を取ってくる係。手で動かすか、スクリプトを変えたときに動く
+# NASA Earthdata のアカウントは、ギットハブの金庫（EARTHDATA_USERNAME / EARTHDATA_PASSWORD）から読む
+name: 衛星のレーザーで水深
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/atl24.py', '.github/workflows/atl24.yml']
+permissions:
+  contents: write
+concurrency:
+  group: atl24
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 道具を入れる
+        run: pip install -q earthaccess h5py numpy pillow
+      - name: 取ってくる
+        env:
+          EARTHDATA_USERNAME: ${{ secrets.EARTHDATA_USERNAME }}
+          EARTHDATA_PASSWORD: ${{ secrets.EARTHDATA_PASSWORD }}
+        run: python scripts/atl24.py
+      - name: 保存する
+        run: |
+          git config user.name "suion-bot"
+          git config user.email "suion-bot@users.noreply.github.com"
+          git add data/atl24* 2>/dev/null || true
+          if git diff --cached --quiet; then echo "変化なし"; exit 0; fi
+          git commit -m "衛星のレーザーの水深を更新"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin main && exit 0; sleep 5; done
+          exit 1
