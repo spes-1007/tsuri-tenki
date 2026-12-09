@@ -1,40 +1,39 @@
-# 港の形（防波堤・岸壁・桟橋・テトラ・船揚場など）を OpenStreetMap から取ってくる（Overpass）
+# 港の形（防波堤・岸壁・桟橋・テトラ・船揚場など）を OpenStreetMap から取ってくる（Geofabrik の切り出し＋osmium）
 # 出すもの：data/osm_port.json … 線と形（緯度経度は小数5けた）
 #   k: 種類（breakwater 防波堤 / groyne 突堤 / pier 桟橋・岸壁 / quay 岸壁 / slipway 船揚場 / coast 海岸線 / harbour 港の範囲 / tetra 消波ブロック）
 #   g: 点の並び [[lat,lon],...]、n: 名前（あれば）
 # 地図のデータ © OpenStreetMap contributors（ODbL）
-import json, os, sys, time, urllib.request, urllib.parse
+import json, os, sys, time
 
 HERE = os.path.dirname(__file__)
 OUT = os.path.join(HERE, '..', 'data', 'osm_port.json')
 S, W, N, E = 38.22, 141.12, 38.64, 141.64
-Q = f"""[out:json][timeout:180];
-(
-  way["man_made"~"^(breakwater|groyne|pier|quay)$"]({S},{W},{N},{E});
-  way["leisure"="slipway"]({S},{W},{N},{E});
-  node["leisure"="slipway"]({S},{W},{N},{E});
-  way["harbour"]({S},{W},{N},{E});
-  way["landuse"="harbour"]({S},{W},{N},{E});
-  way["seamark:type"~"harbour|mooring|breakwater"]({S},{W},{N},{E});
-  way["natural"="coastline"]({S},{W},{N},{E});
-  way["barrier"~"^(wave_breaker|breakwater)$"]({S},{W},{N},{E});
-);
-out tags geom;"""
-URLS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter']
-js = None
-for u in URLS:
-    for t in range(2):
-        try:
-            req = urllib.request.Request(u, data=urllib.parse.urlencode({'data': Q}).encode(), headers={'User-Agent': 'tsuri-tenki (github.com/spes-1007/tsuri-tenki)'})
-            js = json.load(urllib.request.urlopen(req, timeout=240))
-            print('取れた', u, len(js.get('elements', [])), flush=True)
-            break
-        except Exception as e:
-            print('だめ', u, e, flush=True); time.sleep(10)
-    if js:
-        break
-if not js:
-    sys.exit(1)
+# Overpass は混んでいて返事が来ないことが多いので、Geofabrik の東北の切り出し（毎日更新）を落として osmium で範囲と種類をしぼる
+import subprocess
+PBF = '/tmp/tohoku.osm.pbf'
+if not os.path.exists(PBF):
+    subprocess.run(['curl', '-sSL', '-o', PBF, 'https://download.geofabrik.de/asia/japan/tohoku-latest.osm.pbf'], check=True)
+subprocess.run(['osmium', 'extract', '-b', f'{W},{S},{E},{N}', '-s', 'complete_ways', PBF, '-o', '/tmp/box.osm.pbf', '--overwrite'], check=True)
+subprocess.run(['osmium', 'tags-filter', '/tmp/box.osm.pbf', 'w/man_made=breakwater,groyne,pier,quay', 'nw/leisure=slipway', 'w/harbour', 'w/landuse=harbour',
+                'w/seamark:type', 'w/natural=coastline', 'w/barrier=wave_breaker,breakwater', '-o', '/tmp/port.osm.pbf', '--overwrite'], check=True)
+subprocess.run(['osmium', 'export', '/tmp/port.osm.pbf', '-f', 'geojsonseq', '-x', 'print_record_separator=false', '-a', 'type', '-o', '/tmp/port.geojsonl', '--overwrite',
+                '--geometry-types=point,linestring,polygon'], check=True)
+els = []
+for line in open('/tmp/port.geojsonl'):
+    ft = json.loads(line)
+    gm = ft['geometry']; tg = dict(ft.get('properties') or {})
+    if gm['type'] == 'Point':
+        cs = [gm['coordinates']]
+    elif gm['type'] == 'LineString':
+        cs = gm['coordinates']
+    elif gm['type'] == 'Polygon':
+        cs = gm['coordinates'][0]
+    elif gm['type'] == 'MultiPolygon':
+        cs = gm['coordinates'][0][0]
+    else:
+        continue
+    els.append({'tags': tg, 'pts': cs})
+print('取れた', len(els), flush=True)
 
 def kind(tg):
     mm = tg.get('man_made', '')
@@ -51,13 +50,10 @@ def kind(tg):
     return 'other'
 
 feats, cnt = [], {}
-for el in js['elements']:
-    tg = el.get('tags', {})
+for el in els:
+    tg = el['tags']
     k = kind(tg)
-    if el['type'] == 'node':
-        g = [[round(el['lat'], 5), round(el['lon'], 5)]]
-    else:
-        g = [[round(p['lat'], 5), round(p['lon'], 5)] for p in el.get('geometry', []) if p]
+    g = [[round(c[1], 5), round(c[0], 5)] for c in el['pts']]
     if not g:
         continue
     f = {'k': k, 'g': g}
