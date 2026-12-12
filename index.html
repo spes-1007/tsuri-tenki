@@ -456,7 +456,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/9 23:35';
+const APP_VER = '12/12 23:55';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1978,7 +1978,8 @@ fishBody.addEventListener('click', e => {
 // ===== 風裏（風上に高い陸地があるか） =====
 // 国土地理院の標高タイルを30mの網目にした data/dem30.png（1目盛り=2m）を使う。作り方は scripts/dem.py
 // 判定：風が吹いてくる向き（と左右10°・20°）に3kmまで見て、「陸の高さ÷距離」を測る。
-//   距離が高さの7倍以内なら満点、20倍より遠ければ0点（風よけの効く範囲の目安）。5本の平均が0.7以上で風裏、0.35以上で半分
+//   距離が高さの7倍以内なら満点、20倍より遠ければ0点（風よけの効く範囲の目安）。間の海の長さは距離に足す。5本の平均が0.7以上で風裏、0.35以上で半分
+//   ほかに、岬の回り込み・谷抜けを地形から見る（leeW）
 let DEM = null;
 async function loadDem() {
   try {
@@ -1996,29 +1997,47 @@ function demAt(lat, lon) {
   return i < 0 || j < 0 || i >= m.width || j >= m.height ? null : a[j * m.width + i] * m.mPerUnit;
 }
 const LEE = ['風裏', '半分', '陰なし'], LEEM = ['◎', '△', '×'];
-const leeCache = {};
+const leeCache = {}, leeProf = {};
+// 1本の向きを3km先まで見る。r=陰の効き（0〜1）、hm=いちばん高い陸の高さ、best=効いている陸
+// 間に海があると風はすぐ戻るので、足元150mより先の海の長さは距離に足す（海の上は2倍遠いものとして数える）
+function leeRay(at, b) {
+  let r = 0, hm = 0, sea = 0, best = null;
+  for (let d = 30; d <= 3000; d += 30) {
+    const h = at(b, d); if (h == null) break;
+    if (h <= 0 && d > 150) sea += 30;
+    if (h > hm) hm = h;
+    const v = Math.max(0, h - 5) / (d + sea);   // 5mまでの低い陸（岸壁・建物）は数えない
+    if (v > r) { r = v; best = { h, d, sea }; }
+  }
+  return { s: Math.min(1, Math.max(0, (r - 0.05) / 0.10)), hm, best };   // 高さの20倍より遠いと0、7倍以内で満点
+}
 function lee(lat, lon, from) {
   if (!DEM || !num(from) || !num(lat) || !num(lon)) return null;
-  const key = `${lat.toFixed(4)},${lon.toFixed(4)},${Math.round(from / 5) * 5}`;
+  const pk = `${lat.toFixed(4)},${lon.toFixed(4)}`, key = `${pk},${Math.round(from / 5) * 5}`;
   if (leeCache[key]) return leeCache[key];
   const h0 = demAt(lat, lon);
   if (h0 == null) return (leeCache[key] = { out: true });
   const cl = Math.cos(lat * Math.PI / 180);
   const at = (b, d) => demAt(lat + d * Math.cos(b * Math.PI / 180) / 111320, lon + d * Math.sin(b * Math.PI / 180) / (111320 * cl));
+  // まわり一周（5°ごと72本）を一度だけ測っておく
+  const P = leeProf[pk] || (leeProf[pk] = Array.from({ length: 72 }, (_, k) => leeRay(at, k * 5)));
+  const k0 = ((Math.round(from / 5) % 72) + 72) % 72, pr = k => P[((k % 72) + 72) % 72];
   let sc = 0, best = null;
-  for (const [o, w] of [[-20, 1], [-10, 1], [0, 2], [10, 1], [20, 1]]) {
-    let r = 0;
-    for (let d = 30; d <= 3000; d += 30) {
-      const h = at(from + o, d); if (h == null) break;
-      const v = Math.max(0, h - 5) / d;   // 5mまでの低い陸（岸壁・建物）は数えない
-      if (v > r) { r = v; if (o === 0) best = { h, d }; }
-    }
-    sc += Math.min(1, Math.max(0, (r - 0.05) / 0.10)) * w;   // 高さの20倍より遠いと0、7倍以内で満点
-  }
+  for (const [o, w] of [[-4, 1], [-2, 1], [0, 2], [2, 1], [4, 1]]) { const x = pr(k0 + o); sc += x.s * w; if (o === 0) best = x.best; }
   sc /= 6;
   // 斜め横（左右40°・60°）の陰。正面が陰でも、斜めががら空きなら回り込む
-  const ray = b => { let r = 0; for (let d = 30; d <= 3000; d += 30) { const h = at(b, d); if (h == null) break; const v = Math.max(0, h - 5) / d; if (v > r) r = v; } return Math.min(1, Math.max(0, (r - 0.05) / 0.10)); };
-  const side = Math.min((ray(from - 40) + ray(from - 60)) / 2, (ray(from + 40) + ray(from + 60)) / 2);
+  const side = Math.min((pr(k0 - 8).s + pr(k0 - 12).s) / 2, (pr(k0 + 8).s + pr(k0 + 12).s) / 2);
+  // 岬の回り込み：風の向きからいちばん近い「陰のない向き（開いた海など）」までの角度。近いほど、岬の先を回った風がそっちから入ってくる
+  let wrap = 999, wrapB = null;
+  for (let dk = 0; dk <= 18 && wrapB == null; dk++) for (const sg of [1, -1]) if (pr(k0 + sg * dk).s < 0.15) { wrap = dk * 5; wrapB = (((k0 + sg * dk) % 72 + 72) % 72) * 5; break; }
+  // 谷抜け：風上±50°の中で、左右の山より低く切れ込んだ所（峠・谷）。風が絞られて吹き抜けてくる
+  let gap = null;
+  for (let dk = -10; dk <= 10; dk++) {
+    const hb = pr(k0 + dk).hm; if (hb <= 5) continue;
+    let L = 0, R = 0; for (let j = 2; j <= 8; j++) { L = Math.max(L, pr(k0 + dk - j).hm); R = Math.max(R, pr(k0 + dk + j).hm); }
+    const dep = Math.min(L, R) - hb;
+    if (Math.min(L, R) >= Math.max(2 * hb, hb + 40) && (!gap || dep > gap.dep)) gap = { b: (((k0 + dk) % 72 + 72) % 72) * 5, h: hb, dep };
+  }
   // 風上の海の長さ（波の育つ距離）。足元150mまでの陸（岸壁など）は飛ばす
   let fetch = 0, sea = false, open = false;
   for (let d = 30; ; d += 30) {
@@ -2027,18 +2046,25 @@ function lee(lat, lon, from) {
     if (h == null) { open = sea; break; }
     if (h <= 0) { sea = true; fetch = d; } else if (sea || d > 150) break;
   }
-  return (leeCache[key] = { lvl: sc >= 0.7 ? 0 : sc >= 0.35 ? 1 : 2, sc, side, best, fetch, open, h0 });
+  return (leeCache[key] = { lvl: sc >= 0.7 ? 0 : sc >= 0.35 ? 1 : 2, sc, side, best, wrap, wrapB, gap, fetch, open, h0 });
 }
 const leeOf = (s, wd) => lee(s.llat ?? s.lat, s.llon ?? s.lon, wd);
-// 風の強さも入れた風裏の判定。強い風だと風裏でも巻く（回り込み・山の陰の渦・吹き下ろし）
-// 境目は仮：回り込み=正面が風裏で斜め横の陰が0.3未満・風速が「注意」以上／巻く=風速が「厳しい」以上か突風が「厳しい」以上／
-//   強すぎ=12m/s以上／吹き下ろし=風上2.5km以内に200m以上の山があって10m/s以上
+// 風の強さと地形を合わせた風裏の判定。陰があっても、地形しだいで風は巻く
+// 境目は仮（12/12 名振で「風裏のはずが正面から吹いたりやんだり」だったのを受けて見直し）：
+//   岬の回り込み=陰のない向きが風から25°以内で、風速3m/s以上か突風が「注意」以上→1段下げ／50°以内で風速か突風が「注意」以上→風裏を半分に
+//   谷抜け=風上に切れ込んだ谷・峠があって、風速3m/s以上か突風が「注意」以上→1段下げ
+//   陰の中の渦=ほかに当てはまらない風裏で、突風が「注意」以上か突風が平均の2倍以上（吹いたりやんだり）→半分に
+//   吹き下ろし=風上2.5km以内に200m以上の山があって10m/s以上／強すぎ=12m/s以上／強い風=風速か突風が「厳しい」以上
 function leeW(s, r) {
   const L = r ? leeOf(s, r.wd) : null;
   if (!L || L.out) return L;
   const t = cfg.th, ws = num(r.ws) ? r.ws : 0, g = num(r.g) ? r.g : ws, w = [];
+  const breezy = ws >= 3 || g >= t.g0, windy = ws >= t.ws0 || g >= t.g0;
   let lvl = L.lvl;
-  if (lvl === 0 && L.side < 0.3 && ws >= t.ws0) { w.push('斜めから回り込みやすい'); lvl = 1; }
+  if (lvl < 2 && L.wrap <= 25 && breezy) { w.push(`岬を回って${dir16(L.wrapB)}から入りやすい`); lvl++; }
+  else if (lvl === 0 && (L.wrap <= 50 || L.side < 0.3) && windy) { w.push(L.wrap <= 50 ? `斜めに回って${dir16(L.wrapB)}から入りやすい` : '斜めから回り込みやすい'); lvl = 1; }
+  if (lvl < 2 && L.gap && breezy) { w.push(`${dir16(L.gap.b)}の谷間から吹き抜けやすい`); lvl++; }
+  if (lvl === 0 && !w.length && (g >= t.g0 || (ws >= 2 && g >= ws * 2))) { w.push('陰の中で風が渦を巻いて、向きが変わったり吹いたりやんだり'); lvl = 1; }
   if (lvl < 2 && L.best && L.best.h >= 200 && L.best.d <= 2500 && ws >= 10) { w.push('山からの吹き下ろしに注意'); lvl = 2; }
   else if (ws >= 12) { if (lvl < 2) w.push('風が強すぎて、風裏でも巻く'); lvl = 2; }
   else if (lvl < 2 && (ws >= t.ws1 || g >= t.g1)) { w.push('強い風で、陰の中でも巻きやすい'); lvl = Math.min(2, lvl + 1); }
@@ -2049,7 +2075,7 @@ const kmTxt = d => d < 1000 ? `${Math.round(d / 10) * 10}m` : `${(d / 1000).toFi
 function leeTxt(L) {
   if (!L) return DEM === false ? '地形のデータを読めませんでした' : '';
   if (L.out) return 'この場所は地形のデータの範囲外です（石巻市・女川町の沿岸だけ）';
-  const a = L.best && L.best.h > 5 ? `風上 ${kmTxt(L.best.d)}に高さ約${Math.round(L.best.h)}mの陸` : '風上の3km以内に高い陸なし';
+  const a = L.best && L.best.h > 5 ? `風上 ${kmTxt(L.best.d)}に高さ約${Math.round(L.best.h)}mの陸${L.best.sea >= 300 ? `（間に海${kmTxt(L.best.sea)}、陰は弱め）` : ''}` : '風上の3km以内に高い陸なし';
   const b = L.open ? '風上は15km以上が海' : L.fetch === 0 ? '風上はすぐ陸（陸から吹く風）' : `風上の海は${kmTxt(L.fetch)}`;
   return `${a}／${b}` + (L.h0 > 10 ? `。この点は陸の上（高さ約${Math.round(L.h0)}m）なので、海ぎわを押すと正確です` : '');
 }
