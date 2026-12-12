@@ -456,7 +456,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/12 23:55';
+const APP_VER = '12/13 0:10';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -762,7 +762,7 @@ const STATIONS = {
 const ITEMS = {
   sec: [['week','日付の欄（くわしく）'],['summary','まとめ'],['fish','水温と魚'],['hourly','1時間ごと'],['windchart','風の変化グラフ'],['tide','潮位'],['radar','雨雲レーダー'],['jma','気象庁の予報']],
   tile: [['verdict','判定（釣りやすさ）'],['wind','風速（最小〜最大）'],['gust','突風 ※参考'],['wave','波の高さ ※参考'],['swell','うねり ※参考'],['sst','水温（見込み）'],['nigori','濁り（見込み）'],['temp','気温'],['rain','雨量'],['pop','降水確率（今）'],['tide','満潮・干潮'],['sun','日の出・日の入り'],['mazume','マズメ'],['moon','潮の名前'],['pres','気圧'],['lee','風裏の時間']],
-  row: [['wx','天気'],['temp','気温'],['feel','体感温度'],['precip','降水量'],['pop','降水確率 ※参考'],['cloud','雲量'],['wdir','風向'],['lee','風裏'],['ws','風速'],['gust','突風 ※参考'],['wave','波の高さ ※参考'],['wper','波の周期 ※参考'],['wvdir','波の向き ※参考'],['swell','うねり ※参考'],['tmove','潮の動き'],['pres','気圧'],['hum','湿度'],['vis','見通し ※参考'],['judge','判定']],
+  row: [['wx','天気'],['temp','気温'],['feel','体感温度'],['precip','降水量'],['pop','降水確率 ※参考'],['cloud','雲量'],['wdir','風向'],['lee','風裏'],['lws','港の風（目安）'],['ws','風速'],['gust','突風 ※参考'],['wave','波の高さ ※参考'],['wper','波の周期 ※参考'],['wvdir','波の向き ※参考'],['swell','うねり ※参考'],['tmove','潮の動き'],['pres','気圧'],['hum','湿度'],['vis','見通し ※参考'],['judge','判定']],
   week: [['wx','天気'],['wind','最大風速'],['pop','降水確率'],['moon','潮名']],
 };
 const DEF_TH = { ws0:5, ws1:8, g0:8, g1:12, wv0:1, wv1:2 };
@@ -771,7 +771,7 @@ const SCALES = [[0.9,'小'],[1,'標準'],[1.15,'大'],[1.3,'特大'],[1.5,'最�
 const DEF_ON = {
   sec: ['summary','fish','hourly','windchart','tide'],
   tile: ['wind','lee','sst','nigori','temp','rain','pop','moon'],
-  row: ['wx','temp','precip','pop','wdir','lee','ws'],
+  row: ['wx','temp','precip','pop','wdir','lee','lws','ws'],
   week: ['wx','wind','pop','moon'],
 };
 function defCfg() { const c = { th: { ...DEF_TH }, scale: 1, judge: { gust: false, wave: false }, fishSt: {}, fishT: {} }; for (const g in ITEMS) c[g] = Object.fromEntries(ITEMS[g].map(([k]) => [k, DEF_ON[g].includes(k)])); return c; }
@@ -1303,6 +1303,7 @@ function drawHourly(st, S) {
     cloud: ['雲量<small>%</small>', (i, r) => fx(r.cc, 0)],
     wdir: ['風向', (i, r) => `${arrow(r.wd)}<span class="dirt">${dir16(r.wd)}</span>`, 'ic'],
     lee: ['風裏', (i, r) => leeCell(leeW(spot, r))],
+    lws: ['港の風<small>m/s</small><span class="ref">※目安</span>', (i, r) => { const W = leeW(spot, r); if (!W || W.out || !num(W.ews)) return '-'; const t = cfg.th; return `<span class="chip k${W.ews < t.ws0 ? 0 : W.ews < t.ws1 ? 1 : 2}">${fx(W.ews)}</span>${num(W.eg) ? `<span class="mut" style="font-size:10px"> 突${fx(W.eg, 0)}</span>` : ''}`; }],
     ws: ['風速<small>m/s</small>', (i, r) => { const t = cfg.th; return `<span class="chip k${r.ws < t.ws0 ? 0 : r.ws < t.ws1 ? 1 : 2}">${fx(r.ws)}</span>`; }],
     gust: ['突風<small>m/s</small><span class="ref">※参考</span>', (i, r) => { if (!num(r.g)) return '-'; const t = cfg.th; return `<span class="chip k${r.g < t.g0 ? 0 : r.g < t.g1 ? 1 : 2}">${fx(r.g)}</span>`; }],
     wave: ['波<small>m</small><span class="ref">※参考</span>', (i, r) => { if (!num(r.wv)) return '-'; const t = cfg.th; return `<span class="chip k${r.wv < t.wv0 ? 0 : r.wv < t.wv1 ? 1 : 2}">${fx(r.wv)}</span>`; }],
@@ -2068,9 +2069,20 @@ function leeW(s, r) {
   if (lvl < 2 && L.best && L.best.h >= 200 && L.best.d <= 2500 && ws >= 10) { w.push('山からの吹き下ろしに注意'); lvl = 2; }
   else if (ws >= 12) { if (lvl < 2) w.push('風が強すぎて、風裏でも巻く'); lvl = 2; }
   else if (lvl < 2 && (ws >= t.ws1 || g >= t.g1)) { w.push('強い風で、陰の中でも巻きやすい'); lvl = Math.min(2, lvl + 1); }
-  return { ...L, base: L.lvl, lvl, warn: w };
+  // 港の中の風の目安（係数は仮。釣りに行った結果で詰める）
+  //   陰：陰の効きが満点で平均は4分の1、突風は半分まで（突風は陰の中にも落ちてきやすい）
+  //   岬の回り込み：開いた向きが近いほど弱まらない（0°で平均75%・突風90%、25°で50%・70%、50°で20%・50%）
+  //   谷抜け：絞られるぶん平均80%・突風100%は残る／陰の中の渦：突風75%は残る
+  let f = 1 - 0.75 * L.sc, fg = 1 - 0.5 * L.sc;
+  if (L.wrap <= 25 && breezy) { f = Math.max(f, 0.75 - L.wrap / 100); fg = Math.max(fg, 0.9 - L.wrap / 125); }
+  else if (L.wrap <= 50 && windy) { f = Math.max(f, 0.6 - L.wrap / 125); fg = Math.max(fg, 0.75 - L.wrap / 200); }
+  if (L.gap && breezy) { f = Math.max(f, 0.8); fg = Math.max(fg, 1); }
+  if (w.some(x => x.startsWith('陰の中で'))) fg = Math.max(fg, 0.75);
+  const ews = ws * f, eg = num(r.g) ? Math.max(ews, r.g * fg) : null;
+  return { ...L, base: L.lvl, lvl, warn: w, ews, eg };
 }
-const leeCell = W => !W || W.out ? '-' : `<span class="lv bg${W.lvl}" title="${esc(LEE[W.lvl] + (W.warn.length ? '：' + W.warn.join('・') : ''))}">${LEEM[W.lvl]}${W.warn.length ? '<sup>巻</sup>' : ''}</span>`;
+const estTxt = W => W && !W.out && num(W.ews) ? `港の中の目安 平均${fx(W.ews)}${num(W.eg) ? `・突風${fx(W.eg)}` : ''}m/s` : '';
+const leeCell = W => !W || W.out ? '-' : `<span class="lv bg${W.lvl}" title="${esc(LEE[W.lvl] + (W.warn.length ? '：' + W.warn.join('・') : '') + '／' + estTxt(W))}">${LEEM[W.lvl]}${W.warn.length ? '<sup>巻</sup>' : ''}</span>`;
 const kmTxt = d => d < 1000 ? `${Math.round(d / 10) * 10}m` : `${(d / 1000).toFixed(1)}km`;
 function leeTxt(L) {
   if (!L) return DEM === false ? '地形のデータを読めませんでした' : '';
@@ -2433,7 +2445,7 @@ function drawPickInfo() {
   const s = pickSel;
   if (!s) { pickInfo.innerHTML = '<p class="mut" style="font-size:13px">漁港の点を押すか、地図の好きな場所を押してください。</p>'; return; }
   const w = windNow(spot), L0 = w ? leeW(s, w) : null;
-  const lv = L0 && !L0.out ? `<span class="lv bg${L0.lvl}">${LEEM[L0.lvl]}</span>${LEE[L0.lvl]}（いまの${dir16(w.wd)} ${fx(w.ws)}m/sの風で）${L0.warn.length ? `<br><b style="font-size:13px;color:var(--warn)">${esc(L0.warn.join('・'))}</b>（地形だけなら${LEE[L0.base]}）` : ''}` : '';
+  const lv = L0 && !L0.out ? `<span class="lv bg${L0.lvl}">${LEEM[L0.lvl]}</span>${LEE[L0.lvl]}（いまの${dir16(w.wd)} ${fx(w.ws)}m/sの風で）${L0.warn.length ? `<br><b style="font-size:13px;color:var(--warn)">${esc(L0.warn.join('・'))}</b>（地形だけなら${LEE[L0.base]}）` : ''}<br><span style="font-size:13px">${esc(estTxt(L0))}</span>` : '';
   pickInfo.innerHTML = `<div class="pki"><b>${esc(s.name)}</b><small>${esc(s.area)}${s.kind ? '・' + KIND[s.kind] : s.src === '町・字' ? '・浜（町・字）' : s.src && s.src.startsWith('十三浜') ? '・十三浜の浜（位置は目安）' : ''}${s.tmp ? `・${s.lat.toFixed(4)}, ${s.lon.toFixed(4)}` : ''}</small>
     ${lv ? `<p>${lv}</p>` : ''}${L0 ? `<p>${esc(leeTxt(L0))}</p>` : ''}
     ${s.tmp ? '<p class="mut" style="font-size:12px">ずれていたら、青い点を指で動かすか、正しい場所を押し直してください。</p>' : ''}
@@ -2452,7 +2464,7 @@ function showBubble(s, L0, w) {
   if (!pmap) return;
   const f = !s.tmp ? pfFor(s) : null; let fl = '';
   if (f) { const st = STATIONS[s.tide]; if (st) { const { v } = flowAt(f, st, Date.now()); fl = `<br>港の中：いま潮が${v > 0 ? '入る' : '出る'}・${flowWord(v)}（約${Math.round(Math.abs(v) * 100)}cm/秒）`; } }
-  const lee = L0 && !L0.out ? `<br><span class="lv bg${L0.lvl}">${LEEM[L0.lvl]}</span>${LEE[L0.lvl]}（いまの${dir16(w.wd)} ${fx(w.ws)}m/s）${L0.warn.length ? '・' + esc(L0.warn.join('・')) : ''}` : '';
+  const lee = L0 && !L0.out ? `<br><span class="lv bg${L0.lvl}">${LEEM[L0.lvl]}</span>${LEE[L0.lvl]}（いまの${dir16(w.wd)} ${fx(w.ws)}m/s）${L0.warn.length ? '・' + esc(L0.warn.join('・')) : ''}<br>${esc(estTxt(L0))}` : '';
   const bt = s.tmp
     ? '<button class="pri" data-act="pkGo">ここの天気</button><button data-act="pkSave">★で保存</button><button data-act="pkKeep">保存</button><button data-act="pkMark">印をつける</button>'
     : `<button class="pri" data-act="pkGo">天気を見る</button><button data-act="pkFav">${isFav(s) ? '★を外す' : '★に入れる'}</button><button data-act="more">くわしく</button>`;
