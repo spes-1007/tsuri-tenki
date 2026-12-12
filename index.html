@@ -219,7 +219,7 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 .gr{display:inline-block;font-size:10px;padding:1px 6px;border-radius:6px;margin-left:4px;vertical-align:1px;background:var(--line);color:var(--sub)}
 .gr.p{background:rgba(53,201,138,.18);color:#7ee2b4}.gr.d{background:rgba(63,184,217,.18);color:#8fd8ec}.gr.e{background:rgba(240,180,41,.18);color:#ffd36b}.gr.l{background:rgba(180,140,255,.18);color:#cbb4ff}
 .fd{background:var(--bg);border-radius:12px;padding:10px 12px;margin:-2px 0 4px;font-size:13px;color:#c9d8df}
-.fd p{margin:0 0 6px}.fd a{word-break:break-all}
+.fd p{margin:0 0 6px}.fd .fwhy{font:inherit;font-size:12px;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--sub);cursor:pointer;margin-bottom:6px}.fd a{word-break:break-all}
 .fd .ed{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
 .fd .ed input{width:64px;font:inherit;font-size:16px;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--ink);text-align:right}
 .fd .ed .rgx{white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
@@ -457,7 +457,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/13 0:30';
+const APP_VER = '12/13 1:00';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -777,8 +777,11 @@ const DEF_ON = {
 };
 function defCfg() { const c = { th: { ...DEF_TH }, scale: 1, judge: { gust: false, wave: false }, fishSt: {}, fishT: {} }; for (const g in ITEMS) c[g] = Object.fromEntries(ITEMS[g].map(([k]) => [k, DEF_ON[g].includes(k)])); return c; }
 let cfg = defCfg();
+// 12/13 魚の名前を標準和名にした。前の名前で保存した自分の値を引っ越す
+const FISH_OLD = {'メバル':'シロメバル','ソイ':'クロソイ','ドンコ':'チゴダラ','アナゴ':'マアナゴ','カレイ':'マコガレイ','アジ':'マアジ','サバ':'マサバ','ガヤ':'エゾメバル','ボッケ':'ケムシカジカ','ナメタガレイ':'ババガレイ','ハゼ':'マハゼ','イシモチ':'ニベ','イナダ':'ブリ','サゴシ':'サワラ','フグ':'クサフグ'};
 try { let s = JSON.parse(localStorage.getItem('cfg4') || 'null');
   if (!s) { s = JSON.parse(localStorage.getItem('cfg3') || 'null'); if (s && s.sec) { s.sec.week = false; s.sec.windchart = true; } } if (s) { for (const g in cfg) if (typeof cfg[g] === 'object') Object.assign(cfg[g], s[g] || {}); if (Number.isFinite(+s.scale) && +s.scale > 0) cfg.scale = +s.scale; } } catch (e) {}
+if (cfg.fishT) for (const [o, n] of Object.entries(FISH_OLD)) if (cfg.fishT[o] && !cfg.fishT[n]) { cfg.fishT[n] = cfg.fishT[o]; delete cfg.fishT[o]; }
 const saveCfg = () => { try { localStorage.setItem('cfg4', JSON.stringify(cfg)); } catch (e) {} };
 
 // ===== 共通 =====
@@ -1485,7 +1488,7 @@ days.addEventListener('click', e => { const b = e.target.closest('.day,.dm'); if
 // ===== 水温と魚（県の定地水温 × 魚ごとの適水温） =====
 // 水温は GitHub の係が数時間おきに宮城水産NAVIから取ってきて data/suion.json に置いている
 const WST = ['気仙沼','歌津','江島','田代島','佐須浜','桂島','亘理'];
-let suion = null, fishOpen = null, fishAll = false, fishSort = 'j';
+let suion = null, fishWhy = null, fishOpen = null, fishAll = false, fishSort = 'j';
 try { fishSort = localStorage.getItem('fishSort') || 'j'; } catch (e) {}
 async function loadSuion() {
   try { suion = await getJSON('data/suion.json?t=' + Math.floor(Date.now() / 600e3)); saveCache('suion', suion); srcSt['定地水温'] = true; }
@@ -1494,31 +1497,38 @@ async function loadSuion() {
 // 魚ごとの適水温。ok=◎（よく食べる・活発）、fair=△の外側の境目。g=根拠の種類
 // 12/7 見直し：境目は「岸で釣れた水温」（宮城の釣り人・船宿の記録）を中心にし、実験の数字は理由として添える
 const FISH_T = [
-  { n:'メバル', sal:[20,12], sp:'シロメバル', ok:[12,18], fair:[6,22], g:'l', gl:'地元の記録＋実験',
+  { n:'シロメバル', sal:[20,12], sp:'メバル', ok:[12,18], fair:[6,22], g:'l', gl:'地元の記録＋実験',
     b:'牡鹿・女川・雄勝で水温を測っている釣り人の記録：女川港6.1℃でも釣れたが引きが弱い、10.5℃で良型8匹、17℃で36匹、20℃くらいまでは型が見られ、24℃では2匹だけで引きも弱かった。三陸では15℃を超えると尺メバルの時期。実験（クロメバル稚魚）では11〜21℃で水温が高いほど育ち、餌を体に回す効率は16℃が最も高い。愛媛の生簀では23℃以上の7〜10月に餌食いが落ちた。',
     src:[['ほぼ日釣り日記 宮城（石巻の釣り人の記録）','https://hobofishing.net/category/%E9%87%A3%E3%82%8A/%E3%83%A1%E3%83%90%E3%83%AB/'],['TSURI HACK 三陸ロックフィッシュ通信 2019.7','https://tsurihack.com/4392'],['Shoji ほか（2011）ICES J. Mar. Sci. 68(6)','https://academic.oup.com/icesjms/article/68/6/1165/711833'],['愛媛県 メバルの種苗生産技術開発','https://www.pref.ehime.jp/uploaded/attachment/98434.pdf']] },
-  { n:'ソイ', sal:[22,15], bt:1, sp:'クロソイ', ok:[10,18], fair:[4,22], g:'l', gl:'地元の記録＋実験',
+  { n:'クロソイ', sal:[22,15], bt:1, sp:'ソイ', ok:[10,18], fair:[4,22], g:'l', gl:'地元の記録＋実験',
     b:'女川の船宿の記録：4月の11℃でマゾイ・クロソイ、夏の19℃でもクロソイ。青森の汽水の港では底8℃で十分釣れた。3.8℃でも活性は低いが釣れた例あり。実験（クロソイ稚魚）では食べる量は25℃で最大、28℃以上で低下、成長は22℃が最高、好んで選ぶ水温は約20.5℃。ただし稚魚の数字で、岸の大きいソイは冷たい水に強い。',
     src:[['ゆきあい丸（女川）釣果','https://ameblo.jp/yukiai-maru/entry-12847403943.html'],['雪代注ぐ汽水域でのクロソイ攻略（青森の釣り人）','https://ameblo.jp/ga0a0p/entry-12270460520.html'],['土田（2002）沿岸性魚類の温度選好に関する実験的研究. 海生研研報4','https://www.kaiseiken.or.jp/publish/reports/lib/2002_04_02.pdf'],['土田・瀬戸熊（1997）クロソイ幼魚の温度反応. 日本水産学会誌63(3)','https://www.jstage.jst.go.jp/article/suisan1932/63/3/63_3_317/_article/-char/ja/']] },
+  // 12/13 足した（ソイの仲間を分けた）。宮城の岸での釣期と県の月ごとの水温からの目安
+  { n:'キツネメバル', sal:[24,16], bt:1, sp:'マゾイ', ok:[8,15], fair:[5,19], g:'e', gl:'釣期×県の水温',
+    b:'宮城では晩秋〜春の夜の岩場・港で、クロソイやメバルにまじって釣れる冷たい水の魚。北海道の資料では大きいものは水深数m〜100mの岩礁にいて、11月ごろ交尾し5〜6月に子を産む。釣期（11〜5月ごろ）を県の月ごとの水温（12月11〜14℃・1月8〜10℃・3月7〜9℃・5月12〜15℃ほど）に当てはめた目安。',
+    src:[['北海道立総合研究機構 北海道の魚（キツネメバル）','https://www.hro.or.jp/upload/36101/o7u1kr00000007k1.pdf'],['TSURI HACK 宮城県ロックフィッシュ フィールドレポートVol.1','https://tsurihack.com/4941'],['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf']] },
+  { n:'タケノコメバル', sal:[24,16], bt:1, sp:'ベッコウゾイ', ok:[13,22], fair:[10,25], g:'e', gl:'釣期×県の水温',
+    b:'宮城では夏〜秋（10月が盛り）に牡鹿の地磯や港の岩・藻のまわりで釣れる。西日本にも多い暖かめの水の魚。釣期（6〜11月ごろ）を県の月ごとの水温（6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめ、真夏の高すぎる水温は外した目安。',
+    src:[['TSURI HACK 宮城県の人気魚種 ベッコウゾイ','https://tsurihack.com/5278'],['TSURI HACK タケノコメバルの釣り方','https://tsurihack.com/8211'],['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf']] },
   { n:'アイナメ', sal:[24,16], bt:1, sp:'', ok:[12,19], fair:[6,23], g:'l', gl:'地元の記録＋実験',
     b:'記録：塩釜港で14.5℃のときにその年初めての1匹、気仙沼の船は18℃で最大52cm・23匹、女川の船は19℃で8本。北海道の釣り人は表層8〜25℃で釣れ、元気なのは12〜20℃と見ている（2〜3℃でも釣れたことがある）。実験（中国の幼魚）では育つのは14〜23℃、最もよいのは17〜23℃。北海道の天然魚は10℃未満の冬に成長が遅れるか止まる。',
     src:[['ほぼ日釣り日記 宮城（アイナメ）','https://hobofishing.net/tag/%E3%82%A2%E3%82%A4%E3%83%8A%E3%83%A1/page/3/'],['ゆきあい丸（女川）釣果情報','https://yukiaimaru.naturum.ne.jp/c20251538.html'],['ルアモ アイナメ（アブラコ）の生態','https://luremo.com/%E3%80%90%E3%83%AD%E3%83%83%E3%82%AF%E3%83%95%E3%82%A3%E3%83%83%E3%82%B7%E3%83%A5%E3%81%AE%E8%A9%B1%E3%80%91%E3%82%A2%E3%82%A4%E3%83%8A%E3%83%A1%EF%BC%88%E3%82%A2%E3%83%96%E3%83%A9%E3%82%B3%EF%BC%89-2/'],['温度と塩分が大滝六線魚幼魚の生残と成長に及ぼす影響（中国・海洋科学）','http://qdhys.ijournal.cn/hykx/ch/reader/view_abstract.aspx?file_no=20120708&st=alljournals'],['関河ほか 木古内湾のアイナメの年齢と成長','https://eprints.lib.hokudai.ac.jp/repo/huscap/all/38491/takahashi1-42.pdf']] },
-  { n:'ドンコ', sal:[25,18], bt:1, sp:'チゴダラ', ok:[7,13], fair:[5,17], g:'l', gl:'地元の記録＋水槽',
+  { n:'チゴダラ', sal:[25,18], bt:1, sp:'ドンコ', ok:[7,13], fair:[5,17], g:'l', gl:'地元の記録＋水槽',
     b:'記録：雄勝1月の7℃（海水温サイト）で表層に出て4匹、牡鹿12月の表層11℃でドンコばかり、女川湾2月の11〜12℃で7匹。鮎川港では11〜1月がよく、夏はほとんど釣れない。水槽（東北大・アクアマリンふくしま）では12.0〜14.3℃で飼って産卵まで見られた。「何度で食べなくなるか」の実験は見つからなかったので、上と下の境目は仮。あなたの記録で直していく。',
     src:[['BABYMEBAL釣行記 ドンコをトップで釣る？','https://ameblo.jp/babymebal-fishing/entry-12720318301.html'],['ほぼ日釣り日記 宮城（ドンコ）','https://hobofishing.net/tag/%E3%83%89%E3%83%B3%E3%82%B3/'],['河北新報 釣り場情報 女川、岸釣りでアイナメ','https://kahoku.news/articles/20250214khn000006.html'],['宮城の堤防で冬に狙える魚','https://miyagi-tsuri-navi.netlify.app/articles/winter-fish'],['Maturation and spawning of Japanese codling（Ichthyological Research）','https://link.springer.com/article/10.1007/s10228-026-01056-z']] },
   { n:'スズキ', ng:1, sal:[3,0], sp:'シーバス', ok:[14,25], fair:[10,28], g:'l', gl:'地元の記録＋漁獲',
     b:'北上川の記録：18.1℃・21.5℃でよく釣れ、28℃前後は「高すぎ」でも1匹、9℃前後はアタリなし。県の整理資料では松島湾・仙台湾に出るのは16〜24℃。実験で好む水温が29〜30℃と出ているが、小さい魚を水槽で測った値なので判定には使っていない。',
     src:[['ほぼ日釣り日記 宮城（北上川河口）','https://hobofishing.net/tag/%E5%8C%97%E4%B8%8A%E5%B7%9D%E6%B2%B3%E5%8F%A3/page/7/'],['ほぼ日釣り日記 宮城（最新）','https://hobofishing.net/'],['水産庁 主要対象生物の発育段階の生態的知見の収集・整理','https://www.jfa.maff.go.jp/j/gyoko_gyozyo/g_thema/pdf/sub40b.pdf']] },
-  { n:'アナゴ', sal:[20,12], bt:1, sp:'マアナゴ', ok:[12,25], fair:[8,27], g:'l', gl:'地元の記録＋実験',
+  { n:'マアナゴ', sal:[20,12], bt:1, sp:'アナゴ', ok:[12,25], fair:[8,27], g:'l', gl:'地元の記録＋実験',
     b:'石巻・女川では2月、湾内11〜12℃のころも夜釣りでアナゴが出ている。実験（福島で採ったマアナゴに加速度計）では10〜26℃で水温が高いほどよく動き、26〜28℃で動きが落ちた。釣具メーカーの解説には「14℃未満と23℃超で食べる量が落ち、9℃以下と25℃以上ではほとんど食べない」とあるが、元の論文は確かめられなかった。',
     src:[['河北新報 釣り場情報 女川、岸釣りでアナゴ','https://kahoku.news/articles/20250214khn000006.html'],['Hori ほか（2019）Fisheries Science 85','https://link.springer.com/article/10.1007/s12562-019-01289-0'],['ダイワ「4コマ水産学 マアナゴ」','https://www.daiwa.com/dyfc/manabu/suisangaku/maanago/']] },
-  { n:'カレイ', sal:[20,12], bt:1, sp:'マコガレイ', ok:[6,22], fair:[3,25], g:'p', gl:'実験＋記録',
+  { n:'マコガレイ', sal:[20,12], bt:1, sp:'カレイ', ok:[6,22], fair:[3,25], g:'p', gl:'実験＋記録',
     b:'実験（北海道の成魚）：約24℃まで水温が上がるほどよく食べ、25℃を超えると落ち、1.6〜1.9℃で食べるのをやめた。周防灘で記録計を付けた魚は26℃以上にほとんどいなかった。仙台の船では2月の6.5℃でもマガレイが40〜70匹。宮城の投げ釣りでは秋の高水温でフグにエサを取られて厳しくなるので、◎の上は22℃にしてある。',
     src:[['高橋・富永・前田（1987）日本水産学会誌53(11)','https://www.jstage.jst.go.jp/article/suisan1932/53/11/53_11_1905/_article/-char/ja/'],['山本ほか 周防灘のマコガレイの経験水温','https://www.jstage.jst.go.jp/article/suisan/advpub/0/advpub_21-00031/_article/-char/ja/'],['釣太郎のブログ（仙台の船宿）','https://ameblo.jp/minatoyamaru/'],['釣りTiki東北 宮城のカレイ投げ釣り2021','https://tsuri-kahoku.jp/choukouki/257643']] },
-  { n:'アジ', sal:[28,20], sp:'マアジ', ok:[16,24], fair:[13,25], g:'l', gl:'地元の記録＋漁獲',
+  { n:'マアジ', sal:[28,20], sp:'アジ', ok:[16,24], fair:[13,25], g:'l', gl:'地元の記録＋漁獲',
     b:'牡鹿の記録：14℃でも釣れ、高水温の冬には1月の14℃台で33匹。女川・牡鹿で25℃を超えたらアジが全然いなくなった。資料では1歳魚の成長は18℃以下で止まり、東北海区で獲れる水温は18〜24℃。',
     src:[['ほぼ日釣り日記 宮城（牡鹿半島）','https://hobofishing.net/2024/04/13/%E7%89%A1%E9%B9%BF%E5%8D%8A%E5%B3%B6%E3%80%80%E3%83%A1%E3%83%90%E3%83%AB%E3%80%81%E3%82%A2%E3%82%B8%E3%80%81%E3%82%A4%E3%82%AB%E3%83%BB%E3%83%BB%E3%83%BB/'],['実釣記 2023年8月牡鹿半島ライトゲーム','https://turi-post.com/810'],['渡邊ほか 太平洋沿岸域のマアジの成長の海域差. 水産海洋研究','https://agriknowledge.affrc.go.jp/RN/2010945298.pdf']] },
-  { n:'サバ', sal:[28,22], sp:'マサバ', ok:[14,22], fair:[9,26], g:'d', gl:'漁獲＋地元の記録',
+  { n:'マサバ', sal:[28,22], sp:'サバ', ok:[14,22], fair:[9,26], g:'d', gl:'漁獲＋地元の記録',
     b:'宮城県の資料：県沿岸の定置網に来るのは北上期7.2〜13.6℃、南下期8.6〜10.8℃（沖の網の話）。東北海区のまき網ではマサバが分布する水温は13〜17℃。港では牡鹿で14℃の夜に25cm前後の群れ、25℃を超えた8月にも群れがいた。',
     src:[['宮城県 主要魚種の資源動向（2025年）','https://www.pref.miyagi.jp/documents/42537/shigendoukou2025.pdf'],['東北区水産研究所研究報告34（1974）マサバの分布水温','https://fra.repo.nii.ac.jp/records/2007219'],['ほぼ日釣り日記 宮城（牡鹿半島）','https://hobofishing.net/2024/04/13/%E7%89%A1%E9%B9%BF%E5%8D%8A%E5%B3%B6%E3%80%80%E3%83%A1%E3%83%90%E3%83%AB%E3%80%81%E3%82%A2%E3%82%B8%E3%80%81%E3%82%A4%E3%82%AB%E3%83%BB%E3%83%BB%E3%83%BB/']] },
   { n:'ヒラメ', sal:[22,15], bt:1, sp:'', ok:[13,24], fair:[10,26], g:'l', gl:'地元の記録＋実験',
@@ -1531,13 +1541,13 @@ const FISH_T = [
   { n:'ムラソイ', sal:[22,15], bt:1, sp:'', ok:[10,20], fair:[7,23], g:'e', gl:'釣期×県の水温', more:1,
     b:'宮城の岸での釣期（春〜秋）を、県の仙台湾水温情報の月ごとの水温（1月8〜10℃・3月7〜9℃・5月12〜15℃・6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめた目安。浅い磯・ゴロタの穴釣り。記録がたまったら自分の値に直す。',
     src:[['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf'], ['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
-  { n:'ガヤ', sal:[26,20], sp:'エゾメバル', ok:[7,13], fair:[5,16], g:'e', gl:'釣期×県の水温', more:1,
+  { n:'エゾメバル', sal:[26,20], sp:'ガヤ', ok:[7,13], fair:[5,16], g:'e', gl:'釣期×県の水温', more:1,
     b:'宮城の岸での釣期（冬〜春）を、県の仙台湾水温情報の月ごとの水温（1月8〜10℃・3月7〜9℃・5月12〜15℃・6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめた目安。北の冷たい水のメバル。冬〜春の港。記録がたまったら自分の値に直す。',
     src:[['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf'], ['北海道 お魚図鑑 エゾメバル','https://www.pref.hokkaido.lg.jp/sr/gid/fis032.html'], ['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
   { n:'クジメ', sal:[25,18], bt:1, sp:'', ok:[9,16], fair:[7,19], g:'e', gl:'釣期×県の水温', more:1,
     b:'宮城の岸での釣期（春と秋）を、県の仙台湾水温情報の月ごとの水温（1月8〜10℃・3月7〜9℃・5月12〜15℃・6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめた目安。アイナメの仲間。港の岩まわり。記録がたまったら自分の値に直す。',
     src:[['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf'], ['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
-  { n:'ボッケ', sal:[26,20], bt:1, sp:'ケムシカジカ', ok:[8,14], fair:[5,16], g:'e', gl:'釣期×県の水温', more:1,
+  { n:'ケムシカジカ', sal:[26,20], bt:1, sp:'ボッケ', ok:[8,14], fair:[5,16], g:'e', gl:'釣期×県の水温', more:1,
     b:'宮城の岸での釣期（11〜12月）を、県の仙台湾水温情報の月ごとの水温（1月8〜10℃・3月7〜9℃・5月12〜15℃・6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめた目安。ふだんは深場。11〜12月の産卵で岸に寄り、岸壁から釣りやすくなる（県の水産技術総合センター）。記録がたまったら自分の値に直す。',
     src:[['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf'], ['宮城県水産技術総合センター ケムシカジカ','https://www.pref.miyagi.jp:443/documents/1119/820304.pdf'], ['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
   { n:'ホッケ', sal:[30,25], sp:'', ok:[7,12], fair:[5,14], g:'e', gl:'釣期×県の水温', more:1,
@@ -1549,16 +1559,16 @@ const FISH_T = [
   { n:'イシガレイ', sal:[10,4], bt:1, sp:'', ok:[7,14], fair:[5,17], g:'e', gl:'釣期×県の水温', more:1,
     b:'宮城の岸での釣期（冬〜春）を、県の仙台湾水温情報の月ごとの水温（1月8〜10℃・3月7〜9℃・5月12〜15℃・6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめた目安。河口・砂地の投げ釣り。記録がたまったら自分の値に直す。',
     src:[['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf'], ['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
-  { n:'ナメタガレイ', sal:[28,22], bt:1, sp:'ババガレイ', ok:[7,12], fair:[5,14], g:'e', gl:'釣期×県の水温', more:1,
+  { n:'ババガレイ', sal:[28,22], bt:1, sp:'ナメタガレイ', ok:[7,12], fair:[5,14], g:'e', gl:'釣期×県の水温', more:1,
     b:'宮城の岸での釣期（冬）を、県の仙台湾水温情報の月ごとの水温（1月8〜10℃・3月7〜9℃・5月12〜15℃・6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめた目安。深めの投げ・船。記録がたまったら自分の値に直す。',
     src:[['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf'], ['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
-  { n:'ハゼ', ng:-1, sal:[3,0], bt:1, sp:'マハゼ', ok:[14,25], fair:[10,27], g:'e', gl:'釣期×県の水温', more:1,
+  { n:'マハゼ', ng:-1, sal:[3,0], bt:1, sp:'ハゼ', ok:[14,25], fair:[10,27], g:'e', gl:'釣期×県の水温', more:1,
     b:'宮城の岸での釣期（夏〜秋）を、県の仙台湾水温情報の月ごとの水温（1月8〜10℃・3月7〜9℃・5月12〜15℃・6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめた目安。松島湾・万石浦・河口。冬は深場へ。記録がたまったら自分の値に直す。',
     src:[['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf'], ['松島湾のハゼ図鑑','https://www.artscouncil-tokyo.jp/uploads/2019/03/2016_astt_document_hazezukan.pdf'], ['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
   { n:'シロギス', ng:-1, sal:[25,18], bt:1, sp:'', ok:[18,26], fair:[15,27], g:'e', gl:'釣期×県の水温', more:1,
     b:'宮城の岸での釣期（6〜9月）を、県の仙台湾水温情報の月ごとの水温（1月8〜10℃・3月7〜9℃・5月12〜15℃・6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめた目安。夏の砂浜の投げ釣り。濁りに弱い。記録がたまったら自分の値に直す。',
     src:[['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf'], ['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
-  { n:'イシモチ', ng:1, sal:[18,10], bt:1, sp:'ニベ', ok:[15,24], fair:[12,26], g:'e', gl:'釣期×県の水温', more:1,
+  { n:'ニベ', ng:1, sal:[18,10], bt:1, sp:'イシモチ', ok:[15,24], fair:[12,26], g:'e', gl:'釣期×県の水温', more:1,
     b:'宮城の岸での釣期（夏〜秋）を、県の仙台湾水温情報の月ごとの水温（1月8〜10℃・3月7〜9℃・5月12〜15℃・6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめた目安。濁った日の砂浜・夜の投げ。記録がたまったら自分の値に直す。',
     src:[['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf'], ['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
   { n:'マゴチ', sal:[22,15], bt:1, sp:'', ok:[18,26], fair:[16,27], g:'e', gl:'釣期×県の水温', more:1,
@@ -1582,10 +1592,10 @@ const FISH_T = [
   { n:'コノシロ', sal:[8,2], sp:'', ok:[12,22], fair:[9,25], g:'e', gl:'釣期×県の水温', more:1,
     b:'宮城の岸での釣期（秋〜冬）を、県の仙台湾水温情報の月ごとの水温（1月8〜10℃・3月7〜9℃・5月12〜15℃・6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめた目安。港・河口のサビキ。記録がたまったら自分の値に直す。',
     src:[['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf'], ['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
-  { n:'イナダ', sal:[28,22], sp:'ブリの若魚', ok:[17,23], fair:[15,25], g:'e', gl:'釣期×県の水温', more:1,
+  { n:'ブリ', sal:[28,22], sp:'イナダ・ワラサ', ok:[17,23], fair:[15,25], g:'e', gl:'釣期×県の水温', more:1,
     b:'宮城の岸での釣期（8〜11月）を、県の仙台湾水温情報の月ごとの水温（1月8〜10℃・3月7〜9℃・5月12〜15℃・6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめた目安。回遊。ルアー。ブリの適水温は16〜21℃とされる。記録がたまったら自分の値に直す。',
     src:[['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf'], ['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
-  { n:'サゴシ', sal:[28,22], sp:'サワラの若魚', ok:[16,22], fair:[14,24], g:'e', gl:'釣期×県の水温', more:1,
+  { n:'サワラ', sal:[28,22], sp:'サゴシ', ok:[16,22], fair:[14,24], g:'e', gl:'釣期×県の水温', more:1,
     b:'宮城の岸での釣期（9〜11月）を、県の仙台湾水温情報の月ごとの水温（1月8〜10℃・3月7〜9℃・5月12〜15℃・6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめた目安。回遊。ルアー。記録がたまったら自分の値に直す。',
     src:[['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf'], ['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
   { n:'タチウオ', sal:[28,22], sp:'', ok:[18,24], fair:[16,26], g:'e', gl:'釣期×県の水温', more:1,
@@ -1603,7 +1613,7 @@ const FISH_T = [
   { n:'ミズダコ', sal:[28,22], bt:1, sp:'', ok:[6,12], fair:[4,15], g:'e', gl:'釣期×県の水温', more:1,
     b:'宮城の岸での釣期（冬〜春）を、県の仙台湾水温情報の月ごとの水温（1月8〜10℃・3月7〜9℃・5月12〜15℃・6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめた目安。港・岩場。記録がたまったら自分の値に直す。',
     src:[['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf'], ['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
-  { n:'フグ', sal:[8,2], sp:'クサフグ', ok:[17,25], fair:[14,27], g:'e', gl:'釣期×県の水温', more:1,
+  { n:'クサフグ', sal:[8,2], sp:'フグ', ok:[17,25], fair:[14,27], g:'e', gl:'釣期×県の水温', more:1,
     b:'宮城の岸での釣期（6〜10月）を、県の仙台湾水温情報の月ごとの水温（1月8〜10℃・3月7〜9℃・5月12〜15℃・6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめた目安。夏のエサ取り。記録がたまったら自分の値に直す。',
     src:[['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf'], ['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
   { n:'ボラ', sal:[2,0], sp:'', ok:[10,25], fair:[6,28], g:'e', gl:'釣期×県の水温', more:1,
@@ -1855,10 +1865,10 @@ function footRun(sp) {
 // ===== 海の中の混ざり具合（12/8 夜）=====
 // 係（scripts/sou.py）が HYCOM の深さごとの水温を湾の外の5か所で1日1つ取って data/sou_now.json に置いている
 // 表面と底（30mまでで一番深い所）の差で見る：
-//   +1.0℃以上 = 層になっている（表面だけ温かい。底は冷たいまま）
-//   −0.5℃以下 = 表面が冷たい（冷えた水や川の水が上に乗っている）
-//   差が0.3℃未満で、14日以内に「層になっている」日があった = 混ざったばかり（ターンオーバー。濁りやすく、底の魚の食いが落ちやすい）
-//   それ以外 = よく混ざっている
+//   +1.0℃以上 = 上だけ温かい（底は冷たいまま）　※12/13 言い方を変えた（旧：層になっている・表面が冷たい・混ざったばかり・よく混ざっている）
+//   −0.5℃以下 = 上だけ冷たい（冷えた水や川の水が上に乗っている）
+//   差が0.3℃未満で、14日以内に「層になっている」日があった = 上と底が入れ替わった（ターンオーバー。濁りやすく、底の魚の食いが落ちやすい）
+//   それ以外 = 上も底も同じ水温
 let sou = null;
 async function loadSou() { try { sou = await getJSON('data/sou_now.json?t=' + Math.floor(Date.now() / 3600e3)); } catch (e) { sou = false; } }
 // 海の中のある深さの水温（その深さより浅い一番近い段）
@@ -1884,11 +1894,11 @@ function souOf(sp, d) {
   const at = dd => { const pr = p.days[dd]; if (!pr) return null; const zs = Object.keys(pr).map(Number).filter(z => z <= 30).sort((a, b) => a - b); if (!zs.length) return null; const zb = zs[zs.length - 1]; return { s: pr[String(zs[0])] ?? pr['0'], b: pr[String(zb)], zb, dt: (pr[String(zs[0])] ?? pr['0']) - pr[String(zb)] }; };
   const x = at(d); if (!x || !num(x.s) || !num(x.b)) return null;
   let st;
-  if (x.dt >= 1) st = ['層になっている', '表面だけ温かい。底は冷たいまま'];
-  else if (x.dt <= -0.5) st = ['表面が冷たい', '冷えた水や川の水が上に乗っている'];
+  if (x.dt >= 1) st = ['上だけ温かい', '底は冷たいまま'];
+  else if (x.dt <= -0.5) st = ['上だけ冷たい', '冷えた水か川の水が上に乗っている'];
   else {
     const was = Array.from({ length: 14 }, (_, k) => at(addDay(d, -1 - k))).some(y => y && y.dt >= 1);
-    st = Math.abs(x.dt) < 0.3 && was ? ['混ざったばかり', 'ターンオーバー。濁りやすく、底の魚の食いが落ちやすい'] : ['よく混ざっている', '表面から底まで同じくらい'];
+    st = Math.abs(x.dt) < 0.3 && was ? ['上と底が入れ替わった', 'ターンオーバー直後。濁りやすく、底の魚は食い渋りやすい'] : ['上も底も同じ水温', '表面から底までほぼ同じ'];
   }
   return { n, ...x, st };
 }
@@ -1919,7 +1929,7 @@ function drawFish() {
     else it.push([`実測 ${st}`, '欠測', '']);
     if (N) it.push(['濁り', NIG[N.lv], N.why.join('・')]);
     if (Sd) it.push(['塩分', `${Sd.s.toFixed(1)}／${Sd.sb.toFixed(1)}`, `表面／底 psu（海は${SAL_OFF}）`]);
-    if (S) it.push([`海の中（${S.n}）`, S.st[0], `表面${S.s.toFixed(1)}・底${S.zb}m ${S.b.toFixed(1)}℃`]);
+    if (S) it.push([`海の中（${S.n}）`, S.st[0], `表面${S.s.toFixed(1)}・底${S.zb}m ${S.b.toFixed(1)}℃。${S.st[1]}`]);
     if (Fd.kr >= 0.05) it.push([`${F.rv}の水`, `${Math.round(Fd.q)}m³/s`, `約${Fd.tr.toFixed(0)}℃・河口から${F.rd.toFixed(1)}km`]);
     it.push(['当たり具合（沖）', sc ? `±${sc.v.toFixed(1)}℃` : '記録中', sc ? `1〜3日先・${sc.n}回／予報とのずれ${E.bias >= 0 ? '+' : '−'}${Math.abs(E.bias).toFixed(1)}` : '']);
     head = `<div class="wt"><b>${Fd.v.toFixed(1)}<i>℃</i></b>${dl}<span class="wlab">${dw} 足元（${esc(F.name)}・深さ${F.h}m）</span></div>
@@ -1958,11 +1968,11 @@ function drawFish() {
     if (num(v) && r.ok && jt > 0) gap = v < r.ok[0] ? `◎まであと${(r.ok[0] - v).toFixed(1)}℃` : `◎より${(v - r.ok[1]).toFixed(1)}℃高い`;
     const why = [gap, js ? `<span class="c${js}">塩分${js === 2 ? '低すぎ' : '少し低い'}（${sOf(f).toFixed(1)}）</span>` : '', jNg(f) ? `<span class="c${jNg(f)}">濁りに弱い</span>` : f.ng === 1 && NG && NG.lv >= 1 ? '<span class="c0">濁りが味方</span>' : ''].filter(Boolean);
     const rg = `<b class="fv${jt == null ? '' : ' c' + jt}">${useBt ? '底' : Fd ? '足元' : E ? '見込み' : '実測'} ${num(v) ? v.toFixed(1) + '℃' : '-'}</b><br>` + (r.ok ? `◎${r.ok[0]}〜${r.ok[1]}${r.fair ? `・△${r.fair[0]}〜${r.fair[1]}` : ''}℃${r.mine ? '（自分）' : ''}` : '資料なし') + (why.length ? '<br>' + why.join('<br>') : '');
-    const det = fishOpen === f.n ? `<div class="fd"><p>${esc(f.b)}</p>${f.sal ? `<p>塩分：${f.sal[0]}psu以上なら平気、${f.sal[1]}〜${f.sal[0]}psuは△、${f.sal[1]}psuより下は×（海は約33.5）。${f.sal[1] <= 4 ? '川や汽水にも入れる。' : f.sal[0] >= 30 ? '雨のあとの水潮に弱い。' : ''}</p>` : ''}
+    const det = fishOpen === f.n ? `<div class="fd">${fishWhy === f.n ? `<p><span class="gr ${f.g}" style="margin-left:0">${esc(f.gl)}</span></p><p>${esc(f.b)}</p>${f.src.map(([a, u]) => `<p><a href="${esc(u)}" target="_blank" rel="noopener">${esc(a)}</a></p>`).join('')}` : `<button type="button" class="fwhy" data-fwhy="1">根拠を見る（${esc(f.gl)}）</button>`}${f.sal ? `<p>塩分：${f.sal[0]}psu以上なら平気、${f.sal[1]}〜${f.sal[0]}psuは△、${f.sal[1]}psuより下は×（海は約33.5）。${f.sal[1] <= 4 ? '川や汽水にも入れる。' : f.sal[0] >= 30 ? '雨のあとの水潮に弱い。' : ''}</p>` : ''}
       <div class="ed" data-fe="${esc(f.n)}"><span class="rgx">◎ <input type="number" inputmode="decimal" step="0.5" data-k="o0" value="${r.ok ? r.ok[0] : ''}">〜<input type="number" inputmode="decimal" step="0.5" data-k="o1" value="${r.ok ? r.ok[1] : ''}">℃</span>
       <span class="rgx">△ <input type="number" inputmode="decimal" step="0.5" data-k="f0" value="${r.fair ? r.fair[0] : ''}">〜<input type="number" inputmode="decimal" step="0.5" data-k="f1" value="${r.fair ? r.fair[1] : ''}">℃</span>
       <button type="button" data-fsave>自分の値にする</button>${r.mine ? '<button type="button" data-freset>資料の値に戻す</button>' : ''}</div></div>` : '';
-    return sep + `<button type="button" class="fr" data-fn="${esc(f.n)}">${mk}<span class="nm">${esc(f.n)}${f.sp ? `<small>${esc(f.sp)}<span class="gr ${f.g}">${esc(f.gl)}</span></small>` : `<small><span class="gr ${f.g}" style="margin-left:0">${esc(f.gl)}</span></small>`}</span><span class="rg">${rg}</span></button>${det}`;
+    return sep + `<button type="button" class="fr" data-fn="${esc(f.n)}">${mk}<span class="nm">${esc(f.n)}${f.sp ? `<small>${esc(f.sp)}</small>` : ''}</span><span class="rg">${rg}</span></button>${det}`;
   }).join('') + '</div>' + (hid ? `<button type="button" class="fmore" data-fall="1">×の魚も見る（${hid}種）</button>` : fishAll ? '<button type="button" class="fmore" data-fall="0">×の魚をたたむ</button>' : '') + '<button type="button" class="fsrcb" data-fsrc="1">根拠と出典の一覧</button>';
 }
 function openFishSrc() {
@@ -1986,10 +1996,11 @@ fishBody.addEventListener('click', e => {
     saveCfg(); drawFish(); return;
   }
   if (e.target.closest('[data-fsrc]')) { openFishSrc(); return; }
+  if (e.target.closest('[data-fwhy]')) { fishWhy = fishOpen; drawFish(); return; }
   const so = e.target.closest('[data-fsort]'); if (so) { fishSort = so.dataset.fsort; try { localStorage.setItem('fishSort', fishSort); } catch (er) {} drawFish(); return; }
   const fa = e.target.closest('[data-fall]'); if (fa) { fishAll = fa.dataset.fall === '1'; drawFish(); return; }
   const b = e.target.closest('.fr'); if (!b) return;
-  fishOpen = fishOpen === b.dataset.fn ? null : b.dataset.fn; drawFish();
+  fishOpen = fishOpen === b.dataset.fn ? null : b.dataset.fn; fishWhy = null; drawFish();
 });
 
 // ===== 風裏（風上に高い陸地があるか） =====
