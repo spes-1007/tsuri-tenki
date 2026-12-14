@@ -37,9 +37,11 @@ a{color:var(--sea)}
 .spots button.fv{color:var(--sea);padding:7px 11px}
 .ordr{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}.ordr b{flex:1;font-weight:400}.ordr .n{width:22px;color:var(--sub);font-size:12px;text-align:right}
 .ordr button{min-width:40px;min-height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer}.ordr button:disabled{opacity:.3}
-/* ★・地図・順番は横に流れる列の外に置いて、浜を横に送っても左に残す（重ならないように別の箱） */
-.tabrow{display:flex;align-items:center;gap:6px}.tabrow #tabs{flex:1}
-.spots.tabfix{flex:none;overflow:visible;padding-right:6px;border-right:1px solid var(--line)}.tabfix button[data-fav]{width:42px;padding:0}
+/* 浜の管理（★・上の列に出すか・順番）。上の列はここで決めたとおりに並ぶ */
+.ordr .fvb{min-width:40px;font-size:17px;color:var(--sub)}.ordr .fvb.on{color:#ffd36b;border-color:#ffd36b}
+.ordr .shw{min-width:58px;font-size:12px}.ordr .shw.on{background:var(--sea);border-color:var(--sea);color:#04202b;font-weight:700}
+.ordr.hid b{color:var(--dim);text-decoration:line-through}
+#ordAreas{margin:10px 0 4px}
 .spots.kids{margin-top:6px;padding-left:14px;border-left:2px solid #3fb8d9}
 .spots.kids button{min-height:32px;padding:5px 11px;font-size:13px}
 .spots.kids button::before{content:"◆";color:#3fb8d9;margin-right:4px;font-size:10px}.spots.kids button.on::before{color:#04202b}
@@ -101,11 +103,11 @@ a{color:var(--sea)}
 <button class="ib" id="recoBtn" aria-label="風でおすすめの釣り場"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/></svg></button>
 <button class="ib" id="pickBtn" aria-label="地図から釣り場を選ぶ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button>
 <button class="ib" id="recBtn" aria-label="釣果を記録"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12c3-4.5 7-6 11-6 3 0 5.5 2.5 7 6-1.5 3.5-4 6-7 6-4 0-8-1.5-11-6z"/><path d="M3 12l-1-3M3 12l-1 3"/><circle cx="16.5" cy="10.5" r=".8" fill="currentColor"/></svg></button>
-<button class="ib" id="zmBtn" aria-label="表示の倍率"><b style="font-size:15px;letter-spacing:-.5px">Aa</b></button>
+<button class="ib" id="hamBtn" aria-label="浜の管理（★・上の列に出す浜・順番）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h11M10 12h11M10 18h11"/><path d="M4.5 3.8l.8 1.6 1.7.2-1.3 1.2.4 1.7-1.6-.9-1.5.9.3-1.7L2 5.6l1.8-.2z"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg></button>
 <button class="ib" id="setBtn" aria-label="表示する項目の設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div>
 <div class="areas" id="areas" aria-label="地域"></div>
-<div class="tabrow"><div class="spots tabfix" id="tabfix"></div><div class="spots" id="tabs" aria-label="釣り場（浜）"></div></div>
+<div class="spots" id="tabs" aria-label="釣り場（浜）"></div>
 <div class="spots kids" id="kidtabs" aria-label="自分の場所" hidden></div>
 </header>
 
@@ -431,11 +433,12 @@ html{scroll-padding-top:150px}
 </div>
 </div>
 <div class="sheet" id="ordSheet" hidden>
-<div class="sh" role="dialog" aria-label="浜の順番">
-<h3><span id="ordTitle">浜の順番</span><button class="ib" id="ordClose" aria-label="閉じる">✕</button></h3>
-<p class="pkh">上の列に並ぶ順番です。↑↓で一つずつ、「先頭へ」でいちばん前に動かせます。動かすとすぐ保存されます。</p>
+<div class="sh" role="dialog" aria-label="浜の管理">
+<h3><span id="ordTitle">浜の管理</span><button class="ib" id="ordClose" aria-label="閉じる">✕</button></h3>
+<p class="pkh">上の浜の列は、ここで決めたとおりに並びます。★＝お気に入り／「出す」＝列に出す（出さない浜も地図からは選べます）／↑↓・先頭へ＝順番。すぐ保存されます。</p>
+<div class="spots" id="ordAreas" aria-label="地域"></div>
 <div id="ordList"></div>
-<div class="shb"><button type="button" id="ordReset">最初の並び（★が先、北から南）に戻す</button><button type="button" class="pri" id="ordDone">閉じる</button></div>
+<div class="shb"><button type="button" id="ordReset">この地域の順番を最初（★が先、北から南）に戻す</button><button type="button" class="pri" id="ordDone">閉じる</button></div>
 </div>
 </div>
 <div class="sheet" id="fsrcSheet" hidden>
@@ -464,7 +467,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/14 22:32';
+const APP_VER = '12/14 22:39';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1040,8 +1043,7 @@ function drawTabs() {
   const kidOf = x => !!(x.pin || x.view);
   const mid = kidOf(spot) ? nearestSpot(spot.lat, spot.lon) : spot;
   const mids = midsOf(mid.area);
-  tabfix.innerHTML = `<button class="fv" data-fav="1" aria-label="${isFav(spot) ? 'お気に入りから外す' : 'お気に入りに入れる'}">${isFav(spot) ? '★' : '☆'}</button><button class="fv" data-pick="1" aria-label="地図から選ぶ">地図</button><button class="fv" data-ord="1" aria-label="浜の順番を決める">順番</button>`;
-  tabs.innerHTML = mids.map(s => `<button data-id="${esc(s.id)}" class="${s === mid ? 'on' : ''}">${isFav(s) ? '★' : ''}${esc(s.name)}</button>`).join('');
+  tabs.innerHTML = mids.filter(s => !isHid(s) || s === mid).map(s => `<button data-id="${esc(s.id)}" class="${s === mid ? 'on' : ''}">${isFav(s) ? '★' : ''}${esc(s.name)}</button>`).join('');
   const ks = SPOTS.filter(x => kidOf(x) && nearestSpot(x.lat, x.lon) === mid).sort((a, b) => (isFav(b) - isFav(a)) || a.name.localeCompare(b.name, 'ja'));
   kidtabs.hidden = !ks.length;
   kidtabs.innerHTML = ks.map(x => `<button data-id="${esc(x.id)}" class="${x === spot ? 'on' : ''}">${isFav(x) ? '★' : ''}${esc(x.name)}</button>`).join('');
@@ -1049,6 +1051,10 @@ function drawTabs() {
 }
 // 浜の順番：地域ごとに自分で決めた順（localStorage 'order'）。決めていない浜は、★が先・北から南の順で後ろにつく
 let ORDER = {}; try { ORDER = JSON.parse(localStorage.getItem('order') || '{}') || {}; } catch (e) {}
+// 上の列に出さない浜（localStorage 'hide'）。選んでいる浜だけは、出さない設定でも列に出す
+let HIDE = []; try { const h = JSON.parse(localStorage.getItem('hide') || '[]'); if (Array.isArray(h)) HIDE = h; } catch (e) {}
+const isHid = s => HIDE.includes(s.id);
+const saveHide = () => { try { localStorage.setItem('hide', JSON.stringify(HIDE)); } catch (e) {} };
 function midsOf(area) {
   const base = SPOTS.filter(s => s.area === area && !(s.pin || s.view)).sort((a, b) => (isFav(b) - isFav(a)) || (b.lat - a.lat));
   const o = ORDER[area] || [], pos = id => { const i = o.indexOf(id); return i < 0 ? 1e6 : i; };
@@ -1058,13 +1064,18 @@ function saveOrder() { try { localStorage.setItem('order', JSON.stringify(ORDER)
 let ordArea = null;
 function drawOrd() {
   const ms = midsOf(ordArea);
-  ordTitle.textContent = `浜の順番（${ordArea}）`;
-  ordList.innerHTML = ms.map((s, i) => `<div class="ordr"><span class="n">${i + 1}</span><b>${isFav(s) ? '★' : ''}${esc(s.name)}</b><button data-i="${i}" data-m="top" ${i ? '' : 'disabled'}>先頭へ</button><button data-i="${i}" data-m="-1" aria-label="上へ" ${i ? '' : 'disabled'}>↑</button><button data-i="${i}" data-m="1" aria-label="下へ" ${i < ms.length - 1 ? '' : 'disabled'}>↓</button></div>`).join('');
+  ordAreas.innerHTML = AREAS.map(a => `<button data-a="${a}" class="${a === ordArea ? 'on' : ''}">${a}</button>`).join('');
+  ordList.innerHTML = ms.map((s, i) => `<div class="ordr${isHid(s) ? ' hid' : ''}"><button data-i="${i}" data-m="fav" class="fvb${isFav(s) ? ' on' : ''}" aria-label="${isFav(s) ? 'お気に入りから外す' : 'お気に入りに入れる'}">${isFav(s) ? '★' : '☆'}</button><b>${esc(s.name)}</b><button data-i="${i}" data-m="hide" class="shw${isHid(s) ? '' : ' on'}">${isHid(s) ? '出さない' : '出す'}</button><button data-i="${i}" data-m="top" ${i ? '' : 'disabled'}>先頭へ</button><button data-i="${i}" data-m="-1" aria-label="上へ" ${i ? '' : 'disabled'}>↑</button><button data-i="${i}" data-m="1" aria-label="下へ" ${i < ms.length - 1 ? '' : 'disabled'}>↓</button></div>`).join('');
 }
+ordAreas.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ordArea = b.dataset.a; drawOrd(); ordList.parentElement.scrollTop = 0; });
+hamBtn.addEventListener('click', () => openOrd());
 function openOrd() { ordArea = (spot.pin || spot.view) ? nearestSpot(spot.lat, spot.lon).area : spot.area; drawOrd(); ordSheet.hidden = false; }
 ordList.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
-  const ids = midsOf(ordArea).map(s => s.id), i = +b.dataset.i, [id] = ids.splice(i, 1);
+  const ms = midsOf(ordArea), i = +b.dataset.i;
+  if (b.dataset.m === 'fav') { const s = ms[i]; FAV = isFav(s) ? FAV.filter(x => x !== s.id) : [...FAV, s.id]; saveFav(); drawOrd(); drawTabs(); return; }
+  if (b.dataset.m === 'hide') { const s = ms[i]; HIDE = isHid(s) ? HIDE.filter(x => x !== s.id) : [...HIDE, s.id]; saveHide(); drawOrd(); drawTabs(); return; }
+  const ids = ms.map(s => s.id), [id] = ids.splice(i, 1);
   ids.splice(b.dataset.m === 'top' ? 0 : i + Number(b.dataset.m), 0, id);
   ORDER[ordArea] = ids; saveOrder(); drawOrd(); drawTabs();
 });
@@ -1483,7 +1494,7 @@ function onTab(e) { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.pick) { openPick(); return; }
   if (b.dataset.ord) { openOrd(); return; }
   setSpot(SPOTS.find(s => s.id === b.dataset.id)); }
-tabs.addEventListener('click', onTab); tabfix.addEventListener('click', onTab);
+tabs.addEventListener('click', onTab);
 areas.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a; setSpot(lastByArea[a] || SPOTS.find(s => s.area === a && isFav(s)) || SPOTS.find(s => s.area === a)); });
 function toggleFav(sp) {
   if (sp.view) { // 一時の場所を★に入れるときは、先に保存する
@@ -2649,7 +2660,6 @@ document.addEventListener('click', e => { const b = e.target.closest('.eb'); if 
 moreBtns.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cfg.sec[b.dataset.k] = true; saveCfg(); render(); (document.getElementById('sec-' + b.dataset.k) || days).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 const closeSheet = () => { sheet.hidden = true; if (cfg.sec.radar) drawMap(); };
 setBtn.addEventListener('click', () => openSheet());
-zmBtn.addEventListener('click', () => openSheet('scale'));
 shBody.addEventListener('click', e => { const b = e.target.closest('[data-sc]'); if (!b) return; cfg.scale = +b.dataset.sc; saveCfg(); shBody.querySelectorAll('[data-sc]').forEach(x => x.classList.toggle('on', x === b)); render(); });
 shClose.addEventListener('click', closeSheet); shOk.addEventListener('click', closeSheet);
 sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
