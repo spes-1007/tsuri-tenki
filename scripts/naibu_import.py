@@ -7,6 +7,7 @@ bad = [n for n in d.get('myFish', []) + list(d.get('fish', {})) if n not in base
 assert not bad, '知らない魚: ' + '、'.join(bad)
 for n, o in d.get('fish', {}).items():
     for k, v in o.items():
+        if k == 'name': assert isinstance(v, str) and 0 < len(v) <= 20, (n, v); continue
         assert k in ('ok', 'fair', 'sal') and len(v) == 2 and all(isinstance(x, (int, float)) for x in v), (n, k, v)
 th = d['th']; assert th['ws0'] <= th['ws1'] and th['g0'] <= th['g1'] and th['wv0'] <= th['wv1'], th
 assert all(isinstance(v, (int, float)) and v >= 0 for v in d['kari'].values()), d['kari']

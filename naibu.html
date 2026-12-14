@@ -43,7 +43,8 @@ input[type=number].chg{border-color:var(--warn)}
 .fr>.top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px}
 .reg{min-width:104px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px}
 .fr.on .reg{background:var(--sea);border-color:var(--sea);color:#04202b;font-weight:800}
-.fr b{font-size:19px}.fr b small{font-size:15px;font-weight:400;color:var(--sub);margin-left:8px}
+.fr b{font-size:21px}.fr b small{display:block;font-size:14px;font-weight:400;color:var(--sub)}
+.nmin{font:inherit;font-size:17px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);min-height:44px;width:12em}.nmin.chg{border-color:var(--warn)}
 .fr .rng{display:block;font-size:15px;color:var(--sub)}.fr .rng em{font-style:normal;color:var(--warn)}
 .opn{min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--sea);font-size:16px}
 .fd{padding:4px 14px 16px;border-top:1px solid var(--line)}
@@ -58,7 +59,7 @@ input[type=number].chg{border-color:var(--warn)}
 </style>
 <section id="fish">
 <h2>魚</h2>
-<p class="lead">「登録中」の魚だけが、アプリの「水温と魚」に出ます。「数字・根拠」を開くと、◎△の水温の境目と塩分の境目を直せます。直した数字は黄色の枠になります。</p>
+<p class="lead">「登録中」の魚だけが、アプリの「水温と魚」に出ます。大きい名前は相棒の呼び方、小さい名前はヒカリが調べた名前（図鑑の名前。根拠はこの名前で探している）。「名前・数字・根拠」を開くと、呼び方と、◎△の水温の境目・塩分の境目を直せます。直したところは黄色の枠になります。</p>
 <div class="tools" id="fTools"></div>
 <div id="fList"></div>
 </section>
@@ -113,7 +114,7 @@ input[type=number].chg{border-color:var(--warn)}
 
 <script>
 {
-const VER = '12/14 23:19';
+const VER = '12/14 23:29';
 document.getElementById('ver').textContent = VER + '版・アプリとは別のページです（家族には見せない調整用）';
 const $ = id => document.getElementById(id);
 const num = v => typeof v === 'number' && isFinite(v);
@@ -151,6 +152,9 @@ function showState() {
 const ovr = n => (D.fish[n] = D.fish[n] || {});
 const eff = f => { const o = D.fish[f.n] || {}; return { ok: o.ok || f.ok, fair: o.fair || f.fair, sal: o.sal || f.sal }; };
 const isReg = f => D.myFish.includes(f.n);
+const dn = f => (D.fish[f.n] && D.fish[f.n].name) || f.n;
+const numChg = f => { const o = D.fish[f.n] || {}; return !!(o.ok || o.fair || o.sal); };
+function tidy(n) { const o = D.fish[n]; if (o && !Object.keys(o).length) delete D.fish[n]; }
 function drawTools() {
   const nReg = BASE.filter(isReg).length;
   $('fTools').innerHTML = [['all', `全部（${BASE.length}）`], ['reg', `登録中だけ（${nReg}）`], ['chg', '数字を直した魚']].map(([k, l]) => `<button data-v="${k}" class="${view === k ? 'on' : ''}">${l}</button>`).join('');
@@ -159,33 +163,36 @@ function rng(f) { const e = eff(f), o = D.fish[f.n] || {}, m = (a, ch) => ch ? `
   return `<span class="rng">◎ ${m(e.ok ? e.ok.join('〜') + '℃' : '資料なし', !!o.ok)}　△ ${m(e.fair ? e.fair.join('〜') + '℃' : '-', !!o.fair)}${e.sal ? `　塩分 ${m(e.sal[0] + '以上で平気', !!o.sal)}` : ''}</span>`; }
 function drawFish() {
   drawTools();
-  const shown = BASE.filter(f => view === 'reg' ? isReg(f) : view === 'chg' ? !!D.fish[f.n] && Object.keys(D.fish[f.n]).length : true);
+  const shown = BASE.filter(f => view === 'reg' ? isReg(f) : view === 'chg' ? numChg(f) : true);
   const row = f => { const e = eff(f), o = D.fish[f.n] || {}, op = open === f.n;
     const inp = (k, i, val, base) => `<input type="number" step="0.5" data-n="${esc(f.n)}" data-k="${k}" data-i="${i}" value="${num(val) ? val : ''}" class="${o[k] ? 'chg' : ''}" aria-label="${k}">`;
     const det = op ? `<div class="fd">
+      <div class="row"><label>相棒の呼び方 <input type="text" class="nmin${o.name ? ' chg' : ''}" data-name="${esc(f.n)}" value="${esc(o.name || '')}" placeholder="${esc(f.n)}"></label><span style="font-size:15px;color:var(--sub)">空にすると調べた名前（${esc(f.n)}）で出ます${f.sp ? `。よく使われる別名：${esc(f.sp)}` : ''}</span></div>
       <div class="row"><label>◎ ${inp('ok', 0, e.ok && e.ok[0])}〜${inp('ok', 1, e.ok && e.ok[1])}℃</label><label>△ ${inp('fair', 0, e.fair && e.fair[0])}〜${inp('fair', 1, e.fair && e.fair[1])}℃</label></div>
       <div class="row"><label>塩分：${inp('sal', 0, e.sal && e.sal[0])}psu以上なら平気、${inp('sal', 1, e.sal && e.sal[1])}psuより下は×（海は約33.5）</label></div>
-      ${Object.keys(o).length ? `<button class="rst" data-reset="${esc(f.n)}">資料の値に戻す（◎ ${f.ok ? f.ok.join('〜') : '-'}・△ ${f.fair ? f.fair.join('〜') : '-'}${f.sal ? `・塩分 ${f.sal.join('/')}` : ''}）</button>` : ''}
+      ${numChg(f) ? `<button class="rst" data-reset="${esc(f.n)}">資料の値に戻す（◎ ${f.ok ? f.ok.join('〜') : '-'}・△ ${f.fair ? f.fair.join('〜') : '-'}${f.sal ? `・塩分 ${f.sal.join('/')}` : ''}）</button>` : ''}
       <div class="why"><p><b style="font-size:17px">根拠（${esc(f.gl || '')}）</b></p><p>${esc(f.b || '')}</p>${(f.src || []).map(([a, u]) => `<p><a href="${esc(u)}" target="_blank" rel="noopener">${esc(a)}</a></p>`).join('')}</div></div>` : '';
-    return `<div class="fr${isReg(f) ? ' on' : ''}"><div class="top"><button class="reg" data-reg="${esc(f.n)}">${isReg(f) ? '登録中' : '登録する'}</button><div><b>${esc(f.n)}${f.sp ? `<small>${esc(f.sp)}</small>` : ''}</b>${rng(f)}</div><button class="opn" data-open="${esc(f.n)}">${op ? '閉じる' : '数字・根拠'}</button></div>${det}</div>`; };
-  const a = shown.filter(f => !f.more), b = shown.filter(f => f.more);
-  $('fList').innerHTML = (a.length ? `<p class="fgrp">最初に決めた魚</p><div class="fl">${a.map(row).join('')}</div>` : '') + (b.length ? `<p class="fgrp">そのほか（宮城で釣れる魚）</p><div class="fl">${b.map(row).join('')}</div>` : '') + (shown.length ? '' : '<p class="lead">ありません</p>');
+    return `<div class="fr${isReg(f) ? ' on' : ''}"><div class="top"><button class="reg" data-reg="${esc(f.n)}">${isReg(f) ? '登録中' : '登録する'}</button><div><b>${esc(dn(f))}${dn(f) !== f.n ? `<small>調べた名前：${esc(f.n)}</small>` : ''}</b>${rng(f)}</div><button class="opn" data-open="${esc(f.n)}">${op ? '閉じる' : '名前・数字・根拠'}</button></div>${det}</div>`; };
+  const a = shown.filter(isReg), b = shown.filter(f => !isReg(f));
+  $('fList').innerHTML = (a.length ? `<p class="fgrp">登録した魚（${a.length}）</p><div class="fl">${a.map(row).join('')}</div>` : '') + (b.length ? `<p class="fgrp">登録していない魚（${b.length}）</p><div class="fl">${b.map(row).join('')}</div>` : '') + (shown.length ? '' : '<p class="lead">ありません</p>');
 }
 $('fTools').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; drawFish(); } });
 $('fList').addEventListener('click', e => {
   const r = e.target.closest('[data-reg]'), o = e.target.closest('[data-open]'), x = e.target.closest('[data-reset]');
   if (r) { const n = r.dataset.reg; D.myFish = D.myFish.includes(n) ? D.myFish.filter(y => y !== n) : [...D.myFish, n]; keep(); drawFish(); }
   if (o) { open = open === o.dataset.open ? null : o.dataset.open; drawFish(); }
-  if (x) { delete D.fish[x.dataset.reset]; keep(); drawFish(); }
+  if (x) { const o = D.fish[x.dataset.reset]; delete o.ok; delete o.fair; delete o.sal; tidy(x.dataset.reset); keep(); drawFish(); }
 });
 $('fList').addEventListener('change', e => {
-  const i = e.target; if (!i.dataset.k) return;
+  const i = e.target;
+  if (i.dataset.name) { const n = i.dataset.name, v = i.value.trim(); if (v && v !== n) ovr(n).name = v; else if (D.fish[n]) { delete D.fish[n].name; tidy(n); } keep(); drawFish(); return; }
+  if (!i.dataset.k) return;
   const f = BASE.find(y => y.n === i.dataset.n), k = i.dataset.k, cur = eff(f)[k] ? eff(f)[k].slice() : [null, null];
   const v = parseFloat(i.value); if (!num(v)) { i.value = num(cur[+i.dataset.i]) ? cur[+i.dataset.i] : ''; return; }
   cur[+i.dataset.i] = v; if (!cur.every(num)) return;
   const fixed = k === 'sal' ? [Math.max(...cur), Math.min(...cur)] : [Math.min(...cur), Math.max(...cur)];
   const base = f[k];
-  if (base && base[0] === fixed[0] && base[1] === fixed[1]) { delete ovr(f.n)[k]; if (!Object.keys(D.fish[f.n]).length) delete D.fish[f.n]; }
+  if (base && base[0] === fixed[0] && base[1] === fixed[1]) { delete ovr(f.n)[k]; tidy(f.n); }
   else ovr(f.n)[k] = fixed;
   keep(); drawFish();
 });
@@ -265,7 +272,7 @@ $('saveBtn').addEventListener('click', async () => {
   REPO = { v: 1, saved: '', myFish: [], fish: {}, th: { ...TH_DEF }, judge: { gust: false, wave: false }, kari: { ...KARI_DEF }, ...REPO };
   REPO.th = { ...TH_DEF, ...REPO.th }; REPO.kari = { ...KARI_DEF, ...REPO.kari };
   D = clone(REPO);
-  try { const d = JSON.parse(localStorage.getItem(LS) || 'null'); if (d && d.myFish && d.edited && !(REPO.saved && d.edited <= REPO.saved)) { D = { ...clone(REPO), ...d, th: { ...TH_DEF, ...d.th }, kari: { ...KARI_DEF, ...d.kari } }; } } catch (e) {}
+  try { const d = JSON.parse(localStorage.getItem(LS) || 'null'); if (d && d.myFish && d.edited && !(REPO.saved && d.edited <= REPO.saved)) { const fish = clone(REPO.fish); for (const [k, v] of Object.entries(d.fish || {})) fish[k] = { ...(fish[k] || {}), ...v }; D = { ...clone(REPO), ...d, fish, th: { ...TH_DEF, ...d.th }, kari: { ...KARI_DEF, ...d.kari } }; } } catch (e) {}
   drawFish(); drawTh(); drawKari(); showState(); runChecks();
 })();
 }

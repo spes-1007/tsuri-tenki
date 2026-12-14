@@ -482,7 +482,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/14 23:19';
+const APP_VER = '12/14 23:29';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1292,7 +1292,7 @@ function verdictHTML(d, rows, day, td) {
   const J = fishJ(d);
   if (J) { const ok = J.list.filter(x => x.j === 0 && isMyFish(x.f));
     L.push(['水温', `${J.foot ? '足元' : '沖'} ${J.t.toFixed(1)}℃・${ok.length ? `登録した魚で◎${ok.length}種` : '<em>登録した魚に◎なし</em>'}`]);
-    if (ok.length) L.push(['◎の魚', ok.map(x => esc(x.f.n)).join('、')]); }
+    if (ok.length) L.push(['◎の魚', ok.map(x => esc(dn(x.f))).join('、')]); }
   const b0 = day0(d), ex = (td && td.ex || []).filter(e => e.t >= b0 && e.t < b0 + 24 * H);
   L.push(['潮', tideName(moonAge(b0 + 12 * H))]);
   if (ex.some(e => e.hi)) L.push(['満潮', ex.filter(e => e.hi).map(e => hm(e.t)).join(' ')]);
@@ -1722,6 +1722,9 @@ const FISH_T = [
 const SAL_NOTE = '塩分の強さ：スズキ・ボラ・マハゼ・コノシロは汽水や川に入る（島根県・国交省の資料）／チヌ・シーバス・ボラは水潮に強く、イカ・タコは弱い（TSURI HACK）／ヤリイカの子は低い塩分で死ぬ（青森県の実験）／カサゴは半分の海水で3日平気（愛媛大）／メバルは半分の海水で飼える（広島県）／ブリは真水で1時間もたない（長崎県）';
 const SAL_SRC = [['島根県 汽水域の魚','https://www.pref.shimane.lg.jp/industry/suisan/shinkou/kawa_mizuumi/tomodachi/sakana02_kisui.html'],['TSURI HACK 水潮の影響を受けやすい魚','https://tsurihack.com/4520'],['青森県 ヤリイカ稚仔の塩分耐性試験','https://www.aomori-itc.or.jp/_files/00217163/227-229.pdf'],['愛媛大 カサゴの低塩分への適応','https://www.cri.ehime-u.ac.jp/old/wp-content/uploads/2023/03/4cbceabcec6c20d8bf3dcceaa24e6e86.pdf'],['広島県 低塩分海水によるメバルの蓄養','https://www.pref.hiroshima.lg.jp/uploaded/attachment/64662.pdf'],['長崎県 海産魚の低塩分耐性','https://www.pref.nagasaki.jp/shared/uploads/2018/11/15433003291.pdf']];
 const fishO = f => (NAIBU && NAIBU.fish && NAIBU.fish[f.n]) || {};
+// 名前：大きく出すのは相棒の呼び方（内部データの name）、小さく添えるのはヒカリが調べた名前（標準和名）
+const dn = f => fishO(f).name || f.n;
+const nmH = f => `${esc(dn(f))}${dn(f) !== f.n ? `<small>調べた名前：${esc(f.n)}</small>` : ''}`;
 const salOf = f => Array.isArray(fishO(f).sal) ? fishO(f).sal : f.sal;
 const judgeSal = (f, S) => { const sl = salOf(f); return !sl || !num(S) ? 0 : S >= sl[0] ? 0 : S >= sl[1] ? 1 : 2; };
 const fishRange = f => { const o = fishO(f); return Array.isArray(o.ok) ? { ok:o.ok, fair:o.fair || f.fair, mine:true } : { ok:f.ok, fair:f.fair, mine:false }; };
@@ -2071,7 +2074,7 @@ function drawFish() {
       <div class="ed" data-fe="${esc(f.n)}"><span class="rgx">◎ <input type="number" inputmode="decimal" step="0.5" data-k="o0" value="${r.ok ? r.ok[0] : ''}">〜<input type="number" inputmode="decimal" step="0.5" data-k="o1" value="${r.ok ? r.ok[1] : ''}">℃</span>
       <span class="rgx">△ <input type="number" inputmode="decimal" step="0.5" data-k="f0" value="${r.fair ? r.fair[0] : ''}">〜<input type="number" inputmode="decimal" step="0.5" data-k="f1" value="${r.fair ? r.fair[1] : ''}">℃</span>
       <button type="button" data-fsave>自分の値にする</button>${r.mine ? '<button type="button" data-freset>資料の値に戻す</button>' : ''}</div></div>` : '';
-    return sep + `<button type="button" class="fr" data-fn="${esc(f.n)}">${mk}<span class="nm">${esc(f.n)}${f.sp ? `<small>${esc(f.sp)}</small>` : ''}</span><span class="rg">${rg}</span>${fishBar(r, v, jt)}</button>${det}`;
+    return sep + `<button type="button" class="fr" data-fn="${esc(f.n)}">${mk}<span class="nm">${nmH(f)}</span><span class="rg">${rg}</span>${fishBar(r, v, jt)}</button>${det}`;
   };
   const big = !mine.length ? '<p class="fbig">釣る魚がまだ登録されていません</p>' : !num(t) ? '<p class="fbig">水温がないので、魚の判定はできません</p>'
     : top.length ? `<p class="fbig">登録した魚で ◎ <b>${top.length}</b>種</p><div class="fl2">${top.map(row).join('')}</div>`
@@ -2092,8 +2095,8 @@ fishBody.addEventListener('toggle', e => { if (e.target.id === 'fishDet') fishDe
 function drawFreg() {
   const J = fishJ(dates()[dayIdx]), jm = J ? Object.fromEntries(J.list.map(x => [x.f.n, x.j])) : {};
   const rowH = f => { const on = isMyFish(f), j = jm[f.n];
-    return `<div class="frg${on ? ' on' : ''}"><span class="mk ${j == null ? 'n' : 'bg' + j}">${j == null ? '-' : LV[j]}</span><b>${esc(f.n)}${f.sp ? `<small>${esc(f.sp)}</small>` : ''}</b><button type="button" data-fn="${esc(f.n)}">${on ? '登録中' : '登録する'}</button></div>`; };
-  fregList.innerHTML = `<h4>最初に決めた魚</h4>${FISH_T.filter(f => !f.more).map(rowH).join('')}<h4>そのほか（宮城で釣れる魚）</h4>${FISH_T.filter(f => f.more).map(rowH).join('')}`;
+    return `<div class="frg${on ? ' on' : ''}"><span class="mk ${j == null ? 'n' : 'bg' + j}">${j == null ? '-' : LV[j]}</span><b>${nmH(f)}</b><button type="button" data-fn="${esc(f.n)}">${on ? '登録中' : '登録する'}</button></div>`; };
+  fregList.innerHTML = `<h4>登録した魚</h4>${FISH_T.filter(isMyFish).map(rowH).join('') || '<p class="frgh">まだありません</p>'}<h4>登録していない魚</h4>${FISH_T.filter(f => !isMyFish(f)).map(rowH).join('')}`;
 }
 function openFreg() { drawFreg(); fregSheet.hidden = false; fregSheet.querySelector('.sh').scrollTop = 0; }
 fregList.addEventListener('click', e => { const b = e.target.closest('button[data-fn]'); if (!b) return;
