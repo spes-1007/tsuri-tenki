@@ -482,7 +482,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/14 23:29';
+const APP_VER = '12/14 23:33';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -820,7 +820,7 @@ function applyNaibu() {
 }
 try { const c = JSON.parse(localStorage.getItem('naibu') || 'null'); if (c && c.v) NAIBU = c.v; } catch (e) {}
 applyNaibu();
-async function loadNaibu() { try { const r = await fetch('data/naibu.json?t=' + Math.floor(Date.now() / 600e3)); if (!r.ok) throw r.status; NAIBU = await r.json(); try { localStorage.setItem('naibu', JSON.stringify({ t: Date.now(), v: NAIBU })); } catch (e) {} applyNaibu(); } catch (e) {} }
+async function loadNaibu() { try { const r = await fetch('data/naibu.json?t=' + Math.floor(Date.now() / 60e3), { cache: 'no-cache' }); if (!r.ok) throw r.status;  // 反映したらすぐ届くように、毎回新しいか確かめる（小さいファイル） NAIBU = await r.json(); try { localStorage.setItem('naibu', JSON.stringify({ t: Date.now(), v: NAIBU })); } catch (e) {} applyNaibu(); } catch (e) {} }
 
 // ===== 共通 =====
 const H = 3600e3, DAYS = 7;
