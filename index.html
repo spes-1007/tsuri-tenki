@@ -452,9 +452,9 @@ html{scroll-padding-top:150px}
 <div class="sheet" id="fregSheet" hidden>
 <div class="sh" role="dialog" aria-label="釣る魚の登録">
 <h3><span>釣る魚の登録</span><button class="ib" id="fregClose" aria-label="閉じる">✕</button></h3>
-<p class="frgh">登録した魚だけが「水温と魚」に出ます（◎のものは大きく、ほかは「くわしく」の中）。印は、今選んでいる浜と日の水温での判定です。押すとすぐ保存されます。</p>
+<p class="frgh">登録した魚だけが「水温と魚」に出ます（◎のものは大きく、ほかは「くわしく」の中）。印は、今選んでいる浜と日の水温での判定です。<br>ここで変えると、この端末だけの登録になります。家族みんなの登録は、PCの「釣る魚の登録」で決めます。</p>
 <div id="fregList"></div>
-<div class="shb"><button type="button" id="fregReset">最初に決めた魚に戻す</button><button type="button" class="pri" id="fregDone">閉じる</button></div>
+<div class="shb"><button type="button" id="fregReset">共有の登録に戻す</button><button type="button" class="pri" id="fregDone">閉じる</button></div>
 </div>
 </div>
 <div class="sheet" id="ordSheet" hidden>
@@ -492,7 +492,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/14 23:08';
+const APP_VER = '12/14 23:10';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1575,7 +1575,11 @@ const WST = ['気仙沼','歌津','江島','田代島','佐須浜','桂島','亘
 let suion = null, fishWhy = null, fishOpen = null, fishAll = false, fishSort = 'j', fishDetOpen = false;
 // 釣る魚の登録（localStorage 'myFish'。名前の一覧）。最初は相棒が最初に決めた10種（ソイ・メバルを分けて12）
 let MYF = null; try { const m = JSON.parse(localStorage.getItem('myFish') || 'null'); if (Array.isArray(m)) MYF = m; } catch (e) {}
-const isMyFish = f => MYF ? MYF.includes(f.n) : !f.more;
+// 共有の登録：相棒のPCの「釣る魚の登録.md」から作った data/myfish.json（家族の端末にも届く）。この端末で変えたらそちらが先
+let MYF_SH = null; try { const c = readCache('myfish'); if (c && Array.isArray(c.v)) MYF_SH = c.v; } catch (e) {}
+async function loadMyFish() { try { const v = await getJSON('data/myfish.json?t=' + Math.floor(Date.now() / 600e3)); if (Array.isArray(v)) { MYF_SH = v; saveCache('myfish', v); } } catch (e) {} }
+const myBase = () => MYF_SH || FISH_T.filter(f => !f.more).map(f => f.n);
+const isMyFish = f => (MYF || myBase()).includes(f.n);
 const saveMyFish = () => { try { localStorage.setItem('myFish', JSON.stringify(MYF)); } catch (e) {} };
 try { fishSort = localStorage.getItem('fishSort') || 'j'; } catch (e) {}
 async function loadSuion() {
@@ -2093,9 +2097,9 @@ function drawFreg() {
 }
 function openFreg() { drawFreg(); fregSheet.hidden = false; fregSheet.querySelector('.sh').scrollTop = 0; }
 fregList.addEventListener('click', e => { const b = e.target.closest('button[data-fn]'); if (!b) return;
-  if (!MYF) MYF = FISH_T.filter(f => !f.more).map(f => f.n);
+  if (!MYF) MYF = myBase().slice();
   const n = b.dataset.fn; MYF = MYF.includes(n) ? MYF.filter(x => x !== n) : [...MYF, n]; saveMyFish(); drawFreg(); render(); });
-fregReset.addEventListener('click', () => { MYF = FISH_T.filter(f => !f.more).map(f => f.n); saveMyFish(); drawFreg(); render(); });
+fregReset.addEventListener('click', () => { MYF = null; try { localStorage.removeItem('myFish'); } catch (e) {} drawFreg(); render(); });
 for (const el of [fregClose, fregDone]) el.addEventListener('click', () => { fregSheet.hidden = true; });
 fregSheet.addEventListener('click', e => { if (e.target === fregSheet) fregSheet.hidden = true; });
 fishBody.addEventListener('click', e => {
@@ -3156,7 +3160,7 @@ ro.observe(wSvg); ro.observe(tSvg);
 const rm = new ResizeObserver(() => drawMap()); rm.observe(map);
 render();
 loadJma().then(render);
-Promise.all([loadSuion(), loadSstSt(), loadRiver(), loadSou(), loadKawa()]).then(render);
+Promise.all([loadSuion(), loadSstSt(), loadRiver(), loadSou(), loadKawa(), loadMyFish()]).then(render);
 checkPinLink();
 loadDem().then(render);
 loadObs(spot.tide).then(render);
