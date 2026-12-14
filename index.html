@@ -470,7 +470,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/14 22:51';
+const APP_VER = '12/14 22:52';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1022,9 +1022,11 @@ function jmaPops(d) {
   return null;
 }
 // まとめは一日の見通しなので、その日の降水確率のいちばん高い値（6時間ごと→なければ週間予報）。今の値は1時間ごとの表で見る
+// 気象庁の6時間ごとは、今日は過ぎた時間の分が消えるので、1時間ごとの予報（※参考）の値も合わせていちばん高い値にする
 function popDay(d) {
   const p = jmaPops(d), v = p ? p.map(x => x[1]).filter(x => x !== '').map(Number).filter(num) : [];
-  if (v.length) return Math.max(...v) + '<i> %</i>';
+  const h = (dayRows(d) || []).map(([, r]) => r.pop).filter(num);
+  if (v.length || h.length) return Math.round(Math.max(...v, ...h)) + '<i> %</i>';
   const w = jmaWeekPop(d); return w != null ? esc(w) + '<i> %</i>' : '-';
 }
 function jmaWeekPop(d) {
