@@ -482,7 +482,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/14 23:37';
+const APP_VER = '12/14 23:58';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -821,7 +821,7 @@ function applyNaibu() {
 try { const c = JSON.parse(localStorage.getItem('naibu') || 'null'); if (c && c.v) NAIBU = c.v; } catch (e) {}
 applyNaibu();
 // 反映したらすぐ届くように、毎回新しいか確かめて読む（小さいファイル）
-async function loadNaibu() { try { const r = await fetch('data/naibu.json?t=' + Math.floor(Date.now() / 60e3), { cache: 'no-cache' }); if (!r.ok) throw r.status; NAIBU = await r.json(); try { localStorage.setItem('naibu', JSON.stringify({ t: Date.now(), v: NAIBU })); } catch (e) {} applyNaibu(); } catch (e) {} }
+async function loadNaibu() { try { const r = await fetch('data/naibu.json?t=' + Math.floor(Date.now() / 60e3), { cache: 'no-cache' }); if (!r.ok) throw r.status; NAIBU = await r.json(); mergeAdded(); try { localStorage.setItem('naibu', JSON.stringify({ t: Date.now(), v: NAIBU })); } catch (e) {} applyNaibu(); } catch (e) {} }
 
 // ===== 共通 =====
 const H = 3600e3, DAYS = 7;
@@ -1718,6 +1718,10 @@ const FISH_T = [
     b:'宮城の岸での釣期（夏）を、県の仙台湾水温情報の月ごとの水温（1月8〜10℃・3月7〜9℃・5月12〜15℃・6月17〜21℃・8月23〜27℃・10月21〜24℃・12月11〜14℃ほど）に当てはめた目安。岩まわり。水温が下がると砂に潜る。記録がたまったら自分の値に直す。',
     src:[['宮城県 仙台湾水温情報（月ごとの表面・海底の水温）','https://www.pref.miyagi.jp/documents/28981/r710sendaibaywt.pdf'], ['TSURI HACK 魚の適水温のまとめ','https://tsurihack.com/3700']] },
 ];
+// 相棒がツールで足した魚（内部データの added）を、魚の一覧のうしろにつなぐ
+function mergeAdded() { for (const a of (NAIBU && Array.isArray(NAIBU.added) ? NAIBU.added : [])) if (a && a.n && !FISH_T.some(f => f.n === a.n)) FISH_T.push({ sp: '', fair: null, sal: null, src: [], b: '', g: 'm', gl: '相棒が足した魚', ...a, bt: a.bt ? 1 : 0, more: 1 }); }
+mergeAdded();
+
 // 塩分の強さ：sal=[これ以上なら平気, これより下は×]（psu。海は約33.5）。間は△
 // 淡水まで入れる：スズキ・ボラ・ハゼ（川を上る）、クロダイ・コノシロ・フグ（汽水によく入る）、イシガレイ（河口）
 // 塩分に弱い：イカ・タコ（雨のあとの水潮で岸から離れる。ヤリイカの子は 23psu で一部、15psu で全部死んだ実験あり）
