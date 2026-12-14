@@ -33,6 +33,7 @@ input[type=number].chg{border-color:var(--warn)}
 <h1>釣り天気の中身を調整<small id="ver"></small></h1>
 <button class="save" id="saveBtn">ヒカリフォルダに保存</button>
 <div class="state" id="state">読み込み中…</div>
+<div class="state dirty" id="newer" hidden>新しい版のツールがあります。キーボードの「Ctrl」を押しながら「F5」を押して読み直してください（直したところが入っていないことがあります）</div>
 </div></header>
 <main>
 <nav><a href="#fish">魚</a><a href="#wind">風の基準</a><a href="#kari">仮の数字</a><a href="#src">取得状況</a><a href="#memo">計算のメモ</a></nav>
@@ -135,7 +136,7 @@ input[type=number].chg{border-color:var(--warn)}
 
 <script>
 {
-const VER = '12/15 0:05';
+const VER = '12/15 0:17';
 document.getElementById('ver').textContent = VER + '版・アプリとは別のページです（家族には見せない調整用）';
 const $ = id => document.getElementById(id);
 const num = v => typeof v === 'number' && isFinite(v);
@@ -318,6 +319,9 @@ $('saveBtn').addEventListener('click', async () => {
   D = clone(REPO);
   try { const d = JSON.parse(localStorage.getItem(LS) || 'null'); if (d && d.myFish && d.edited && !(REPO.saved && d.edited <= REPO.saved)) { const fish = clone(REPO.fish); for (const [k, v] of Object.entries(d.fish || {})) fish[k] = { ...(fish[k] || {}), ...v }; D = { ...clone(REPO), ...d, fish, th: { ...TH_DEF, ...d.th }, kari: { ...KARI_DEF, ...d.kari } }; } } catch (e) {}
   drawFish(); drawTh(); drawKari(); showState(); runChecks();
+  // 古い版のまま開きっぱなしだと直した所が効かないので、5分ごとに新しい版が出ていないか見る
+  const chkVer = async () => { try { const m = (await fetch('naibu.html?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text())).match(/const VER = '([^']+)'/); $('newer').hidden = !m || m[1] === VER; } catch (e) {} };
+  chkVer(); setInterval(chkVer, 300e3);
 })();
 }
 </script>
