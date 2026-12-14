@@ -470,7 +470,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/14 22:48';
+const APP_VER = '12/14 22:51';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -775,7 +775,7 @@ const STATIONS = {
 // ===== 設定（表示項目と判定基準） =====
 const ITEMS = {
   sec: [['week','日付の欄（くわしく）'],['summary','まとめ'],['fish','水温と魚'],['hourly','1時間ごと'],['windchart','風の変化グラフ'],['tide','潮位'],['radar','雨雲レーダー'],['jma','気象庁の予報']],
-  tile: [['verdict','ひとことの判定（風・風裏・天気・水温・潮）'],['wx','天気'],['wind','風速（最小〜最大）'],['gust','突風 ※参考'],['wave','波の高さ ※参考'],['swell','うねり ※参考'],['sst','足元の水温'],['nigori','濁りの見込み'],['temp','気温'],['rain','雨量'],['pop','降水確率（今）'],['tide','満潮・干潮'],['sun','日の出・日の入り'],['mazume','マズメ'],['moon','潮の名前'],['pres','気圧'],['lee','風裏の時間']],
+  tile: [['verdict','ひとことの判定（風・風裏・天気・水温・潮）'],['wx','天気'],['wind','風速（最小〜最大）'],['gust','突風 ※参考'],['wave','波の高さ ※参考'],['swell','うねり ※参考'],['sst','足元の水温'],['nigori','濁りの見込み'],['temp','気温'],['rain','雨量'],['pop','一日の降水確率（いちばん高い値）'],['tide','満潮・干潮'],['sun','日の出・日の入り'],['mazume','マズメ'],['moon','潮の名前'],['pres','気圧'],['lee','風裏の時間']],
   row: [['wx','天気'],['temp','気温'],['feel','体感温度'],['precip','降水量'],['pop','降水確率 ※参考'],['cloud','雲量'],['wdir','風向'],['lee','風裏'],['lws','港の風（目安）'],['ws','風速'],['gust','突風 ※参考'],['wave','波の高さ ※参考'],['wper','波の周期 ※参考'],['wvdir','波の向き ※参考'],['swell','うねり ※参考'],['tmove','潮の動き'],['pres','気圧'],['hum','湿度'],['vis','見通し ※参考'],['judge','判定']],
   week: [['wx','天気'],['wind','最大風速'],['pop','降水確率'],['moon','潮名']],
 };
@@ -1021,12 +1021,10 @@ function jmaPops(d) {
   } catch (e) {}
   return null;
 }
-function popNow(d) {
-  const p = jmaPops(d);
-  if (p && d === ymd(Date.now())) {
-    const now = Date.now(), cur = p.filter(([t]) => Date.parse(t) <= now).pop() || p[0];
-    if (cur && cur[1] !== '') return esc(cur[1]) + '<i> %</i>';
-  }
+// まとめは一日の見通しなので、その日の降水確率のいちばん高い値（6時間ごと→なければ週間予報）。今の値は1時間ごとの表で見る
+function popDay(d) {
+  const p = jmaPops(d), v = p ? p.map(x => x[1]).filter(x => x !== '').map(Number).filter(num) : [];
+  if (v.length) return Math.max(...v) + '<i> %</i>';
   const w = jmaWeekPop(d); return w != null ? esc(w) + '<i> %</i>' : '-';
 }
 function jmaWeekPop(d) {
@@ -1304,7 +1302,7 @@ function drawSummary(td, sd) {
   if (c.sst) { const F = footRun(spot), Fd = F && F.days[d], E = sstEst(spot, d); t.push([Fd ? '足元の水温' : '沖の水温', Fd ? fx(Fd.v) + '<i> ℃</i>' : E ? fx(E.v) + '<i> ℃</i>' : '-']); }
   if (c.temp) t.push(['気温', rng('tp', 0, '℃')]);
   if (c.rain) t.push(['雨量', all.length ? fx(vals('pr').reduce((a, b) => a + b, 0)) + '<i> mm</i>' : '-']);
-  if (c.pop) t.push(['降水確率', popNow(d)]);
+  if (c.pop) t.push(['一日の降水確率', popDay(d)]);
   if (c.tide) {
     t.push(['満潮', td.ex.filter(e => e.hi).map(e => hm(e.t)).join(' ') || '-']);
     t.push(['干潮', td.ex.filter(e => !e.hi).map(e => hm(e.t)).join(' ') || '-']);
