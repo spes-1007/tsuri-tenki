@@ -212,7 +212,7 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 .wt .dl{font-size:14px;font-weight:700}.wt .dl.up{color:#ff9a94}.wt .dl.dn{color:#7fb4ff}
 .fsort{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;margin:6px 0 4px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px}
 .fsort button{border:0;background:none;color:var(--sub);border-radius:9px;min-height:38px;font-size:13px;cursor:pointer}.fsort button.on{background:var(--sea);color:#04202b;font-weight:700}
-.fsrcb{display:block;margin:10px 0 0 auto;border:0;background:none;color:var(--dim);font-size:12px;text-decoration:underline;cursor:pointer;min-height:32px}
+.fsrcb{display:block;margin:10px 0 0 auto;border:0;background:none;color:var(--sub);font-size:14px;text-decoration:underline;cursor:pointer;min-height:32px}
 .fsl h4{margin:14px 0 4px;color:var(--ink);font-size:14px}.fsl p{font-size:12px;margin:2px 0;color:var(--sub)}
 .fgrp{font-size:12px;color:var(--sub);margin:10px 0 2px}
 .fmore{width:100%;min-height:40px;margin-top:6px;border-radius:10px;border:1px dashed var(--line);background:none;color:var(--sub);cursor:pointer}
@@ -221,12 +221,21 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 .wt select{margin-left:auto;font:inherit;font-size:14px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);max-width:56%}
 .wsub{font-size:12px;color:var(--sub);margin:2px 0 8px}.wsub.old{color:var(--warn)}
 .fl2{display:grid;gap:6px}
+.fbig{font-size:17px;font-weight:700;margin:12px 0 8px}.fbig b{font-size:24px;color:#7ee2b4}
+.fdet .wg{margin-top:0}.fdet .fl2{padding-bottom:6px}
+.freg{width:100%;min-height:46px;margin-top:10px;border-radius:12px;border:1px solid var(--sea);background:none;color:var(--sea);font-size:16px;font-weight:700;cursor:pointer}
+.frgh{font-size:14px;color:var(--sub);margin:4px 0 8px;line-height:1.5}
+#fregList h4{font-size:15px;margin:14px 0 6px;color:var(--sub)}
+.frg{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.frg .mk{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-weight:900;font-size:17px;color:#06141b}.frg .mk.n{background:var(--line);color:var(--sub)}
+.frg b{font-size:17px}.frg b small{display:block;font-size:13px;font-weight:400;color:var(--sub)}
+.frg button{min-width:92px;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:15px;cursor:pointer}.frg.on button{background:var(--sea);border-color:var(--sea);color:#04202b;font-weight:700}
 .fr{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--card2);border-radius:12px;padding:8px 10px;cursor:pointer;border:0;color:inherit;font:inherit;text-align:left;width:100%}
 .fr .mk{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-weight:900;font-size:17px;color:#06141b}
 .fr .mk.n{background:var(--line);color:var(--sub)}
-.fr .nm{font-size:15px;font-weight:700}.fr .nm small{display:block;font-weight:400;font-size:11px;color:var(--sub)}
-.fr .rg{font-size:12px;color:var(--sub);text-align:right;white-space:nowrap}.fr .rg .fv{font-size:14px;color:var(--ink)}.fr .rg .fv.c0{color:#7ee2b4}.fr .rg .fv.c1{color:#ffd36b}.fr .rg .fv.c2{color:#ff9a94}
-.wg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin:6px 0 10px}.wg>div{background:var(--card2);border-radius:10px;padding:6px 9px}.wg span{display:block;font-size:11px;color:var(--sub)}.wg b{display:block;font-size:16px;line-height:1.3}.wg small{display:block;font-size:10.5px;color:var(--sub);line-height:1.35}
+.fr .nm{font-size:17px;font-weight:700}.fr .nm small{display:block;font-weight:400;font-size:13px;color:var(--sub)}
+.fr .rg{font-size:13px;color:var(--sub);text-align:right;white-space:nowrap}.fr .rg .fv{font-size:16px;color:var(--ink)}.fr .rg .fv.c0{color:#7ee2b4}.fr .rg .fv.c1{color:#ffd36b}.fr .rg .fv.c2{color:#ff9a94}
+.wg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin:6px 0 10px}.wg>div{background:var(--card2);border-radius:10px;padding:6px 9px}.wg span{display:block;font-size:13px;color:var(--sub)}.wg b{display:block;font-size:17px;line-height:1.3}.wg small{display:block;font-size:13px;color:var(--sub);line-height:1.4}
 .gr{display:inline-block;font-size:10px;padding:1px 6px;border-radius:6px;margin-left:4px;vertical-align:1px;background:var(--line);color:var(--sub)}
 .gr.p{background:rgba(53,201,138,.18);color:#7ee2b4}.gr.d{background:rgba(63,184,217,.18);color:#8fd8ec}.gr.e{background:rgba(240,180,41,.18);color:#ffd36b}.gr.l{background:rgba(180,140,255,.18);color:#cbb4ff}
 .fr .fb{grid-column:2/-1;position:relative;height:24px;margin:2px 0 0}
@@ -440,6 +449,14 @@ html{scroll-padding-top:150px}
 <div id="pickInfo"></div></div>
 </div>
 </div>
+<div class="sheet" id="fregSheet" hidden>
+<div class="sh" role="dialog" aria-label="釣る魚の登録">
+<h3><span>釣る魚の登録</span><button class="ib" id="fregClose" aria-label="閉じる">✕</button></h3>
+<p class="frgh">登録した魚だけが「水温と魚」に出ます（◎のものは大きく、ほかは「くわしく」の中）。印は、今選んでいる浜と日の水温での判定です。押すとすぐ保存されます。</p>
+<div id="fregList"></div>
+<div class="shb"><button type="button" id="fregReset">最初に決めた魚に戻す</button><button type="button" class="pri" id="fregDone">閉じる</button></div>
+</div>
+</div>
 <div class="sheet" id="ordSheet" hidden>
 <div class="sh" role="dialog" aria-label="浜の管理">
 <h3><span id="ordTitle">浜の管理</span><button class="ib" id="ordClose" aria-label="閉じる">✕</button></h3>
@@ -475,7 +492,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/14 23:01';
+const APP_VER = '12/14 23:06';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1271,9 +1288,9 @@ function verdictHTML(d, rows, day, td) {
   const W = wxDay(rows), rh = day.filter(([, r]) => num(r.pr) && r.pr >= 0.5).map(([h]) => h);
   if (W) L.push(['天気', `${W.txt}・${rh.length ? `<em>雨 ${ranges(rh)}</em>` : '雨なし'}`]);
   const J = fishJ(d);
-  if (J) { const ok = J.list.filter(x => x.j === 0), main = ok.filter(x => !x.f.more);
-    L.push(['水温', `${J.foot ? '足元' : '沖'} ${J.t.toFixed(1)}℃・${ok.length ? `◎${ok.length}種` : '<em>◎の魚なし</em>'}`]);
-    if (ok.length) L.push(['◎の魚', [...main, ...ok.filter(x => x.f.more)].map(x => esc(x.f.n)).join('、')]); }
+  if (J) { const ok = J.list.filter(x => x.j === 0 && isMyFish(x.f));
+    L.push(['水温', `${J.foot ? '足元' : '沖'} ${J.t.toFixed(1)}℃・${ok.length ? `登録した魚で◎${ok.length}種` : '<em>登録した魚に◎なし</em>'}`]);
+    if (ok.length) L.push(['◎の魚', ok.map(x => esc(x.f.n)).join('、')]); }
   const b0 = day0(d), ex = (td && td.ex || []).filter(e => e.t >= b0 && e.t < b0 + 24 * H);
   L.push(['潮', tideName(moonAge(b0 + 12 * H))]);
   if (ex.some(e => e.hi)) L.push(['満潮', ex.filter(e => e.hi).map(e => hm(e.t)).join(' ')]);
@@ -1555,7 +1572,11 @@ days.addEventListener('click', e => { const b = e.target.closest('.day,.dm'); if
 // ===== 水温と魚（県の定地水温 × 魚ごとの適水温） =====
 // 水温は GitHub の係が数時間おきに宮城水産NAVIから取ってきて data/suion.json に置いている
 const WST = ['気仙沼','歌津','江島','田代島','佐須浜','桂島','亘理'];
-let suion = null, fishWhy = null, fishOpen = null, fishAll = false, fishSort = 'j';
+let suion = null, fishWhy = null, fishOpen = null, fishAll = false, fishSort = 'j', fishDetOpen = false;
+// 釣る魚の登録（localStorage 'myFish'。名前の一覧）。最初は相棒が最初に決めた10種（ソイ・メバルを分けて12）
+let MYF = null; try { const m = JSON.parse(localStorage.getItem('myFish') || 'null'); if (Array.isArray(m)) MYF = m; } catch (e) {}
+const isMyFish = f => MYF ? MYF.includes(f.n) : !f.more;
+const saveMyFish = () => { try { localStorage.setItem('myFish', JSON.stringify(MYF)); } catch (e) {} };
 try { fishSort = localStorage.getItem('fishSort') || 'j'; } catch (e) {}
 async function loadSuion() {
   try { suion = await getJSON('data/suion.json?t=' + Math.floor(Date.now() / 600e3)); saveCache('suion', suion); srcSt['定地水温'] = true; }
@@ -1991,7 +2012,7 @@ function drawFish() {
   const st = spotWs(spot), w = suionAt(st), d = dates()[dayIdx], E = sstEst(spot, d), F = footRun(spot), Fd = F && F.days[d], Bt = Fd ? bottomEst(spot, d, Fd.v) : null, SR = saltRun(spot), Sd = SR && SR[d];
   const dw = `${Number(d.slice(5, 7))}/${Number(d.slice(8))}（${WD[jst(day0(d)).getUTCDay()]}）`;
   const obsTxt = w ? `実測 ${st} ${w.v.toFixed(1)}℃（${Number(w.date.slice(5, 7))}/${Number(w.date.slice(8))} ${w.time}）` : `実測 ${st} 欠測`;
-  let head;
+  let head, wgh = '';
   if (E && Fd) {
     const F0 = dayIdx ? F.days[dates()[0]] : null, df = F0 ? Fd.v - F0.v : null;
     const dl = num(df) ? `<span class="dl ${df > 0.05 ? 'up' : df < -0.05 ? 'dn' : ''}">今日から${Math.abs(df) < 0.05 ? '±' : df > 0 ? '+' : '−'}${Math.abs(df).toFixed(1)}</span>` : '';
@@ -2007,8 +2028,8 @@ function drawFish() {
     if (S) it.push([`海の中（${S.n}）`, S.st[0], `表面${S.s.toFixed(1)}・底${S.zb}m ${S.b.toFixed(1)}℃。${S.st[1]}`]);
     if (Fd.kr >= 0.05) it.push([`${F.rv}の水`, `${Math.round(Fd.q)}m³/s`, `約${Fd.tr.toFixed(0)}℃・河口から${F.rd.toFixed(1)}km`]);
     it.push(['当たり具合（沖）', sc ? `±${sc.v.toFixed(1)}℃` : '記録中', sc ? `1〜3日先・${sc.n}回／予報とのずれ${E.bias >= 0 ? '+' : '−'}${Math.abs(E.bias).toFixed(1)}` : '']);
-    head = `<div class="wt"><b>${Fd.v.toFixed(1)}<i>℃</i></b>${dl}<span class="wlab">${dw} 足元（${esc(F.name)}・深さ${F.h}m）</span></div>
-      <div class="wg">${it.map(([a, b, c]) => `<div><span>${esc(a)}</span><b>${esc(b)}</b>${c ? `<small>${esc(c)}</small>` : ''}</div>`).join('')}</div>`;
+    head = `<div class="wt"><b>${Fd.v.toFixed(1)}<i>℃</i></b>${dl}<span class="wlab">${dw} 足元（${esc(F.name)}・深さ${F.h}m）</span></div>`;
+    wgh = `<div class="wg">${it.map(([a, b, c]) => `<div><span>${esc(a)}</span><b>${esc(b)}</b>${c ? `<small>${esc(c)}</small>` : ''}</div>`).join('')}</div>`;
   } else if (E) {
     const E0 = dayIdx ? sstEst(spot, dates()[0]) : null, df = E0 ? E.v - E0.v : null;
     const dl = num(df) ? `<span class="dl ${df > 0.05 ? 'up' : df < -0.05 ? 'dn' : ''}">今日から${Math.abs(df) < 0.05 ? '±' : df > 0 ? '+' : '−'}${Math.abs(df).toFixed(1)}</span>` : '';
@@ -2026,15 +2047,14 @@ function drawFish() {
   const sOf = f => Sd ? (f.bt ? Sd.sb : Sd.s) : null;
   const NG = nigoriOf(spot, d), jNg = f => f.ng === -1 && NG ? (NG.lv >= 3 ? 2 : NG.lv >= 2 ? 1 : 0) : 0;
   const jOf = f => { const a = judgeFish(f, tOf(f)); return a == null ? null : Math.max(a, judgeSal(f, sOf(f)), jNg(f)); };
-  // 並べ方：釣れそう順（◎→△→×。同じなら最初の10種が先）／名前順／底と上で分ける。×は畳んでおく
+  // メリハリ：最初に見えるのは「登録した魚で◎のもの」だけ。水温の内訳と△×の魚は「くわしく」の中。魚のデータは全部裏で持っている
   const all = FISH_T.map((f, i) => ({ f, i, j: jOf(f), js: judgeSal(f, sOf(f)) }));
   const byJ = (a, b) => (a.j ?? 3) - (b.j ?? 3) || (!!a.f.more - !!b.f.more) || a.i - b.i;
   const srt = fishSort === 'name' ? (a, b) => a.f.n.localeCompare(b.f.n, 'ja') : fishSort === 'bt' ? (a, b) => (!a.f.bt - !b.f.bt) || byJ(a, b) : byJ;
-  const sorted = all.sort(srt), shown = fishAll ? sorted : sorted.filter(x => x.j !== 2), hid = sorted.length - shown.length;
+  const mine = all.filter(x => isMyFish(x.f)).sort(byJ), top = mine.filter(x => x.j === 0), rest = mine.filter(x => x.j !== 0).sort(srt);
   const ctl = `<div class="fsort">${[['j', '釣れそう順'], ['bt', '底と上で分ける'], ['name', '名前順']].map(([k, n]) => `<button type="button" data-fsort="${k}" class="${fishSort === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   let lastBt = null;
-  const rows = shown;
-  box.innerHTML = head + ctl + '<div class="fl2">' + rows.map(({ f, j, js }) => {
+  const row = ({ f, j, js }) => {
     const sep = fishSort === 'bt' && lastBt !== !!f.bt ? `<p class="fgrp">${f.bt ? '底の魚（底の見込みで判定）' : '上・中層の魚（足元の見込みで判定）'}</p>` : ''; lastBt = !!f.bt;
     const r = fishRange(f);
     const mk = j == null ? '<span class="mk n">-</span>' : `<span class="mk bg${j}">${LV[j]}</span>`;
@@ -2048,7 +2068,13 @@ function drawFish() {
       <span class="rgx">△ <input type="number" inputmode="decimal" step="0.5" data-k="f0" value="${r.fair ? r.fair[0] : ''}">〜<input type="number" inputmode="decimal" step="0.5" data-k="f1" value="${r.fair ? r.fair[1] : ''}">℃</span>
       <button type="button" data-fsave>自分の値にする</button>${r.mine ? '<button type="button" data-freset>資料の値に戻す</button>' : ''}</div></div>` : '';
     return sep + `<button type="button" class="fr" data-fn="${esc(f.n)}">${mk}<span class="nm">${esc(f.n)}${f.sp ? `<small>${esc(f.sp)}</small>` : ''}</span><span class="rg">${rg}</span>${fishBar(r, v, jt)}</button>${det}`;
-  }).join('') + '</div>' + (hid ? `<button type="button" class="fmore" data-fall="1">×の魚も見る（${hid}種）</button>` : fishAll ? '<button type="button" class="fmore" data-fall="0">×の魚をたたむ</button>' : '') + '<button type="button" class="fsrcb" data-fsrc="1">根拠と出典の一覧</button>';
+  };
+  const big = !mine.length ? '<p class="fbig">釣る魚がまだ登録されていません</p>' : !num(t) ? '<p class="fbig">水温がないので、魚の判定はできません</p>'
+    : top.length ? `<p class="fbig">登録した魚で ◎ <b>${top.length}</b>種</p><div class="fl2">${top.map(row).join('')}</div>`
+    : `<p class="fbig">登録した魚に ◎ はなし</p>`;
+  lastBt = null;
+  const det = `<details class="smore fdet" id="fishDet"${fishDetOpen ? ' open' : ''}><summary>くわしく（水温の内訳・◎以外の登録魚 ${rest.length}種）</summary>${wgh}${rest.length ? ctl + '<div class="fl2">' + rest.map(row).join('') + '</div>' : ''}<button type="button" class="fsrcb" data-fsrc="1">根拠と出典の一覧</button></details>`;
+  box.innerHTML = head + big + det + `<button type="button" class="freg" data-freg="1">釣る魚の登録（${mine.length}種）</button>`;
 }
 function openFishSrc() {
   const L = (a, u) => `<p><a href="${esc(u)}" target="_blank" rel="noopener">${esc(a)}</a></p>`;
@@ -2057,6 +2083,21 @@ function openFishSrc() {
   fsrcSheet.hidden = false; fsrcSheet.querySelector('.sh').scrollTop = 0;
 }
 fsrcSheet.addEventListener('click', e => { if (e.target === fsrcSheet || e.target.closest('#fsrcClose')) fsrcSheet.hidden = true; });
+fishBody.addEventListener('toggle', e => { if (e.target.id === 'fishDet') fishDetOpen = e.target.open; }, true);
+// ===== 釣る魚の登録 =====
+function drawFreg() {
+  const J = fishJ(dates()[dayIdx]), jm = J ? Object.fromEntries(J.list.map(x => [x.f.n, x.j])) : {};
+  const rowH = f => { const on = isMyFish(f), j = jm[f.n];
+    return `<div class="frg${on ? ' on' : ''}"><span class="mk ${j == null ? 'n' : 'bg' + j}">${j == null ? '-' : LV[j]}</span><b>${esc(f.n)}${f.sp ? `<small>${esc(f.sp)}</small>` : ''}</b><button type="button" data-fn="${esc(f.n)}">${on ? '登録中' : '登録する'}</button></div>`; };
+  fregList.innerHTML = `<h4>最初に決めた魚</h4>${FISH_T.filter(f => !f.more).map(rowH).join('')}<h4>そのほか（宮城で釣れる魚）</h4>${FISH_T.filter(f => f.more).map(rowH).join('')}`;
+}
+function openFreg() { drawFreg(); fregSheet.hidden = false; fregSheet.querySelector('.sh').scrollTop = 0; }
+fregList.addEventListener('click', e => { const b = e.target.closest('button[data-fn]'); if (!b) return;
+  if (!MYF) MYF = FISH_T.filter(f => !f.more).map(f => f.n);
+  const n = b.dataset.fn; MYF = MYF.includes(n) ? MYF.filter(x => x !== n) : [...MYF, n]; saveMyFish(); drawFreg(); render(); });
+fregReset.addEventListener('click', () => { MYF = FISH_T.filter(f => !f.more).map(f => f.n); saveMyFish(); drawFreg(); render(); });
+for (const el of [fregClose, fregDone]) el.addEventListener('click', () => { fregSheet.hidden = true; });
+fregSheet.addEventListener('click', e => { if (e.target === fregSheet) fregSheet.hidden = true; });
 fishBody.addEventListener('click', e => {
   const sv = e.target.closest('[data-fsave]'), rs = e.target.closest('[data-freset]');
   if (sv || rs) {
@@ -2071,6 +2112,7 @@ fishBody.addEventListener('click', e => {
     saveCfg(); drawFish(); return;
   }
   if (e.target.closest('[data-fsrc]')) { openFishSrc(); return; }
+  if (e.target.closest('[data-freg]')) { openFreg(); return; }
   if (e.target.closest('[data-fwhy]')) { fishWhy = fishOpen; drawFish(); return; }
   const so = e.target.closest('[data-fsort]'); if (so) { fishSort = so.dataset.fsort; try { localStorage.setItem('fishSort', fishSort); } catch (er) {} drawFish(); return; }
   const fa = e.target.closest('[data-fall]'); if (fa) { fishAll = fa.dataset.fall === '1'; drawFish(); return; }
