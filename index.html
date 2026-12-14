@@ -470,7 +470,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/14 22:45';
+const APP_VER = '12/14 22:47';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1258,11 +1258,11 @@ function fishJ(d) {
 }
 // ひとことの判定：風（風裏なら一段よく）を大きい印に、天気・水温・潮を一行ずつ
 function verdictHTML(d, rows, day, td) {
-  const eff = day.map(([h, r]) => { const l = level(r); if (l == null) return null; const L = DEM ? leeW(spot, r) : null; const lee = !!(L && !L.out && L.lvl === 0); return { h, l: lee ? Math.max(0, l - 1) : l, lee }; }).filter(Boolean);
+  const eff = day.map(([h, r]) => { const l = level(r); if (l == null) return null; const L = DEM ? leeW(spot, r) : null; const lee = !!(L && !L.out && L.lvl === 0); const wl = lee ? Math.max(0, l - 1) : l; return { h, l: num(r.pr) && r.pr >= 1 ? Math.max(wl, 1) : wl, lee }; }).filter(Boolean);  // 1時間1mm以上の雨は△より上にしない
   if (!eff.length) return '<div class="big" style="background:var(--line);color:var(--sub)">-</div><div class="vt"><b>判定できません</b></div>';
   const best = Math.min(...eff.map(x => x.l)), hrs = eff.filter(x => x.l === best).map(x => x.h), lee = eff.filter(x => x.lee).map(x => x.h);
   const L = [];
-  L.push(['風', best < 2 ? `<span class="${best ? '' : 'ok'}">${LV[best]} ${ranges(hrs)}</span>${lee.length ? `<br><i>風裏 ${ranges(lee)}</i>` : ''}` : '<em>一日中、風が基準を超える（4〜19時）</em>']);
+  L.push(['時間', best < 2 ? `<span class="${best ? '' : 'ok'}">${LV[best]} ${ranges(hrs)}</span>${lee.length ? `<br><i>風裏 ${ranges(lee)}</i>` : ''}` : '<em>一日中、風か雨が基準を超える（4〜19時）</em>']);
   const W = wxDay(rows), rh = day.filter(([, r]) => num(r.pr) && r.pr >= 0.5).map(([h]) => h);
   if (W) L.push(['天気', `${W.txt}・${rh.length ? `<em>雨 ${ranges(rh)}</em>` : '雨なし'}`]);
   const J = fishJ(d);
