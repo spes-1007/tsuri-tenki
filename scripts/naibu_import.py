@@ -3,7 +3,7 @@
 import json, sys
 d = json.load(open(sys.argv[1], encoding='utf-8'))
 base = {f['n'] for f in json.load(open('data/fish_base.json', encoding='utf-8'))}
-bad = [n for n in d.get('myFish', []) + list(d.get('fish', {})) if n not in base]
+bad = [n for n in d.get('myFish', []) + d.get('hidden', []) + list(d.get('fish', {})) if n not in base]
 assert not bad, '知らない魚: ' + '、'.join(bad)
 for n, o in d.get('fish', {}).items():
     for k, v in o.items():
@@ -12,5 +12,7 @@ for n, o in d.get('fish', {}).items():
 th = d['th']; assert th['ws0'] <= th['ws1'] and th['g0'] <= th['g1'] and th['wv0'] <= th['wv1'], th
 assert all(isinstance(v, (int, float)) and v >= 0 for v in d['kari'].values()), d['kari']
 out = {k: d[k] for k in ('v', 'saved', 'myFish', 'fish', 'th', 'judge', 'kari')}
+out['hidden'] = d.get('hidden', [])
+out['myFish'] = [n for n in out['myFish'] if n not in out['hidden']]
 json.dump(out, open('data/naibu.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('登録', len(out['myFish']), '種／直した魚', len(out['fish']), '／保存', out['saved'])

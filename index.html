@@ -482,7 +482,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/14 23:34';
+const APP_VER = '12/14 23:37';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1578,7 +1578,8 @@ let suion = null, fishWhy = null, fishOpen = null, fishAll = false, fishSort = '
 let MYF = null; try { const m = JSON.parse(localStorage.getItem('myFish') || 'null'); if (Array.isArray(m)) MYF = m; } catch (e) {}
 // 共有の登録：内部データ（data/naibu.json の myFish）。この端末で変えたらそちらが先
 const myBase = () => (NAIBU && Array.isArray(NAIBU.myFish)) ? NAIBU.myFish : FISH_T.filter(f => !f.more).map(f => f.n);
-const isMyFish = f => (MYF || myBase()).includes(f.n);
+const isGoneF = f => !!(NAIBU && Array.isArray(NAIBU.hidden) && NAIBU.hidden.includes(f.n));  // ツールで「消した」魚（データは残す）
+const isMyFish = f => !isGoneF(f) && (MYF || myBase()).includes(f.n);
 const saveMyFish = () => { try { localStorage.setItem('myFish', JSON.stringify(MYF)); } catch (e) {} };
 try { fishSort = localStorage.getItem('fishSort') || 'j'; } catch (e) {}
 async function loadSuion() {
@@ -2097,7 +2098,7 @@ function drawFreg() {
   const J = fishJ(dates()[dayIdx]), jm = J ? Object.fromEntries(J.list.map(x => [x.f.n, x.j])) : {};
   const rowH = f => { const on = isMyFish(f), j = jm[f.n];
     return `<div class="frg${on ? ' on' : ''}"><span class="mk ${j == null ? 'n' : 'bg' + j}">${j == null ? '-' : LV[j]}</span><b>${nmH(f)}</b><button type="button" data-fn="${esc(f.n)}">${on ? '登録中' : '登録する'}</button></div>`; };
-  fregList.innerHTML = `<h4>登録した魚</h4>${FISH_T.filter(isMyFish).map(rowH).join('') || '<p class="frgh">まだありません</p>'}<h4>登録していない魚</h4>${FISH_T.filter(f => !isMyFish(f)).map(rowH).join('')}`;
+  fregList.innerHTML = `<h4>登録した魚</h4>${FISH_T.filter(isMyFish).map(rowH).join('') || '<p class="frgh">まだありません</p>'}<h4>登録していない魚</h4>${FISH_T.filter(f => !isMyFish(f) && !isGoneF(f)).map(rowH).join('')}`;
 }
 function openFreg() { drawFreg(); fregSheet.hidden = false; fregSheet.querySelector('.sh').scrollTop = 0; }
 fregList.addEventListener('click', e => { const b = e.target.closest('button[data-fn]'); if (!b) return;

@@ -46,6 +46,11 @@ input[type=number].chg{border-color:var(--warn)}
 .fr b{font-size:21px}.fr b small{display:block;font-size:14px;font-weight:400;color:var(--sub)}
 .nmin{font:inherit;font-size:17px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);min-height:44px;width:12em}.nmin.chg{border-color:var(--warn)}
 .fr .rng{display:block;font-size:15px;color:var(--sub)}.fr .rng em{font-style:normal;color:var(--warn)}
+.del{min-height:46px;padding:0 14px;border-radius:12px;border:1px solid #5a2a2a;background:none;color:#ff9a94;font-size:16px}
+.fr .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.gone{margin-top:18px;background:var(--card2);border-radius:14px;padding:0 14px}.gone summary{min-height:50px;display:flex;align-items:center;font-size:17px;color:var(--sub);cursor:pointer}
+.gone .g{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:18px}.gone .g small{display:block;font-size:14px;color:var(--sub)}
+.back{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px}
 .opn{min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--sea);font-size:16px}
 .fd{padding:4px 14px 16px;border-top:1px solid var(--line)}
 .fd .row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:12px 0}
@@ -59,7 +64,7 @@ input[type=number].chg{border-color:var(--warn)}
 </style>
 <section id="fish">
 <h2>魚</h2>
-<p class="lead">「登録中」の魚だけが、アプリの「水温と魚」に出ます。大きい名前は相棒の呼び方、小さい名前はヒカリが調べた名前（図鑑の名前。根拠はこの名前で探している）。「名前・数字・根拠」を開くと、呼び方と、◎△の水温の境目・塩分の境目を直せます。直したところは黄色の枠になります。</p>
+<p class="lead">「登録中」の魚だけが、アプリの「水温と魚」に出ます。使わない魚は「消す」で一覧から消せます（データは裏に残るので、いちばん下の「消した魚」から戻せます）。大きい名前は相棒の呼び方、小さい名前はヒカリが調べた名前（図鑑の名前。根拠はこの名前で探している）。「名前・数字・根拠」を開くと、呼び方と、◎△の水温の境目・塩分の境目を直せます。直したところは黄色の枠になります。</p>
 <div class="tools" id="fTools"></div>
 <div id="fList"></div>
 </section>
@@ -114,7 +119,7 @@ input[type=number].chg{border-color:var(--warn)}
 
 <script>
 {
-const VER = '12/14 23:29';
+const VER = '12/14 23:37';
 document.getElementById('ver').textContent = VER + '版・アプリとは別のページです（家族には見せない調整用）';
 const $ = id => document.getElementById(id);
 const num = v => typeof v === 'number' && isFinite(v);
@@ -134,7 +139,7 @@ const KARI_T = [
   ['leeG','風裏で突風を弱める強さ','',0.05,'0.5＝いちばん陰が濃いとき、突風を半分にする'],
   ['rainMm','雨とみなす量（1時間あたり）','mm',0.1,'ひとことの判定で、これ以上降る時間は△より上にしない'],
 ];
-let BASE = [], REPO = null, D = null, open = null, view = 'all';
+let BASE = [], REPO = null, D = null, open = null, view = 'all', goneOpen = false;
 const clone = o => JSON.parse(JSON.stringify(o));
 const LS = 'naibu_draft';
 function stamp() { const t = new Date(Date.now() + 9 * 36e5).toISOString(); return t.slice(0, 10) + ' ' + t.slice(11, 16); }
@@ -152,18 +157,19 @@ function showState() {
 const ovr = n => (D.fish[n] = D.fish[n] || {});
 const eff = f => { const o = D.fish[f.n] || {}; return { ok: o.ok || f.ok, fair: o.fair || f.fair, sal: o.sal || f.sal }; };
 const isReg = f => D.myFish.includes(f.n);
+const isGone = f => (D.hidden || []).includes(f.n);
 const dn = f => (D.fish[f.n] && D.fish[f.n].name) || f.n;
 const numChg = f => { const o = D.fish[f.n] || {}; return !!(o.ok || o.fair || o.sal); };
 function tidy(n) { const o = D.fish[n]; if (o && !Object.keys(o).length) delete D.fish[n]; }
 function drawTools() {
-  const nReg = BASE.filter(isReg).length;
-  $('fTools').innerHTML = [['all', `全部（${BASE.length}）`], ['reg', `登録中だけ（${nReg}）`], ['chg', '数字を直した魚']].map(([k, l]) => `<button data-v="${k}" class="${view === k ? 'on' : ''}">${l}</button>`).join('');
+  const nReg = BASE.filter(f => isReg(f) && !isGone(f)).length;
+  $('fTools').innerHTML = [['all', `全部（${BASE.filter(f => !isGone(f)).length}）`], ['reg', `登録中だけ（${nReg}）`], ['chg', '数字を直した魚']].map(([k, l]) => `<button data-v="${k}" class="${view === k ? 'on' : ''}">${l}</button>`).join('');
 }
 function rng(f) { const e = eff(f), o = D.fish[f.n] || {}, m = (a, ch) => ch ? `<em>${a}</em>` : a;
   return `<span class="rng">◎ ${m(e.ok ? e.ok.join('〜') + '℃' : '資料なし', !!o.ok)}　△ ${m(e.fair ? e.fair.join('〜') + '℃' : '-', !!o.fair)}${e.sal ? `　塩分 ${m(e.sal[0] + '以上で平気', !!o.sal)}` : ''}</span>`; }
 function drawFish() {
   drawTools();
-  const shown = BASE.filter(f => view === 'reg' ? isReg(f) : view === 'chg' ? numChg(f) : true);
+  const shown = BASE.filter(f => !isGone(f) && (view === 'reg' ? isReg(f) : view === 'chg' ? numChg(f) : true));
   const row = f => { const e = eff(f), o = D.fish[f.n] || {}, op = open === f.n;
     const inp = (k, i, val, base) => `<input type="number" step="0.5" data-n="${esc(f.n)}" data-k="${k}" data-i="${i}" value="${num(val) ? val : ''}" class="${o[k] ? 'chg' : ''}" aria-label="${k}">`;
     const det = op ? `<div class="fd">
@@ -172,17 +178,21 @@ function drawFish() {
       <div class="row"><label>塩分：${inp('sal', 0, e.sal && e.sal[0])}psu以上なら平気、${inp('sal', 1, e.sal && e.sal[1])}psuより下は×（海は約33.5）</label></div>
       ${numChg(f) ? `<button class="rst" data-reset="${esc(f.n)}">資料の値に戻す（◎ ${f.ok ? f.ok.join('〜') : '-'}・△ ${f.fair ? f.fair.join('〜') : '-'}${f.sal ? `・塩分 ${f.sal.join('/')}` : ''}）</button>` : ''}
       <div class="why"><p><b style="font-size:17px">根拠（${esc(f.gl || '')}）</b></p><p>${esc(f.b || '')}</p>${(f.src || []).map(([a, u]) => `<p><a href="${esc(u)}" target="_blank" rel="noopener">${esc(a)}</a></p>`).join('')}</div></div>` : '';
-    return `<div class="fr${isReg(f) ? ' on' : ''}"><div class="top"><button class="reg" data-reg="${esc(f.n)}">${isReg(f) ? '登録中' : '登録する'}</button><div><b>${esc(dn(f))}${dn(f) !== f.n ? `<small>調べた名前：${esc(f.n)}</small>` : ''}</b>${rng(f)}</div><button class="opn" data-open="${esc(f.n)}">${op ? '閉じる' : '名前・数字・根拠'}</button></div>${det}</div>`; };
+    return `<div class="fr${isReg(f) ? ' on' : ''}"><div class="top"><button class="reg" data-reg="${esc(f.n)}">${isReg(f) ? '登録中' : '登録する'}</button><div><b>${esc(dn(f))}${dn(f) !== f.n ? `<small>調べた名前：${esc(f.n)}</small>` : ''}</b>${rng(f)}</div><div class="acts"><button class="opn" data-open="${esc(f.n)}">${op ? '閉じる' : '名前・数字・根拠'}</button><button class="del" data-del="${esc(f.n)}">消す</button></div></div>${det}</div>`; };
   const a = shown.filter(isReg), b = shown.filter(f => !isReg(f));
-  $('fList').innerHTML = (a.length ? `<p class="fgrp">登録した魚（${a.length}）</p><div class="fl">${a.map(row).join('')}</div>` : '') + (b.length ? `<p class="fgrp">登録していない魚（${b.length}）</p><div class="fl">${b.map(row).join('')}</div>` : '') + (shown.length ? '' : '<p class="lead">ありません</p>');
+  $('fList').innerHTML = (a.length ? `<p class="fgrp">登録した魚（${a.length}）</p><div class="fl">${a.map(row).join('')}</div>` : '') + (b.length ? `<p class="fgrp">登録していない魚（${b.length}）</p><div class="fl">${b.map(row).join('')}</div>` : '') + (shown.length ? '' : '<p class="lead">ありません</p>')
+    + ((D.hidden || []).length ? `<details class="gone"${goneOpen ? ' open' : ''}><summary>消した魚（${D.hidden.length}）…データは残してあるので、いつでも戻せます</summary>${BASE.filter(isGone).map(f => `<div class="g"><span>${esc(dn(f))}${dn(f) !== f.n ? `<small>調べた名前：${esc(f.n)}</small>` : ''}</span><button class="back" data-back="${esc(f.n)}">戻す</button></div>`).join('')}</details>` : '');
 }
 $('fTools').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; drawFish(); } });
 $('fList').addEventListener('click', e => {
-  const r = e.target.closest('[data-reg]'), o = e.target.closest('[data-open]'), x = e.target.closest('[data-reset]');
+  const r = e.target.closest('[data-reg]'), o = e.target.closest('[data-open]'), x = e.target.closest('[data-reset]'), dl = e.target.closest('[data-del]'), bk = e.target.closest('[data-back]');
+  if (dl) { const n = dl.dataset.del; D.hidden = [...new Set([...(D.hidden || []), n])]; D.myFish = D.myFish.filter(y => y !== n); if (open === n) open = null; keep(); drawFish(); return; }
+  if (bk) { D.hidden = (D.hidden || []).filter(y => y !== bk.dataset.back); keep(); drawFish(); return; }
   if (r) { const n = r.dataset.reg; D.myFish = D.myFish.includes(n) ? D.myFish.filter(y => y !== n) : [...D.myFish, n]; keep(); drawFish(); }
   if (o) { open = open === o.dataset.open ? null : o.dataset.open; drawFish(); }
   if (x) { const o = D.fish[x.dataset.reset]; delete o.ok; delete o.fair; delete o.sal; tidy(x.dataset.reset); keep(); drawFish(); }
 });
+$('fList').addEventListener('toggle', e => { if (e.target.classList.contains('gone')) goneOpen = e.target.open; }, true);
 $('fList').addEventListener('change', e => {
   const i = e.target;
   if (i.dataset.name) { const n = i.dataset.name, v = i.value.trim(); if (v && v !== n) ovr(n).name = v; else if (D.fish[n]) { delete D.fish[n].name; tidy(n); } keep(); drawFish(); return; }
@@ -269,7 +279,7 @@ $('saveBtn').addEventListener('click', async () => {
     const t = '?t=' + Date.now();
     [BASE, REPO] = await Promise.all([fetch('data/fish_base.json' + t, { cache: 'no-store' }).then(r => r.json()), fetch('data/naibu.json' + t, { cache: 'no-store' }).then(r => r.json())]);
   } catch (e) { $('state').textContent = '読み込めませんでした。インターネットにつながっているか確かめて、開き直してください'; return; }
-  REPO = { v: 1, saved: '', myFish: [], fish: {}, th: { ...TH_DEF }, judge: { gust: false, wave: false }, kari: { ...KARI_DEF }, ...REPO };
+  REPO = { v: 1, saved: '', myFish: [], hidden: [], fish: {}, th: { ...TH_DEF }, judge: { gust: false, wave: false }, kari: { ...KARI_DEF }, ...REPO };
   REPO.th = { ...TH_DEF, ...REPO.th }; REPO.kari = { ...KARI_DEF, ...REPO.kari };
   D = clone(REPO);
   try { const d = JSON.parse(localStorage.getItem(LS) || 'null'); if (d && d.myFish && d.edited && !(REPO.saved && d.edited <= REPO.saved)) { const fish = clone(REPO.fish); for (const [k, v] of Object.entries(d.fish || {})) fish[k] = { ...(fish[k] || {}), ...v }; D = { ...clone(REPO), ...d, fish, th: { ...TH_DEF, ...d.th }, kari: { ...KARI_DEF, ...d.kari } }; } } catch (e) {}
