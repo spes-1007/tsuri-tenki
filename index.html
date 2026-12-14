@@ -393,16 +393,6 @@ html{scroll-padding-top:150px}
 <h3>表示の設定<button class="ib" id="shClose" aria-label="閉じる">✕</button></h3>
 <p class="mut" style="font-size:12px;margin:0">画面の上から順に並んでいます。右のスイッチでカードごと出し入れ、下のボタンでカードの中身を選べます。</p>
 <div id="shBody"></div>
-<div class="blk"><div class="bh"><span class="no">●</span><b>データの取得状況<small>緑＝取れた、赤＝取れなかった</small></b></div><p class="src" id="src" style="margin:10px 0 0;font-size:13px"></p></div>
-<details class="blk memo"><summary>計算のしかたのメモ</summary>
-<p>判定：平均風速で決める（設定で突風・波も足せる）。</p>
-<p>※参考：粗いモデルや推定から出しているので、目安として見る値。突風＝ECMWF（約9km）の突風率×気象庁の平均風速（1.2〜2.0倍）。波・うねり・水温＝世界全体用の海のモデルで、入り江の中は外海の値に近くなりがち。1時間ごとの降水確率・見通し＝GFS（約25km）。まとめの降水確率は気象庁の値。</p>
-<p>実際の潮位（黄色の線）：気象庁の潮位観測情報（石巻・鮎川）。細かい波の揺れを消すため30分でならした値。観測の基準を計算潮位にそろえて描いているので、黄色と青の差が、気圧や風で潮が上下している分。</p>
-<p>釣り場の位置：国土地理院の住所検索の代表点。風と天気の予報は約5km四方ごと。</p>
-<p>潮位：気象庁の調和定数から計算した天文潮位（潮位表基準面から。気圧・風の影響なし）。石巻は主要4分潮から補正。</p>
-<p>潮名：月齢（計算値）からの目安。日の出・日の入り：計算値（誤差1〜2分）。マズメ：日の出・日の入りの前後1時間。</p>
-<p>データ元：風・天気＝気象庁モデル、突風＝ECMWFモデル、1時間ごとの降水確率・見通し＝GFSモデル、波・水温＝海洋モデル（Open-Meteo経由）。予報文・雨雲＝気象庁。</p>
-</details>
 <div class="shb"><button id="shReset">初期設定に戻す</button><button class="pri" id="shOk">閉じる</button></div>
 </div>
 </div>
@@ -492,7 +482,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/14 23:10';
+const APP_VER = '12/14 23:19';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -819,6 +809,18 @@ try { let s = JSON.parse(localStorage.getItem('cfg4') || 'null');
 cfg.m1214 = 1; // 12/14 ひとことの判定を作り直したので、一度だけオンにする
 if (cfg.fishT) for (const [o, n] of Object.entries(FISH_OLD)) if (cfg.fishT[o] && !cfg.fishT[n]) { cfg.fishT[n] = cfg.fishT[o]; delete cfg.fishT[o]; }
 const saveCfg = () => { try { localStorage.setItem('cfg4', JSON.stringify(cfg)); } catch (e) {} };
+// ===== 内部データ（data/naibu.json）：相棒が調整ツール（naibu.html）で決めて、家族みんなの端末に同じく効くもの =====
+// 魚の登録・魚ごとの境目・風の判定の基準・仮の数字。端末の設定より先に使う
+const KARI_DEF = { footH: 4, footLam: 0.3, bigH: 8, bigLam: 0.3, kishiH: 3, kishiLam: 1.0, flowDep: 3, flowDepBig: 5, leeF: 0.75, leeG: 0.5, rainMm: 0.5 };
+let NAIBU = null, KARI = { ...KARI_DEF };
+function applyNaibu() {
+  const N = NAIBU || {};
+  cfg.th = { ...DEF_TH, ...(N.th || {}) }; cfg.judge = { gust: false, wave: false, ...(N.judge || {}) };
+  KARI = { ...KARI_DEF, ...(N.kari || {}) };
+}
+try { const c = JSON.parse(localStorage.getItem('naibu') || 'null'); if (c && c.v) NAIBU = c.v; } catch (e) {}
+applyNaibu();
+async function loadNaibu() { try { const r = await fetch('data/naibu.json?t=' + Math.floor(Date.now() / 600e3)); if (!r.ok) throw r.status; NAIBU = await r.json(); try { localStorage.setItem('naibu', JSON.stringify({ t: Date.now(), v: NAIBU })); } catch (e) {} applyNaibu(); } catch (e) {} }
 
 // ===== 共通 =====
 const H = 3600e3, DAYS = 7;
@@ -1280,12 +1282,12 @@ function fishJ(d) {
 }
 // ひとことの判定：風（風裏なら一段よく）を大きい印に、天気・水温・潮を一行ずつ
 function verdictHTML(d, rows, day, td) {
-  const eff = day.map(([h, r]) => { const l = level(r); if (l == null) return null; const L = DEM ? leeW(spot, r) : null; const lee = !!(L && !L.out && L.lvl === 0); const wl = lee ? Math.max(0, l - 1) : l; return { h, l: num(r.pr) && r.pr >= 0.5 ? Math.max(wl, 1) : wl, lee }; }).filter(Boolean);  // 雨の時間（1時間0.5mm以上。天気の行の「雨○時」と同じ）は△より上にしない
+  const eff = day.map(([h, r]) => { const l = level(r); if (l == null) return null; const L = DEM ? leeW(spot, r) : null; const lee = !!(L && !L.out && L.lvl === 0); const wl = lee ? Math.max(0, l - 1) : l; return { h, l: num(r.pr) && r.pr >= KARI.rainMm ? Math.max(wl, 1) : wl, lee }; }).filter(Boolean);  // 雨の時間（1時間0.5mm以上。天気の行の「雨○時」と同じ）は△より上にしない
   if (!eff.length) return '<div class="big" style="background:var(--line);color:var(--sub)">-</div><div class="vt"><b>判定できません</b></div>';
   const best = Math.min(...eff.map(x => x.l)), hrs = eff.filter(x => x.l === best).map(x => x.h), lee = eff.filter(x => x.lee).map(x => x.h);
   const L = [];
   L.push(['時間', best < 2 ? `<span class="${best ? '' : 'ok'}">${LV[best]} ${ranges(hrs)}</span>${lee.length ? `<br><i>風裏 ${ranges(lee)}</i>` : ''}` : '<em>一日中、風か雨が基準を超える（4〜19時）</em>']);
-  const W = wxDay(rows), rh = day.filter(([, r]) => num(r.pr) && r.pr >= 0.5).map(([h]) => h);
+  const W = wxDay(rows), rh = day.filter(([, r]) => num(r.pr) && r.pr >= KARI.rainMm).map(([h]) => h);
   if (W) L.push(['天気', `${W.txt}・${rh.length ? `<em>雨 ${ranges(rh)}</em>` : '雨なし'}`]);
   const J = fishJ(d);
   if (J) { const ok = J.list.filter(x => x.j === 0 && isMyFish(x.f));
@@ -1524,9 +1526,7 @@ function drawJma() {
   } catch (e) { jma.innerHTML = '<p class="mut">気象庁の予報の形式が読めませんでした。下のリンクから見られます。</p>'; }
 }
 
-function drawSrc() {
-  src.innerHTML = Object.entries(srcSt).map(([k, v]) => `<span class="${v ? 'ok' : 'ng'}">${k}</span>`).join('') + (Object.keys(srcSt).length ? '' : '');
-}
+function drawSrc() {}  // 取得状況は調整ツール（naibu.html）で見る
 
 // ===== 全体 =====
 function applyScale() { document.documentElement.style.zoom = cfg.scale === 1 ? '' : String(cfg.scale); }
@@ -1575,10 +1575,8 @@ const WST = ['気仙沼','歌津','江島','田代島','佐須浜','桂島','亘
 let suion = null, fishWhy = null, fishOpen = null, fishAll = false, fishSort = 'j', fishDetOpen = false;
 // 釣る魚の登録（localStorage 'myFish'。名前の一覧）。最初は相棒が最初に決めた10種（ソイ・メバルを分けて12）
 let MYF = null; try { const m = JSON.parse(localStorage.getItem('myFish') || 'null'); if (Array.isArray(m)) MYF = m; } catch (e) {}
-// 共有の登録：相棒のPCの「釣る魚の登録.md」から作った data/myfish.json（家族の端末にも届く）。この端末で変えたらそちらが先
-let MYF_SH = null; try { const c = readCache('myfish'); if (c && Array.isArray(c.v)) MYF_SH = c.v; } catch (e) {}
-async function loadMyFish() { try { const v = await getJSON('data/myfish.json?t=' + Math.floor(Date.now() / 600e3)); if (Array.isArray(v)) { MYF_SH = v; saveCache('myfish', v); } } catch (e) {} }
-const myBase = () => MYF_SH || FISH_T.filter(f => !f.more).map(f => f.n);
+// 共有の登録：内部データ（data/naibu.json の myFish）。この端末で変えたらそちらが先
+const myBase = () => (NAIBU && Array.isArray(NAIBU.myFish)) ? NAIBU.myFish : FISH_T.filter(f => !f.more).map(f => f.n);
 const isMyFish = f => (MYF || myBase()).includes(f.n);
 const saveMyFish = () => { try { localStorage.setItem('myFish', JSON.stringify(MYF)); } catch (e) {} };
 try { fishSort = localStorage.getItem('fishSort') || 'j'; } catch (e) {}
@@ -1723,8 +1721,10 @@ const FISH_T = [
 // 塩分に弱い：イカ・タコ（雨のあとの水潮で岸から離れる。ヤリイカの子は 23psu で一部、15psu で全部死んだ実験あり）
 const SAL_NOTE = '塩分の強さ：スズキ・ボラ・マハゼ・コノシロは汽水や川に入る（島根県・国交省の資料）／チヌ・シーバス・ボラは水潮に強く、イカ・タコは弱い（TSURI HACK）／ヤリイカの子は低い塩分で死ぬ（青森県の実験）／カサゴは半分の海水で3日平気（愛媛大）／メバルは半分の海水で飼える（広島県）／ブリは真水で1時間もたない（長崎県）';
 const SAL_SRC = [['島根県 汽水域の魚','https://www.pref.shimane.lg.jp/industry/suisan/shinkou/kawa_mizuumi/tomodachi/sakana02_kisui.html'],['TSURI HACK 水潮の影響を受けやすい魚','https://tsurihack.com/4520'],['青森県 ヤリイカ稚仔の塩分耐性試験','https://www.aomori-itc.or.jp/_files/00217163/227-229.pdf'],['愛媛大 カサゴの低塩分への適応','https://www.cri.ehime-u.ac.jp/old/wp-content/uploads/2023/03/4cbceabcec6c20d8bf3dcceaa24e6e86.pdf'],['広島県 低塩分海水によるメバルの蓄養','https://www.pref.hiroshima.lg.jp/uploaded/attachment/64662.pdf'],['長崎県 海産魚の低塩分耐性','https://www.pref.nagasaki.jp/shared/uploads/2018/11/15433003291.pdf']];
-const judgeSal = (f, S) => !f.sal || !num(S) ? 0 : S >= f.sal[0] ? 0 : S >= f.sal[1] ? 1 : 2;
-const fishRange = f => { const o = (cfg.fishT || {})[f.n]; return o && Array.isArray(o.ok) ? { ok:o.ok, fair:o.fair || f.fair, mine:true } : { ok:f.ok, fair:f.fair, mine:false }; };
+const fishO = f => (NAIBU && NAIBU.fish && NAIBU.fish[f.n]) || {};
+const salOf = f => Array.isArray(fishO(f).sal) ? fishO(f).sal : f.sal;
+const judgeSal = (f, S) => { const sl = salOf(f); return !sl || !num(S) ? 0 : S >= sl[0] ? 0 : S >= sl[1] ? 1 : 2; };
+const fishRange = f => { const o = fishO(f); return Array.isArray(o.ok) ? { ok:o.ok, fair:o.fair || f.fair, mine:true } : { ok:f.ok, fair:f.fair, mine:false }; };
 function judgeFish(f, t) {
   const r = fishRange(f);
   if (!num(t) || !r.ok) return null;
@@ -1813,9 +1813,9 @@ function sstEst(sp, d) {
 const air = {};
 const footOf = sp => {
   const p = (sp.pin || sp.view) ? nearestSpot(sp.lat, sp.lon) : sp;
-  if (p.kind === 0 || (p.src && p.src !== '漁港')) return { h: 3, lam: 1.0, name: '岸（港の外）' };
-  if (p.kind >= 3) return { h: 8, lam: 0.3, name: '大きい港の中' };
-  return { h: 4, lam: 0.3, name: '港の中' };
+  if (p.kind === 0 || (p.src && p.src !== '漁港')) return { h: KARI.kishiH, lam: KARI.kishiLam, name: '岸（港の外）' };
+  if (p.kind >= 3) return { h: KARI.bigH, lam: KARI.bigLam, name: '大きい港の中' };
+  return { h: KARI.footH, lam: KARI.footLam, name: '港の中' };
 };
 async function loadAir(sp) {
   if (air[sp.id]) return;
@@ -2067,7 +2067,7 @@ function drawFish() {
     if (num(v) && r.ok && jt > 0) gap = v < r.ok[0] ? `◎まであと${(r.ok[0] - v).toFixed(1)}℃` : `◎より${(v - r.ok[1]).toFixed(1)}℃高い`;
     const why = [gap, js ? `<span class="c${js}">塩分${js === 2 ? '低すぎ' : '少し低い'}（${sOf(f).toFixed(1)}）</span>` : '', jNg(f) ? `<span class="c${jNg(f)}">濁りに弱い</span>` : f.ng === 1 && NG && NG.lv >= 1 ? '<span class="c0">濁りが味方</span>' : ''].filter(Boolean);
     const rg = `<b class="fv${jt == null ? '' : ' c' + jt}">${useBt ? '底' : Fd ? '足元' : E ? '見込み' : '実測'} ${num(v) ? v.toFixed(1) + '℃' : '-'}</b><br>` + (r.ok ? '' : '資料なし') + (why.length ? (r.ok ? '' : '<br>') + why.join('<br>') : '');
-    const det = fishOpen === f.n ? `<div class="fd">${fishWhy === f.n ? `<p><span class="gr ${f.g}" style="margin-left:0">${esc(f.gl)}</span></p><p>${esc(f.b)}</p>${f.src.map(([a, u]) => `<p><a href="${esc(u)}" target="_blank" rel="noopener">${esc(a)}</a></p>`).join('')}` : `<button type="button" class="fwhy" data-fwhy="1">根拠を見る（${esc(f.gl)}）</button>`}${f.sal ? `<p>塩分：${f.sal[0]}psu以上なら平気、${f.sal[1]}〜${f.sal[0]}psuは△、${f.sal[1]}psuより下は×（海は約33.5）。${f.sal[1] <= 4 ? '川や汽水にも入れる。' : f.sal[0] >= 30 ? '雨のあとの水潮に弱い。' : ''}</p>` : ''}
+    const det = false ? `<div class="fd">${fishWhy === f.n ? `<p><span class="gr ${f.g}" style="margin-left:0">${esc(f.gl)}</span></p><p>${esc(f.b)}</p>${f.src.map(([a, u]) => `<p><a href="${esc(u)}" target="_blank" rel="noopener">${esc(a)}</a></p>`).join('')}` : `<button type="button" class="fwhy" data-fwhy="1">根拠を見る（${esc(f.gl)}）</button>`}${f.sal ? `<p>塩分：${f.sal[0]}psu以上なら平気、${f.sal[1]}〜${f.sal[0]}psuは△、${f.sal[1]}psuより下は×（海は約33.5）。${f.sal[1] <= 4 ? '川や汽水にも入れる。' : f.sal[0] >= 30 ? '雨のあとの水潮に弱い。' : ''}</p>` : ''}
       <div class="ed" data-fe="${esc(f.n)}"><span class="rgx">◎ <input type="number" inputmode="decimal" step="0.5" data-k="o0" value="${r.ok ? r.ok[0] : ''}">〜<input type="number" inputmode="decimal" step="0.5" data-k="o1" value="${r.ok ? r.ok[1] : ''}">℃</span>
       <span class="rgx">△ <input type="number" inputmode="decimal" step="0.5" data-k="f0" value="${r.fair ? r.fair[0] : ''}">〜<input type="number" inputmode="decimal" step="0.5" data-k="f1" value="${r.fair ? r.fair[1] : ''}">℃</span>
       <button type="button" data-fsave>自分の値にする</button>${r.mine ? '<button type="button" data-freset>資料の値に戻す</button>' : ''}</div></div>` : '';
@@ -2077,7 +2077,7 @@ function drawFish() {
     : top.length ? `<p class="fbig">登録した魚で ◎ <b>${top.length}</b>種</p><div class="fl2">${top.map(row).join('')}</div>`
     : `<p class="fbig">登録した魚に ◎ はなし</p>`;
   lastBt = null;
-  const det = `<details class="smore fdet" id="fishDet"${fishDetOpen ? ' open' : ''}><summary>くわしく（水温の内訳・◎以外の登録魚 ${rest.length}種）</summary>${wgh}${rest.length ? ctl + '<div class="fl2">' + rest.map(row).join('') + '</div>' : ''}<button type="button" class="fsrcb" data-fsrc="1">根拠と出典の一覧</button></details>`;
+  const det = `<details class="smore fdet" id="fishDet"${fishDetOpen ? ' open' : ''}><summary>くわしく（水温の内訳・◎以外の登録魚 ${rest.length}種）</summary>${wgh}${rest.length ? ctl + '<div class="fl2">' + rest.map(row).join('') + '</div>' : ''}</details>`;
   box.innerHTML = head + big + det + `<button type="button" class="freg" data-freg="1">釣る魚の登録（${mine.length}種）</button>`;
 }
 function openFishSrc() {
@@ -2115,7 +2115,7 @@ fishBody.addEventListener('click', e => {
     }
     saveCfg(); drawFish(); return;
   }
-  if (e.target.closest('[data-fsrc]')) { openFishSrc(); return; }
+  if (e.target.closest('[data-fsrc]')) { openFishSrc(); return; }  // （今は出していない）
   if (e.target.closest('[data-freg]')) { openFreg(); return; }
   if (e.target.closest('[data-fwhy]')) { fishWhy = fishOpen; drawFish(); return; }
   const so = e.target.closest('[data-fsort]'); if (so) { fishSort = so.dataset.fsort; try { localStorage.setItem('fishSort', fishSort); } catch (er) {} drawFish(); return; }
@@ -2221,7 +2221,7 @@ function leeW(s, r) {
   //   陰：陰の効きが満点で平均は4分の1、突風は半分まで（突風は陰の中にも落ちてきやすい）
   //   岬の回り込み：開いた向きが近いほど弱まらない（0°で平均75%・突風90%、25°で50%・70%、50°で20%・50%）
   //   谷抜け：絞られるぶん平均80%・突風100%は残る／陰の中の渦：突風75%は残る
-  let f = 1 - 0.75 * L.sc, fg = 1 - 0.5 * L.sc;
+  let f = 1 - KARI.leeF * L.sc, fg = 1 - KARI.leeG * L.sc;
   if (L.wrap <= 25 && breezy) { f = Math.max(f, 0.75 - L.wrap / 100); fg = Math.max(fg, 0.9 - L.wrap / 125); }
   else if (L.wrap <= 50 && windy) { f = Math.max(f, 0.6 - L.wrap / 125); fg = Math.max(fg, 0.75 - L.wrap / 200); }
   if (L.gap && breezy) { f = Math.max(f, 0.8); fg = Math.max(fg, 1); }
@@ -2327,7 +2327,7 @@ function pfFor(sp) {
   return best;
 }
 function flowAt(f, st, ms) {
-  const dep = +f.kind >= 3 ? 5 : 3;
+  const dep = +f.kind >= 3 ? KARI.flowDepBig : KARI.flowDep;
   const dh = (predict(st, ms + 18e5) - predict(st, ms - 18e5)) / 100 / 3600; // m/秒
   return { v: f.a * dh / (f.w * dep), dep };
 }
@@ -2735,20 +2735,14 @@ function drawSheet() {
       ${b.g ? `<div class="chk">${ITEMS[b.g].map(([k, l]) => `<label><input type="checkbox" data-g="${b.g}" data-k="${k}"${cfg[b.g][k] ? ' checked' : ''}>${l}</label>`).join('')}</div>` : ''}
     </div>`;
   }).join('') +
-    `<div class="blk"><div class="bh"><span class="no">◎</span><b>判定の基準<small>この値より小さいと◎・△。判定は平均風速で決めます（下で突風・波も足せます）</small></b></div>
-    <div class="th" style="margin-top:10px"><span></span><span class="hd">◎の上限</span><span class="hd">△の上限</span>
-    <span>平均風速 m/s</span><input type="number" inputmode="decimal" step="0.5" data-t="ws0" value="${t.ws0}"><input type="number" inputmode="decimal" step="0.5" data-t="ws1" value="${t.ws1}">
-    <span>突風 m/s</span><input type="number" inputmode="decimal" step="0.5" data-t="g0" value="${t.g0}"><input type="number" inputmode="decimal" step="0.5" data-t="g1" value="${t.g1}">
-    <span>波の高さ m</span><input type="number" inputmode="decimal" step="0.1" data-t="wv0" value="${t.wv0}"><input type="number" inputmode="decimal" step="0.1" data-t="wv1" value="${t.wv1}"></div>
-    <div class="chk" style="margin-top:10px"><label><input type="checkbox" data-g="judge" data-k="gust"${cfg.judge.gust ? ' checked' : ''}>突風も判定に使う ※参考</label><label><input type="checkbox" data-g="judge" data-k="wave"${cfg.judge.wave ? ' checked' : ''}>波も判定に使う ※参考</label></div></div>`;
+    '';
 }
 shBody.addEventListener('change', e => {
   const i = e.target;
   if (i.dataset.g) { (cfg[i.dataset.g] || (cfg[i.dataset.g] = {}))[i.dataset.k] = i.checked; if (i.dataset.g === 'sec') i.closest('.blk').classList.toggle('off', !i.checked); }
-  if (i.dataset.t) { const v = parseFloat(i.value); if (num(v) && v >= 0) cfg.th[i.dataset.t] = v; else i.value = cfg.th[i.dataset.t]; }
   saveCfg(); render();
 });
-const openSheet = blk => { drawSheet(); drawSrc(); sheet.hidden = false; const el = blk && document.getElementById('blk-' + blk);
+const openSheet = blk => { drawSheet(); sheet.hidden = false; const el = blk && document.getElementById('blk-' + blk);
   if (el) { el.scrollIntoView({ block: 'start' }); el.classList.add('flash'); } else shBody.parentElement.scrollTop = 0; };
 document.addEventListener('click', e => { const b = e.target.closest('.eb'); if (b) openSheet(b.dataset.blk); });
 moreBtns.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cfg.sec[b.dataset.k] = true; saveCfg(); render(); (document.getElementById('sec-' + b.dataset.k) || days).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
@@ -2757,7 +2751,7 @@ setBtn.addEventListener('click', () => openSheet());
 shBody.addEventListener('click', e => { const b = e.target.closest('[data-sc]'); if (!b) return; cfg.scale = +b.dataset.sc; saveCfg(); shBody.querySelectorAll('[data-sc]').forEach(x => x.classList.toggle('on', x === b)); render(); });
 shClose.addEventListener('click', closeSheet); shOk.addEventListener('click', closeSheet);
 sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
-shReset.addEventListener('click', () => { cfg = defCfg(); saveCfg(); drawSheet(); render(); });
+shReset.addEventListener('click', () => { cfg = defCfg(); applyNaibu(); saveCfg(); drawSheet(); render(); });
 
 // ===== 雨雲レーダー（気象庁ナウキャストのタイル） =====
 const NOWC = 'https://www.jma.go.jp/bosai/jmatile/data/nowc/';
@@ -3160,7 +3154,7 @@ ro.observe(wSvg); ro.observe(tSvg);
 const rm = new ResizeObserver(() => drawMap()); rm.observe(map);
 render();
 loadJma().then(render);
-Promise.all([loadSuion(), loadSstSt(), loadRiver(), loadSou(), loadKawa(), loadMyFish()]).then(render);
+Promise.all([loadSuion(), loadSstSt(), loadRiver(), loadSou(), loadKawa(), loadNaibu()]).then(render);
 checkPinLink();
 loadDem().then(render);
 loadObs(spot.tide).then(render);

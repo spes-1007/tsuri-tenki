@@ -1,0 +1,15 @@
+# 相棒が調整ツール（naibu.html）で保存した「釣り天気の中身.json」を確かめて data/naibu.json にする
+# 使い方: python3 scripts/naibu_import.py 釣り天気の中身.json
+import json, sys
+d = json.load(open(sys.argv[1], encoding='utf-8'))
+base = {f['n'] for f in json.load(open('data/fish_base.json', encoding='utf-8'))}
+bad = [n for n in d.get('myFish', []) + list(d.get('fish', {})) if n not in base]
+assert not bad, '知らない魚: ' + '、'.join(bad)
+for n, o in d.get('fish', {}).items():
+    for k, v in o.items():
+        assert k in ('ok', 'fair', 'sal') and len(v) == 2 and all(isinstance(x, (int, float)) for x in v), (n, k, v)
+th = d['th']; assert th['ws0'] <= th['ws1'] and th['g0'] <= th['g1'] and th['wv0'] <= th['wv1'], th
+assert all(isinstance(v, (int, float)) and v >= 0 for v in d['kari'].values()), d['kari']
+out = {k: d[k] for k in ('v', 'saved', 'myFish', 'fish', 'th', 'judge', 'kari')}
+json.dump(out, open('data/naibu.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+print('登録', len(out['myFish']), '種／直した魚', len(out['fish']), '／保存', out['saved'])

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>釣り天気の中身を調整</title>
+<style>
+:root{--bg:#081219;--card:#0f1e28;--card2:#152a37;--line:#24394a;--ink:#e6eef3;--sub:#9fb3c1;--sea:#3fb8d9;--ok:#35c98a;--warn:#f0b429;--bad:#ff6b5e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif}
+main{max-width:980px;margin:0 auto;padding:0 18px 80px}
+header{position:sticky;top:0;z-index:5;background:#081219ee;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+header .in{max-width:980px;margin:0 auto;padding:12px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:22px;margin:0;flex:1}header h1 small{display:block;font-size:14px;font-weight:400;color:var(--sub)}
+button{font:inherit;color:inherit;cursor:pointer}
+.save{min-height:50px;padding:0 22px;border-radius:14px;border:0;background:var(--sea);color:#04202b;font-weight:800;font-size:18px}
+.state{width:100%;font-size:16px;padding:8px 12px;border-radius:10px;background:var(--card2)}
+.state.dirty{background:#3a2a0c;color:#ffd36b}.state.done{background:#0f3324;color:#8ff0c0}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+nav a{padding:8px 16px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:16px 0}
+h2{font-size:22px;margin:0 0 6px}.lead{color:var(--sub);margin:0 0 14px;font-size:16px}
+input[type=number]{width:5.2em;font:inherit;font-size:17px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);min-height:44px}
+input[type=number].chg{border-color:var(--warn)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}
+.chk input{width:22px;height:22px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>釣り天気の中身を調整<small id="ver"></small></h1>
+<button class="save" id="saveBtn">ヒカリフォルダに保存</button>
+<div class="state" id="state">読み込み中…</div>
+</div></header>
+<main>
+<nav><a href="#fish">魚</a><a href="#wind">風の基準</a><a href="#kari">仮の数字</a><a href="#src">取得状況</a><a href="#memo">計算のメモ</a></nav>
+
+<style>
+.fl{display:grid;gap:8px}
+.fr{background:var(--card2);border-radius:14px}
+.fr>.top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px}
+.reg{min-width:104px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px}
+.fr.on .reg{background:var(--sea);border-color:var(--sea);color:#04202b;font-weight:800}
+.fr b{font-size:19px}.fr b small{font-size:15px;font-weight:400;color:var(--sub);margin-left:8px}
+.fr .rng{display:block;font-size:15px;color:var(--sub)}.fr .rng em{font-style:normal;color:var(--warn)}
+.opn{min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--sea);font-size:16px}
+.fd{padding:4px 14px 16px;border-top:1px solid var(--line)}
+.fd .row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:12px 0}
+.fd .row label{display:flex;gap:6px;align-items:center;font-size:16px}
+.fd .why{font-size:16px;line-height:1.7}.fd .why a{color:var(--sea)}
+.rst{min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--sub);font-size:15px}
+.fgrp{font-size:17px;color:var(--sub);margin:16px 0 4px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.tools button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:16px}
+.tools button.on{background:var(--sea);color:#04202b;border-color:var(--sea);font-weight:700}
+</style>
+<section id="fish">
+<h2>魚</h2>
+<p class="lead">「登録中」の魚だけが、アプリの「水温と魚」に出ます。「数字・根拠」を開くと、◎△の水温の境目と塩分の境目を直せます。直した数字は黄色の枠になります。</p>
+<div class="tools" id="fTools"></div>
+<div id="fList"></div>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:auto auto auto;gap:10px 14px;align-items:center;justify-content:start}
+.grid .hd{font-size:15px;color:var(--sub)}
+.kr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.kr p{margin:0;font-size:15px;color:var(--sub)}.kr b{font-size:17px}
+</style>
+<section id="wind">
+<h2>風の判定の基準</h2>
+<p class="lead">この値より小さいと◎・△。判定は平均風速で決めます。家族みんなの端末で同じ基準になります。</p>
+<div class="grid" id="th"></div>
+<div style="margin-top:12px"><label class="chk"><input type="checkbox" id="jg">突風も判定に使う（突風は推定なので参考）</label><label class="chk"><input type="checkbox" id="jw">波も判定に使う（波は粗いモデルなので参考）</label></div>
+</section>
+
+<section id="kari">
+<h2>仮の数字</h2>
+<p class="lead">今は分からないので、ヒカリが仮に置いている数字です。釣りの記録（測った水温・風の巻き・港の深さ）がたまったら、それに合わせて直します。</p>
+<div id="kariL"></div>
+</section>
+
+<style>
+.src{display:grid;gap:8px}.src div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;background:var(--card2);border-radius:12px;padding:10px 12px}
+.src i{font-style:normal;font-size:20px}.src b{font-size:17px}.src span{display:block;font-size:15px;color:var(--sub)}
+.rerun{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:16px;margin-bottom:10px}
+</style>
+<section id="src">
+<h2>取得状況</h2>
+<p class="lead">アプリが使うデータを、このパソコンから取りに行けるか試します。○＝取れた、×＝取れなかった。</p>
+<button class="rerun" id="rerun">もう一度試す</button>
+<div class="src" id="srcL"></div>
+</section>
+
+<style>
+#memo p{font-size:16px;line-height:1.75;margin:0 0 10px}
+</style>
+<section id="memo">
+<h2>計算のしかたのメモ</h2>
+<p>判定：平均風速で決める（上の基準。突風・波も足せる）。ひとことの判定は、風裏の時間を一段よくし、雨の時間（仮の数字の「雨とみなす量」以上）は△より上にしない。</p>
+<p>※参考：粗いモデルや推定から出しているので、目安として見る値。突風＝ECMWF（約9km）の突風率×気象庁の平均風速（1.2〜2.0倍）。波・うねり・水温＝世界全体用の海のモデルで、入り江の中は外海の値に近くなりがち。1時間ごとの降水確率・見通し＝GFS（約25km）。</p>
+<p>一日の降水確率：気象庁の6時間ごとの値と、1時間ごとの予報の値のいちばん高いもの（今日は過ぎた時間の分が気象庁から消えるため）。</p>
+<p>実際の潮位（黄色の線）：気象庁の潮位観測情報（石巻・鮎川）。細かい波の揺れを消すため30分でならした値。観測の基準を計算潮位にそろえて描いているので、黄色と青の差が、気圧や風で潮が上下している分。</p>
+<p>潮位：気象庁の調和定数から計算した天文潮位（潮位表基準面から。気圧・風の影響なし）。石巻は主要4分潮から補正。潮名：月齢（計算値）からの目安。日の出・日の入り：計算値（誤差1〜2分）。マズメ：日の出・日の入りの前後1時間。</p>
+<p>足元の水温：港の中を深さの決まった水の箱として、日射・空への放射・空気に取られる熱・蒸発と、沖の水との入れ替わり（1日に入れ替わる割合）、川の水で1日ごとに計算。深さと入れ替わる割合は「仮の数字」。</p>
+<p>港の中の流れ：港の中の広さ×潮の上がり下がりの速さ÷（出入り口の幅×深さ）。広さと出入り口はOpenStreetMapの形から。深さは「仮の数字」。</p>
+<p>港の中の風：風裏の判定（国土地理院の標高から、風上の陸の高さと距離）で、陰の強さに応じて平均風速と突風を弱める。弱め方は「仮の数字」。</p>
+<p>データ元：風・天気＝気象庁モデル、突風＝ECMWFモデル、1時間ごとの降水確率・見通し＝GFSモデル、波・水温＝海洋モデル（Open-Meteo経由）。予報文・雨雲・潮位の観測＝気象庁。県の水温＝宮城県水産技術総合センター。</p>
+</section>
+</main>
+
+<script>
+{
+const VER = '12/14 23:19';
+document.getElementById('ver').textContent = VER + '版・アプリとは別のページです（家族には見せない調整用）';
+const $ = id => document.getElementById(id);
+const num = v => typeof v === 'number' && isFinite(v);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const TH_DEF = { ws0:5, ws1:8, g0:8, g1:12, wv0:1, wv1:2 };
+const KARI_DEF = { footH:4, footLam:0.3, bigH:8, bigLam:0.3, kishiH:3, kishiLam:1.0, flowDep:3, flowDepBig:5, leeF:0.75, leeG:0.5, rainMm:0.5 };
+const KARI_T = [
+  ['footH','港の中の深さ（足元の水温）','m',0.5,'ふつうの漁港の中を、この深さの水の箱として計算'],
+  ['footLam','港の中の水が1日に入れ替わる割合','',0.05,'0.3＝1日に3割が沖の水と入れ替わる'],
+  ['bigH','大きい港の中の深さ（足元の水温）','m',0.5,'第3種より大きい港（石巻港・女川港など）'],
+  ['bigLam','大きい港の水が1日に入れ替わる割合','',0.05,''],
+  ['kishiH','港の外の岸の深さ（足元の水温）','m',0.5,'港のない浜・岸'],
+  ['kishiLam','港の外の岸の水が1日に入れ替わる割合','',0.05,'1.0＝毎日まるごと入れ替わる'],
+  ['flowDep','港の中の流れ：ふつうの漁港の深さ','m',0.5,'港の中の流れの速さの計算に使う'],
+  ['flowDepBig','港の中の流れ：大きい港の深さ','m',0.5,''],
+  ['leeF','風裏で平均風速を弱める強さ','',0.05,'0.75＝いちばん陰が濃いとき、平均風速を4分の1にする'],
+  ['leeG','風裏で突風を弱める強さ','',0.05,'0.5＝いちばん陰が濃いとき、突風を半分にする'],
+  ['rainMm','雨とみなす量（1時間あたり）','mm',0.1,'ひとことの判定で、これ以上降る時間は△より上にしない'],
+];
+let BASE = [], REPO = null, D = null, open = null, view = 'all';
+const clone = o => JSON.parse(JSON.stringify(o));
+const LS = 'naibu_draft';
+function stamp() { const t = new Date(Date.now() + 9 * 36e5).toISOString(); return t.slice(0, 10) + ' ' + t.slice(11, 16); }
+function dirty() { return JSON.stringify({ ...D, saved: '', edited: '' }) !== JSON.stringify({ ...REPO, saved: '', edited: '' }); }
+let fileSaved = null; try { fileSaved = localStorage.getItem('naibu_file'); } catch (e) {}
+function keep(edit = true) { if (edit) { D.edited = stamp(); fileSaved = null; } try { localStorage.setItem(LS, JSON.stringify(D)); if (fileSaved) localStorage.setItem('naibu_file', fileSaved); else localStorage.removeItem('naibu_file'); } catch (e) {} showState(); }
+function showState() {
+  const st = $('state');
+  if (!dirty()) { st.className = 'state done'; st.textContent = `アプリと同じ中身です（アプリの中身：${REPO.saved || '-'}）`; return; }
+  st.className = 'state dirty';
+  st.textContent = fileSaved ? `ヒカリフォルダに保存しました（${fileSaved}）。ヒカリに「釣り天気の中身を反映して」と言うと、アプリに入ります` : 'アプリとちがう中身があります。「ヒカリフォルダに保存」を押してください（押すまでは、このパソコンのこのページの中だけ）';
+}
+
+// ===== 魚 =====
+const ovr = n => (D.fish[n] = D.fish[n] || {});
+const eff = f => { const o = D.fish[f.n] || {}; return { ok: o.ok || f.ok, fair: o.fair || f.fair, sal: o.sal || f.sal }; };
+const isReg = f => D.myFish.includes(f.n);
+function drawTools() {
+  const nReg = BASE.filter(isReg).length;
+  $('fTools').innerHTML = [['all', `全部（${BASE.length}）`], ['reg', `登録中だけ（${nReg}）`], ['chg', '数字を直した魚']].map(([k, l]) => `<button data-v="${k}" class="${view === k ? 'on' : ''}">${l}</button>`).join('');
+}
+function rng(f) { const e = eff(f), o = D.fish[f.n] || {}, m = (a, ch) => ch ? `<em>${a}</em>` : a;
+  return `<span class="rng">◎ ${m(e.ok ? e.ok.join('〜') + '℃' : '資料なし', !!o.ok)}　△ ${m(e.fair ? e.fair.join('〜') + '℃' : '-', !!o.fair)}${e.sal ? `　塩分 ${m(e.sal[0] + '以上で平気', !!o.sal)}` : ''}</span>`; }
+function drawFish() {
+  drawTools();
+  const shown = BASE.filter(f => view === 'reg' ? isReg(f) : view === 'chg' ? !!D.fish[f.n] && Object.keys(D.fish[f.n]).length : true);
+  const row = f => { const e = eff(f), o = D.fish[f.n] || {}, op = open === f.n;
+    const inp = (k, i, val, base) => `<input type="number" step="0.5" data-n="${esc(f.n)}" data-k="${k}" data-i="${i}" value="${num(val) ? val : ''}" class="${o[k] ? 'chg' : ''}" aria-label="${k}">`;
+    const det = op ? `<div class="fd">
+      <div class="row"><label>◎ ${inp('ok', 0, e.ok && e.ok[0])}〜${inp('ok', 1, e.ok && e.ok[1])}℃</label><label>△ ${inp('fair', 0, e.fair && e.fair[0])}〜${inp('fair', 1, e.fair && e.fair[1])}℃</label></div>
+      <div class="row"><label>塩分：${inp('sal', 0, e.sal && e.sal[0])}psu以上なら平気、${inp('sal', 1, e.sal && e.sal[1])}psuより下は×（海は約33.5）</label></div>
+      ${Object.keys(o).length ? `<button class="rst" data-reset="${esc(f.n)}">資料の値に戻す（◎ ${f.ok ? f.ok.join('〜') : '-'}・△ ${f.fair ? f.fair.join('〜') : '-'}${f.sal ? `・塩分 ${f.sal.join('/')}` : ''}）</button>` : ''}
+      <div class="why"><p><b style="font-size:17px">根拠（${esc(f.gl || '')}）</b></p><p>${esc(f.b || '')}</p>${(f.src || []).map(([a, u]) => `<p><a href="${esc(u)}" target="_blank" rel="noopener">${esc(a)}</a></p>`).join('')}</div></div>` : '';
+    return `<div class="fr${isReg(f) ? ' on' : ''}"><div class="top"><button class="reg" data-reg="${esc(f.n)}">${isReg(f) ? '登録中' : '登録する'}</button><div><b>${esc(f.n)}${f.sp ? `<small>${esc(f.sp)}</small>` : ''}</b>${rng(f)}</div><button class="opn" data-open="${esc(f.n)}">${op ? '閉じる' : '数字・根拠'}</button></div>${det}</div>`; };
+  const a = shown.filter(f => !f.more), b = shown.filter(f => f.more);
+  $('fList').innerHTML = (a.length ? `<p class="fgrp">最初に決めた魚</p><div class="fl">${a.map(row).join('')}</div>` : '') + (b.length ? `<p class="fgrp">そのほか（宮城で釣れる魚）</p><div class="fl">${b.map(row).join('')}</div>` : '') + (shown.length ? '' : '<p class="lead">ありません</p>');
+}
+$('fTools').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) { view = b.dataset.v; drawFish(); } });
+$('fList').addEventListener('click', e => {
+  const r = e.target.closest('[data-reg]'), o = e.target.closest('[data-open]'), x = e.target.closest('[data-reset]');
+  if (r) { const n = r.dataset.reg; D.myFish = D.myFish.includes(n) ? D.myFish.filter(y => y !== n) : [...D.myFish, n]; keep(); drawFish(); }
+  if (o) { open = open === o.dataset.open ? null : o.dataset.open; drawFish(); }
+  if (x) { delete D.fish[x.dataset.reset]; keep(); drawFish(); }
+});
+$('fList').addEventListener('change', e => {
+  const i = e.target; if (!i.dataset.k) return;
+  const f = BASE.find(y => y.n === i.dataset.n), k = i.dataset.k, cur = eff(f)[k] ? eff(f)[k].slice() : [null, null];
+  const v = parseFloat(i.value); if (!num(v)) { i.value = num(cur[+i.dataset.i]) ? cur[+i.dataset.i] : ''; return; }
+  cur[+i.dataset.i] = v; if (!cur.every(num)) return;
+  const fixed = k === 'sal' ? [Math.max(...cur), Math.min(...cur)] : [Math.min(...cur), Math.max(...cur)];
+  const base = f[k];
+  if (base && base[0] === fixed[0] && base[1] === fixed[1]) { delete ovr(f.n)[k]; if (!Object.keys(D.fish[f.n]).length) delete D.fish[f.n]; }
+  else ovr(f.n)[k] = fixed;
+  keep(); drawFish();
+});
+
+// ===== 風の基準 =====
+function drawTh() {
+  const t = D.th, c = k => t[k] !== TH_DEF[k] ? 'chg' : '';
+  $('th').innerHTML = `<span></span><span class="hd">◎の上限</span><span class="hd">△の上限</span>` + [['ws', '平均風速 m/s', 0.5], ['g', '突風 m/s', 0.5], ['wv', '波の高さ m', 0.1]].map(([k, l, s]) =>
+    `<span>${l}</span><input type="number" step="${s}" data-t="${k}0" value="${t[k + '0']}" class="${c(k + '0')}"><input type="number" step="${s}" data-t="${k}1" value="${t[k + '1']}" class="${c(k + '1')}">`).join('');
+  $('jg').checked = !!D.judge.gust; $('jw').checked = !!D.judge.wave;
+}
+$('th').addEventListener('change', e => { const i = e.target, v = parseFloat(i.value); if (num(v) && v >= 0) D.th[i.dataset.t] = v; keep(); drawTh(); });
+$('jg').addEventListener('change', e => { D.judge.gust = e.target.checked; keep(); });
+$('jw').addEventListener('change', e => { D.judge.wave = e.target.checked; keep(); });
+
+// ===== 仮の数字 =====
+function drawKari() {
+  $('kariL').innerHTML = KARI_T.map(([k, l, u, s, why]) => `<div class="kr"><div><b>${l}</b>${why ? `<p>${why}</p>` : ''}</div><label style="white-space:nowrap"><input type="number" step="${s}" data-kk="${k}" value="${D.kari[k]}" class="${D.kari[k] !== KARI_DEF[k] ? 'chg' : ''}"> ${u}</label></div>`).join('')
+    + `<p style="margin-top:12px"><button class="rst" id="kariReset">仮の数字をヒカリが置いた値に戻す</button></p>`;
+}
+$('kariL').addEventListener('change', e => { const i = e.target, v = parseFloat(i.value); if (i.dataset.kk && num(v) && v >= 0) D.kari[i.dataset.kk] = v; keep(); drawKari(); });
+$('kariL').addEventListener('click', e => { if (e.target.id === 'kariReset') { D.kari = { ...KARI_DEF }; keep(); drawKari(); } });
+
+// ===== 取得状況 =====
+const Q = 'latitude=38.296&longitude=141.501&timezone=Asia%2FTokyo&forecast_days=1';
+const ymdJ = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+const CHECKS = [
+  ['風・天気（気象庁モデル）', `https://api.open-meteo.com/v1/forecast?${Q}&models=jma_seamless&hourly=wind_speed_10m`, j => j.hourly && j.hourly.wind_speed_10m.length + '時間分'],
+  ['突風・降水確率（ECMWF・GFS）', `https://api.open-meteo.com/v1/forecast?${Q}&models=gfs_seamless,ecmwf_ifs&hourly=wind_gusts_10m`, j => '取れた'],
+  ['波・水温（海のモデル）', `https://marine-api.open-meteo.com/v1/marine?${Q}&hourly=wave_height,sea_surface_temperature`, j => '取れた'],
+  ['川の流れる量（GloFAS）', `https://flood-api.open-meteo.com/v1/flood?latitude=38.43&longitude=141.30&daily=river_discharge&forecast_days=3`, j => '取れた'],
+  ['気象庁の予報文・降水確率', 'https://www.jma.go.jp/bosai/forecast/data/forecast/040000.json', j => '発表 ' + String(j[0].reportDatetime).slice(5, 16).replace('T', ' ')],
+  ['実際の潮位（気象庁・鮎川）', () => `https://www.jma.go.jp/bosai/tidelevel/data/tide/tide_obs_${ymdJ().replace(/-/g, '')}_113431.json`, j => '取れた'],
+  ['県の水温（GitHubの係が取る）', 'data/suion.json', j => `最後に見に行った ${String(j.checked).slice(5, 16).replace('T', ' ')}・最新 ${j.latest && j.latest.date}`],
+  ['海の中の水温の層（GitHubの係）', 'data/sou.json', j => `最後に見に行った ${String(j.checked || '-').slice(5, 16).replace('T', ' ')}`],
+];
+async function runChecks() {
+  $('srcL').innerHTML = CHECKS.map(([n]) => `<div><i>…</i><div><b>${n}</b><span>確認中</span></div></div>`).join('');
+  await Promise.all(CHECKS.map(async ([n, u, f], i) => {
+    let ok = false, msg = '';
+    try { const r = await fetch((typeof u === 'function' ? u() : u) + ((typeof u === 'string' && u.startsWith('data/')) ? '?t=' + Date.now() : ''), { cache: 'no-store' }); if (!r.ok) throw '番号' + r.status; msg = f(await r.json()) || '取れた'; ok = true; }
+    catch (e) { msg = '取れなかった（' + (typeof e === 'string' ? e : '通信できない') + '）'; }
+    $('srcL').children[i].innerHTML = `<i style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${ok ? '○' : '×'}</i><div><b>${n}</b><span>${esc(msg)}</span></div>`;
+  }));
+}
+$('rerun').addEventListener('click', runChecks);
+
+// ===== 保存（ヒカリフォルダ。最初の1回だけ保存先のフォルダを選ぶ） =====
+const idb = () => new Promise((ok, ng) => { const r = indexedDB.open('naibu', 1); r.onupgradeneeded = () => r.result.createObjectStore('h'); r.onsuccess = () => ok(r.result); r.onerror = ng; });
+const hGet = async () => { try { const db = await idb(); return await new Promise(ok => { const q = db.transaction('h').objectStore('h').get('dir'); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); }); } catch (e) { return null; } };
+const hSet = async h => { try { const db = await idb(); db.transaction('h', 'readwrite').objectStore('h').put(h, 'dir'); } catch (e) {} };
+const FILE = '釣り天気の中身.json';
+$('saveBtn').addEventListener('click', async () => {
+  D.saved = stamp();
+  const text = JSON.stringify(D, null, 1);
+  try {
+    if (!window.showDirectoryPicker) throw 'nofs';
+    let dir = await hGet();
+    if (dir && (await dir.requestPermission({ mode: 'readwrite' })) !== 'granted') dir = null;
+    if (!dir) { alert('保存先を選びます。\n\nドキュメント → ヒカリ → 相棒作業フォルダ → 釣り\nを開いて、右下の「フォルダーの選択」を押してください。\n（次からは聞きません）'); dir = await window.showDirectoryPicker({ id: 'naibu', mode: 'readwrite', startIn: 'documents' }); await hSet(dir); }
+    const fh = await dir.getFileHandle(FILE, { create: true }), w = await fh.createWritable(); await w.write(text); await w.close();
+    fileSaved = `${dir.name}\\${FILE}・${D.saved}`;
+  } catch (e) {
+    if (e && e.name === 'AbortError') { showState(); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = FILE; a.click();
+    fileSaved = `ダウンロードフォルダに ${FILE}（${D.saved}）。ヒカリフォルダの「釣り」に移してください`;
+  }
+  keep(false);
+});
+
+// ===== 読み込み =====
+(async () => {
+  try {
+    const t = '?t=' + Date.now();
+    [BASE, REPO] = await Promise.all([fetch('data/fish_base.json' + t, { cache: 'no-store' }).then(r => r.json()), fetch('data/naibu.json' + t, { cache: 'no-store' }).then(r => r.json())]);
+  } catch (e) { $('state').textContent = '読み込めませんでした。インターネットにつながっているか確かめて、開き直してください'; return; }
+  REPO = { v: 1, saved: '', myFish: [], fish: {}, th: { ...TH_DEF }, judge: { gust: false, wave: false }, kari: { ...KARI_DEF }, ...REPO };
+  REPO.th = { ...TH_DEF, ...REPO.th }; REPO.kari = { ...KARI_DEF, ...REPO.kari };
+  D = clone(REPO);
+  try { const d = JSON.parse(localStorage.getItem(LS) || 'null'); if (d && d.myFish && d.edited && !(REPO.saved && d.edited <= REPO.saved)) { D = { ...clone(REPO), ...d, th: { ...TH_DEF, ...d.th }, kari: { ...KARI_DEF, ...d.kari } }; } } catch (e) {}
+  drawFish(); drawTh(); drawKari(); showState(); runChecks();
+})();
+}
+</script>
+</body>
+</html>
