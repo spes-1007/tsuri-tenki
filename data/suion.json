@@ -893,7 +893,7 @@
    "t15": null
   }
  ],
- "checked": "2026-12-17T16:40+09:00",
+ "checked": "2026-12-17T19:23+09:00",
  "latest": {
   "date": "2026-12-17",
   "values": {
@@ -1188,5 +1188,7 @@
     }
    }
   }
- }
+ },
+ "error": "https://suisan-navi.pref.miyagi.jp/suion_top を取得できませんでした: <urlopen error [Errno 111] Connection refused>",
+ "debug": ""
 }
