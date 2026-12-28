@@ -513,7 +513,7 @@ main{max-width:1560px;display:grid;grid-template-columns:minmax(380px,460px) min
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/28 19:40';
+const APP_VER = '12/28 19:50';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -3049,6 +3049,7 @@ function drawRec() {
   <details class="blk memo"${c.url && c.token ? '' : ' open'}><summary>送り先の設定${c.url && c.token ? '（設定ずみ）' : '（まだ）'}</summary>
     ${fld('ウェブアプリのアドレス', `<input type="url" id="rUrl" value="${esc(c.url || '')}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">`)}
     ${fld('合言葉', `<input type="password" id="rToken" value="${esc(c.token || '')}" autocomplete="off">`)}
+    ${fld('新しい写真の鍵（エスリ社。なくてもいい）', `<input type="password" id="rEsri" value="${esc(esriKey())}" autocomplete="off">`)}
     <div class="shb" style="margin-top:10px"><button type="button" id="rCfgSave">この端末に保存</button></div>
   </details></div>`;
   mountRecMap();
@@ -3221,7 +3222,11 @@ function drawE(g, w, h, r) {
 }
 const isE = () => { try { return localStorage.getItem('recE') !== 'photo'; } catch (e) { return true; } };
 let phBase = null, phSeq = 0, phTimer = 0, phErr = false;   // phBase={cv,x,y,w}：つなげた写真。x・y=左上、w=一辺（世界の点）
-const tileImg = (z, x, y) => new Promise(r => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => r(im); im.onerror = () => r(null); im.src = `https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${z}/${x}/${y}.jpg`; });
+// 写真の出どころ：鍵（端末ごと。localStorage 'esri_key'）があればエスリ社の新しい写真（2023〜2025年。加工しない）、なければ国土地理院（2020年度）
+const esriKey = () => { try { return localStorage.getItem('esri_key') || ''; } catch (e) { return ''; } };
+let esriBad = false;   // 鍵が合わないときは国土地理院に戻す
+const useEsri = () => !!esriKey() && !esriBad;
+const tileImg = (z, x, y) => new Promise(r => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => r(im); im.onerror = () => r(null); im.src = useEsri() ? `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?token=${encodeURIComponent(esriKey())}` : `https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${z}/${x}/${y}.jpg`; });
 async function loadPhoto() {   // 画面がすっぽり入る四角の写真を用意する。向きを変えても足りるように、対角線の長さで取る
   const my = ++phSeq, need = Math.hypot(recMapEl.clientWidth, recMapEl.clientHeight) / V.s * 1.12; if (!(need > 0)) return;
   let z = 18; while (z > 9 && need / 2 ** (18 - z) > 2300) z--;
@@ -3229,8 +3234,9 @@ async function loadPhoto() {   // 画面がすっぽり入る四角の写真を�
   const g = cv.getContext('2d', { willReadFrequently: true }), job = []; let ok = 0;
   for (let ty = Math.floor(y0 / 256); ty * 256 < y0 + n; ty++) for (let tx = Math.floor(x0 / 256); tx * 256 < x0 + n; tx++) job.push(tileImg(z, tx, ty).then(im => { if (im) { ok++; g.drawImage(im, tx * 256 - x0, ty * 256 - y0); } }));
   await Promise.all(job); if (my !== phSeq) return;
+  if (!ok && useEsri()) { esriBad = true; return loadPhoto(); }
   phErr = !ok; const put = c => { phBase = { cv: c, x: x0 * q, y: y0 * q, w: n * q }; drawPhoto(); };
-  put(cv); if (!ok || z < 18) return;   // まず元の写真をすぐ出して、そのあとくっきりさせる
+  put(cv); if (!ok || z < 18 || useEsri()) return;   // まず元の写真をすぐ出して、そのあとくっきりさせる
   await new Promise(r => setTimeout(r, 30)); if (my !== phSeq) return;
   try {
     const up = V.s * Math.min(3, devicePixelRatio || 1) > 1.1 && n <= 1400 ? 2 : 1, im = photoHQ(g.getImageData(0, 0, n, n).data, n, up), c2 = document.createElement('canvas'); c2.width = c2.height = n * up;
@@ -3243,6 +3249,8 @@ function drawPhoto() {
   const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
   let bad = phErr; if (isE()) bad = drawE(g, w, h, r); else if (phBase) { const b = phBase; g.setTransform(r, 0, 0, r, w * r / 2, h * r / 2); g.rotate(V.a); g.scale(V.s, V.s); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(b.cv, b.x - V.x, b.y - V.y, b.w, b.w); }
   recMapEl.querySelector('.rmng').hidden = !bad;
+  const gs = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>', at = isE() ? gs + 'のデータを加工' : useEsri() ? 'Powered by <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> | Esri, Vantor, Earthstar Geographics, and the GIS User Community' : gs + 'の写真（2020年度）を加工' + (esriBad ? '・新しい写真は鍵が合わず出せません' : ''), ae = recMapEl.querySelector('.ratt');
+  if (ae.dataset.t !== at) { ae.dataset.t = at; ae.innerHTML = at; }
   recMapEl.querySelector('.rnorth').style.transform = `rotate(${V.a}rad)`;
 }
 function drawView() {   // 写真・ピンを描き直し、写真が足りなければ取りに行く
@@ -3266,7 +3274,7 @@ function lockHani() {   // ふだんは動かない・寄らない（向きだ�
   if (!recMapEl) return; recMapEl.classList.toggle('edit', haniEdit);
   const el = document.getElementById('rHani'); if (!el) return; const id = recSpot().id, mine = !!lsObj('hani')[id] || !!lsObj('haniA')[id];
   el.innerHTML = haniEdit ? '<b>動かして、ちょうどいい所で決める</b><button type="button" data-hani="in">寄る</button><button type="button" data-hani="out">引く</button><button type="button" data-hani="l">↺ 左へ</button><button type="button" data-hani="r">↻ 右へ</button><button type="button" class="pri" data-hani="ok">これで決める</button><button type="button" data-hani="no">やめる</button>'
-    : `<button type="button" data-hani="l">↺ 左へ回す</button><button type="button" data-hani="r">↻ 右へ回す</button><button type="button" data-hani="edit">範囲を直す</button>${mine ? '<button type="button" data-hani="reset">最初に戻す</button>' : ''}<button type="button" data-hani="ph">${isE() ? '写真で見る' : '絵で見る'}</button>`;
+    : `<button type="button" data-hani="l">↺ 左へ回す</button><button type="button" data-hani="r">↻ 右へ回す</button><button type="button" data-hani="edit">範囲を直す</button>${mine ? '<button type="button" data-hani="reset">最初に戻す</button>' : ''}<button type="button" data-hani="ph">${isE() ? '写真で見る' : '絵で見る'}</button><button type="button" data-hani="gm">Googleマップで見る</button>`;
 }
 const putDeg = id => { const m = lsObj('haniA'), d = Math.round(((V.a / D + 540) % 360 + 360) % 360 - 180); if (d) m[id] = d; else delete m[id]; lsPut('haniA', m); };
 function zoomAt(k, sx, sy) { const p = unS(sx, sy); V.s = Math.min(12, Math.max(0.02, V.s * k)); const q = unS(sx, sy); V.x += p[0] - q[0]; V.y += p[1] - q[1]; }
@@ -3274,6 +3282,7 @@ function haniBtn(k) {
   const id = recSpot().id, W = recMapEl.clientWidth, H = recMapEl.clientHeight;
   if (k === 'l' || k === 'r') { V.a = (Math.round(V.a / D / 15) + (k === 'r' ? 1 : -1)) * 15 * D; if (!haniEdit) putDeg(id); drawView(); lockHani(); return; }
   if (k === 'in' || k === 'out') { zoomAt(k === 'in' ? 1.25 : 0.8, W / 2, H / 2); drawView(); return; }
+  if (k === 'gm') { const c = toLL(V.x, V.y); window.open(`https://www.google.com/maps/@?api=1&map_action=map&center=${c[0].toFixed(6)}%2C${c[1].toFixed(6)}&zoom=${Math.min(20, Math.max(14, Math.round(18 + Math.log2(V.s))))}&basemap=satellite`, '_blank', 'noopener'); return; }   // 同じ場所の衛星写真を別に開く
   if (k === 'ph') { try { localStorage.setItem('recE', isE() ? 'photo' : 'e'); } catch (e) {} drawView(); lockHani(); return; }
   if (k === 'edit') haniEdit = true;
   else {
@@ -3286,7 +3295,7 @@ function haniBtn(k) {
 }
 function buildRecMap() {
   recMapEl = document.createElement('div'); recMapEl.id = 'recMap';
-  recMapEl.innerHTML = '<canvas></canvas><svg></svg><div class="rlay"></div><div class="rpin p1" data-n="1" hidden>1</div><div class="rpin p2" data-n="2" hidden>2</div><div class="rnorth"><i>北</i></div><p class="rmng" hidden>地図を読み込めませんでした。場所なしでも保存できます。</p><div class="ratt"><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>のデータを加工</div>';
+  recMapEl.innerHTML = '<canvas></canvas><svg></svg><div class="rlay"></div><div class="rpin p1" data-n="1" hidden>1</div><div class="rpin p2" data-n="2" hidden>2</div><div class="rnorth"><i>北</i></div><p class="rmng" hidden>地図を読み込めませんでした。場所なしでも保存できます。</p><div class="ratt"></div>';
   const at = e => { const r = recMapEl.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, ps = new Map(); let dn = null, pin = 0, pinT = 0;
   recMapEl.addEventListener('pointerdown', e => {
     if (e.target.closest('a')) return; const q = at(e), t = e.target.closest('.rpin'); dn = q;
@@ -3364,7 +3373,8 @@ recBody.addEventListener('click', e => {
 function saveRecCfg() {
   // iPhoneで貼ると見えない文字や空白が混ざることがあるので取り除いてから、アドレスの部分だけ取り出す
   const clean = v => v.replace(/[\s\u200b-\u200f\u2028-\u202f\u2060-\u206f\ufeff]/g, '');
-  const raw = clean(rUrl.value), token = clean(rToken.value);
+  const raw = clean(rUrl.value), token = clean(rToken.value), ek = clean(document.getElementById('rEsri').value);
+  if (ek !== esriKey()) { try { ek ? localStorage.setItem('esri_key', ek) : localStorage.removeItem('esri_key'); } catch (e) {} esriBad = false; phBase = null; phSeq++; }
   // Gmailのリンクは google.com/url?q=… で包まれていて、中身が %3A%2F のように符号化されていることもある
   let dec = raw; try { dec = decodeURIComponent(raw); } catch (e) {}
   const re = /https:\/\/script\.google\.com\/macros\/(?:u\/\d+\/)?s\/[\w-]+\/exec/;
