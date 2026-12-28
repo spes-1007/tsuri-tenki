@@ -106,7 +106,7 @@ a{color:var(--sea)}
 <h1>宮城 釣り天気<span class="ver" id="ver"></span></h1>
 <button class="ib" id="recoBtn" aria-label="風でおすすめの釣り場"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/></svg></button>
 <button class="ib" id="pickBtn" aria-label="地図から釣り場を選ぶ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button>
-<button class="ib" id="recBtn" aria-label="釣果を記録"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12c3-4.5 7-6 11-6 3 0 5.5 2.5 7 6-1.5 3.5-4 6-7 6-4 0-8-1.5-11-6z"/><path d="M3 12l-1-3M3 12l-1 3"/><circle cx="16.5" cy="10.5" r=".8" fill="currentColor"/></svg></button>
+<button class="ib" id="recBtn" aria-label="釣果を記録"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12c3-4.5 7-6 11-6 3 0 5.5 2.5 7 6-1.5 3.5-4 6-7 6-4 0-8-1.5-11-6z"/><path d="M3 12l-1-3M3 12l-1 3"/><circle cx="16.5" cy="10.5" r=".8" fill="currentColor"/></svg><span class="pcOnly">釣果を記録</span></button>
 <button class="ib" id="hamBtn" aria-label="浜の管理（★・上の列に出す浜・順番）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h11M10 12h11M10 18h11"/><path d="M4.5 3.8l.8 1.6 1.7.2-1.3 1.2.4 1.7-1.6-.9-1.5.9.3-1.7L2 5.6l1.8-.2z"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg></button>
 <button class="ib" id="setBtn" aria-label="表示する項目の設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div>
@@ -169,6 +169,7 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 .bg0{background:var(--ok)}.bg1{background:var(--warn)}.bg2{background:var(--bad)}
 .c0{color:var(--ok)}.c1{color:var(--warn)}.c2{color:var(--bad)}
 </style>
+<div class="pcl">
 <section class="card" id="sec-summary">
 <h2><span id="sumTitle">-</span><small id="sumSub"></small><button class="eb" data-blk="summary" aria-label="このカードの表示を変える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></h2>
 <div class="verdict" id="verdict"></div>
@@ -262,6 +263,8 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 <div id="fishBody"><p class="mut">読み込み中…</p></div>
 </section>
 
+</div>
+<div class="pcr">
 <section class="card" id="sec-hourly">
 <h2>1時間ごと<small id="hrDate"></small><button class="eb" data-blk="hourly" aria-label="このカードの表示を変える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></h2>
 <div class="tw" id="tw"><p class="mut">読み込み中…</p></div>
@@ -349,6 +352,7 @@ html{scroll-padding-top:150px}
 <h2>ほかの情報</h2>
 <div class="links" id="moreBtns"></div>
 </section>
+</div>
 <p class="credit">出典：<a href="https://www.jma.go.jp/">気象庁</a>／<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院</a>／<a href="https://open-meteo.com/">Open-Meteo.com</a>（CC BY 4.0）／沢の集水域は国土地理院の標高から計算／深さごとの水温：<a href="https://www.hycom.org/">HYCOM</a>／川の流れる量：<a href="https://www.globalfloods.eu/">GloFAS（Copernicus）</a></p>
 </main>
 
@@ -425,6 +429,22 @@ html{scroll-padding-top:150px}
 .rmsg.ok{background:rgba(53,201,138,.15);color:#7ee2b4}.rmsg.ng{background:rgba(255,95,87,.15);color:#ff9a94}.rmsg.wt{background:var(--card2);color:var(--sub)}
 .pend{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(240,180,41,.15);color:#ffd36b;font-size:14px}
 .pend button{margin-left:auto;min-height:36px;border-radius:10px;border:1px solid #ffd36b;background:none;color:#ffd36b;padding:0 12px;cursor:pointer}
+.pcOnly{display:none}
+/* ===== PCの画面（横900px以上）。スマホは今までどおり縦一列 ===== */
+@media (min-width:900px){
+.pcOnly{display:inline}
+#recBtn{width:auto;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--sea);border-color:var(--sea);color:#04202b;font-weight:700;font-size:15px}
+main{max-width:1560px;display:grid;grid-template-columns:minmax(380px,460px) minmax(0,1fr);gap:0 14px;align-items:start}
+.pcl,.pcr{min-width:0}.credit{grid-column:1/-1}
+#recSheet{align-items:center}
+#recSheet .sh{max-width:min(1500px,96vw);max-height:95vh;border-radius:20px}
+.rgrid{display:grid;grid-template-columns:430px minmax(0,1fr);grid-template-rows:repeat(12,auto) 1fr;column-gap:14px;align-items:start}
+.rgrid>*{grid-column:1}
+.rgrid>.rpinb{grid-column:2;grid-row:1/14;position:sticky;top:0}
+.rpinb #recMap{height:calc(95vh - 330px);min-height:380px}
+.rdrop{display:block;margin:10px 0 0;padding:12px;border:1px dashed var(--line);border-radius:12px;text-align:center;color:var(--sub);font-size:14px}
+#recSheet.drop .sh{outline:3px dashed var(--sea);outline-offset:-6px}
+}
 </style>
 <div class="sheet" id="pickSheet" hidden>
 <div class="sh pk" role="dialog" aria-label="地図から選ぶ">
@@ -488,7 +508,7 @@ html{scroll-padding-top:150px}
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/28 18:05';
+const APP_VER = '12/28 18:16';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -2993,15 +3013,19 @@ function fishHtml(f) {
 function drawRec() {
   const c = recCfg(), pend = pending(), old = (Date.now() - day0(rec.date)) / 864e5 > 7;
   const opts = AREAS.map(a => `<optgroup label="${a}">${SPOTS.filter(x => x.area === a).map(x => `<option value="${x.id}"${x.id === rec.spotId ? ' selected' : ''}>${x.name}</option>`).join('')}</optgroup>`).join('');
-  recBody.innerHTML = `
+  recBody.innerHTML = `<div class="rgrid">
   ${pend.length ? `<div class="pend">送れていない記録 ${pend.length}件<button type="button" id="recRetry">もう一度送る</button></div>` : ''}
   <div class="blk">
     <div class="r2"><div>${fld('日付', `<input type="date" id="rDate" value="${rec.date}" max="${ymd(Date.now())}">`)}</div><div>${fld('釣り場', `<select id="rSpot">${opts}</select>`)}</div></div>
     ${old ? '<p class="mut" style="font-size:12px;margin:6px 0 0">7日より前は実際の潮位なし</p>' : ''}
     ${fld('釣り方', `<div class="seg" id="rMethod">${METHODS.map(m => `<button type="button" data-v="${m}" class="${m === rec.method ? 'on' : ''}">${m}</button>`).join('')}</div>`)}
     <div class="r2"><div>${fld('始めた時刻', `<input type="time" id="rStart" value="${rec.start}">`)}</div><div>${fld('やめた時刻', `<input type="time" id="rEnd" value="${rec.end}">`)}</div></div>
+  </div>
+  <div class="blk rpinb">
     ${fld('釣った場所（写真を押す）', `<div class="seg" id="rPin"><button type="button" data-p="1">① 立った所</button><button type="button" data-p="2">② 投げた先</button></div><div id="rMapSlot"></div><p id="rPinTxt"></p>`)}
     ${fld('飛距離（m・だいたい）', `<input type="number" inputmode="numeric" min="0" step="5" id="rDist" value="${esc(rec.dist)}" placeholder="②を押すと自動で入る">`)}
+  </div>
+  <div class="blk">
     <div id="rExtra">${extraHtml()}</div>
     ${fld('風の巻き', `<div class="seg" data-maki="1">${['なし','少し','ひどい'].map(o => `<button type="button" data-v="${o}" class="${o === rec.maki ? 'on' : ''}">${o}</button>`).join('')}</div>`)}
     ${fld('測った水温（℃・測ったときだけ）', `<input type="number" inputmode="decimal" step="0.1" id="rWt" value="${esc(rec.wt ?? '')}" placeholder="例 12.5">`)}
@@ -3011,6 +3035,7 @@ function drawRec() {
     <div class="bh"><b>釣れた魚<small>${rec.fish.length ? rec.fish.reduce((a, f) => a + (+f.n || 1), 0) + '匹' : '0匹でも保存できます'}</small></b></div>
     <div id="rFish">${rec.fish.map(fishHtml).join('')}</div>
     <div class="addb"><label>写真から足す<input type="file" id="rPhoto" accept="image/*" multiple></label><button type="button" id="rAddFish">写真なしで足す</button></div>
+    <p class="pcOnly rdrop">写真のファイルを、この画面に落としても足せます</p>
   </div>
   <datalist id="fishList">${FISH.map(f => `<option value="${f}">`).join('')}</datalist>
   <datalist id="baitList">${['アオイソメ','イシゴカイ','オキアミ','サンマの切り身','イカの切り身','ホタテ','練りエサ'].map(f => `<option value="${f}">`).join('')}</datalist>
@@ -3020,7 +3045,7 @@ function drawRec() {
     ${fld('ウェブアプリのアドレス', `<input type="url" id="rUrl" value="${esc(c.url || '')}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">`)}
     ${fld('合言葉', `<input type="password" id="rToken" value="${esc(c.token || '')}" autocomplete="off">`)}
     <div class="shb" style="margin-top:10px"><button type="button" id="rCfgSave">この端末に保存</button></div>
-  </details>`;
+  </details></div>`;
   mountRecMap();
 }
 // --- 釣った場所：港の航空写真に ①立った所 ②投げた先 の2本のピン（12/28）---
@@ -3126,8 +3151,14 @@ function saveRecCfg() {
   try { localStorage.setItem('rec_cfg', JSON.stringify({ url, token })); } catch (e) {}
   recMsg = ['ok', '送り先をこの端末に保存しました']; drawRec();
 }
+// PC：写真のファイルを画面に落として足す
+recSheet.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); recSheet.classList.add('drop'); } });
+recSheet.addEventListener('dragleave', e => { if (!recSheet.contains(e.relatedTarget)) recSheet.classList.remove('drop'); });
+recSheet.addEventListener('drop', e => { e.preventDefault(); recSheet.classList.remove('drop'); addPhotos([...e.dataTransfer.files].filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|hei[cf])$/i.test(f.name))); });
 async function addPhotos(files) {
-  if (!files.length) return;
+  const heic = files.filter(f => /\.hei[cf]$/i.test(f.name) || /hei[cf]/.test(f.type)); files = files.filter(f => !heic.includes(f));
+  const heicMsg = heic.length ? `HEICの写真${heic.length}枚は読めないので、JPEGにしてから入れてください。` : '';
+  if (!files.length) { if (heicMsg) { recMsg = ['ng', heicMsg]; drawRec(); } return; }
   const firstEmpty = !rec.fish.length;
   let moved = '';
   for (const f of files) {
@@ -3141,7 +3172,8 @@ async function addPhotos(files) {
     }
   }
   rec.fish.sort((a, b) => ((a.d || rec.date) + (a.time || '99')).localeCompare((b.d || rec.date) + (b.time || '99')));
-  recMsg = moved ? ['wt', `写真の場所から「${moved}」を選び、①のピンを立てました。ずれていたら動かしてください`] : null;
+  const mv = moved ? ['wt', `写真の場所から「${moved}」を選び、①のピンを立てました。ずれていたら動かしてください`] : null;
+  recMsg = heicMsg ? ['ng', heicMsg + (mv ? mv[1] : '')] : mv;
   drawRec();
 }
 
