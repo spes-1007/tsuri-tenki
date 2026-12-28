@@ -81,7 +81,10 @@ a{color:var(--sea)}
 .pkdot{width:18px;height:18px;border-radius:50%;background:#3fb8d9;border:3px solid #fff;box-shadow:0 0 0 2px #081219,0 2px 6px rgba(0,0,0,.6);box-sizing:border-box}
 .pkdot.mv{background:#ffe08a}
 .umk{display:grid;place-items:center;min-width:22px;height:22px;padding:0 3px;border-radius:6px;border:2px solid #081219;font:700 12px/1 system-ui,sans-serif;color:#081219;box-shadow:0 1px 4px rgba(0,0,0,.6);box-sizing:border-box;white-space:nowrap}
-#recMap{height:320px;border-radius:12px;overflow:hidden;margin-top:8px;background:var(--card2);z-index:0}#recMap .leaflet-control-attribution{font-size:9px;background:rgba(8,18,25,.75);color:var(--sub)}
+#recMap{position:relative;height:320px;border-radius:12px;overflow:hidden;margin-top:8px;background:var(--card2);z-index:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#recMap.edit{touch-action:none}
+#recMap canvas,#recMap svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#recMap .rlay>*,#recMap .rpin{position:absolute;transform:translate(-50%,-50%)}#recMap .rlay .rgl{pointer-events:none}#recMap .rpin[hidden]{display:none}#recMap .rpin{touch-action:none;cursor:grab}#recMap.edit .rpin{pointer-events:none}
+#recMap .rnorth{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;background:rgba(8,18,25,.8);display:grid;place-items:center;pointer-events:none}#recMap .rnorth i{font:800 14px/1 system-ui,sans-serif;color:#fff;margin-top:8px}#recMap .rnorth:before{content:"";position:absolute;top:4px;left:50%;margin-left:-5px;border:5px solid transparent;border-top:0;border-bottom:8px solid #ff7a59}
+#recMap .rmng{position:absolute;inset:0;margin:0;padding:12px;color:var(--sub);pointer-events:none}#recMap .ratt{position:absolute;right:0;bottom:0;font-size:9px;padding:1px 5px;background:rgba(8,18,25,.75);color:var(--sub)}#recMap .ratt a{color:inherit}
 #rPinTxt{font-size:15px;margin:8px 0 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}#rPinTxt b{font-size:20px;color:#7ee2b4}#rPinTxt button{margin-left:auto;font:inherit;font-size:14px;min-height:36px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink)}
 #rHani{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 0;font-size:15px}#rHani b{flex:1 0 100%;color:#ffd36b}#rHani button{font:inherit;font-size:14px;min-height:38px;padding:4px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer}#rHani .pri{background:var(--sea);border-color:var(--sea);color:#04202b;font-weight:700}#recMap.edit{outline:3px solid #ffd36b;outline-offset:-3px}#recMap{cursor:crosshair}
 .rpin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:16px;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.7);background:var(--sea);color:#04202b}.rpin.p2{background:#ff7a59;color:#2b0b04}
@@ -509,7 +512,7 @@ main{max-width:1560px;display:grid;grid-template-columns:minmax(380px,460px) min
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/28 19:02';
+const APP_VER = '12/28 19:20';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -3051,7 +3054,7 @@ function drawRec() {
 }
 // --- 釣った場所：港の航空写真に ①立った所 ②投げた先 の2本のピン（12/28）---
 // 場所はスプレッドシートにだけ入る。地図の部品は描き直しで消えないように、箱（recMapEl）を使い回す
-let recMapEl = null, rmap = null, rmLay = null, rmKey = '', rPinNo = 1;
+let recMapEl = null, rmKey = '', rPinNo = 1;
 const seg2 = (a, b) => { const y = (b[0] - a[0]) * 111320, x = (b[1] - a[1]) * 111320 * Math.cos(a[0] * D); return { m: Math.hypot(x, y), b: (Math.atan2(x, y) / D + 360) % 360 }; };
 const goTo = (a, m, b) => [+(a[0] + m * Math.cos(b * D) / 111320).toFixed(6), +(a[1] + m * Math.sin(b * D) / (111320 * Math.cos(a[0] * D))).toFixed(6)];
 // 飛距離の目安の線（25mごと、150mまで。50mごとに太く）。試しに名振西と明神だけ
@@ -3075,94 +3078,188 @@ function drawPins2() {
   const bs = document.querySelectorAll('#rPin button'); bs.forEach(b => b.classList.toggle('on', +b.dataset.p === rPinNo));
   const { p1, p2 } = rec, g = p1 && p2 ? seg2(p1, p2) : null, tx = document.getElementById('rPinTxt');
   if (tx) tx.innerHTML = g ? `<b>約${Math.round(g.m / 5) * 5}m・${dir16(g.b)}へ</b><button type="button" id="rPinDel">ピンを消す</button>` : p1 ? '次は、投げた先を押す（押さなくてもいい）<button type="button" id="rPinDel">ピンを消す</button>' : 'まず、立った所を押す（押さなくても保存できる）';
-  if (!rmap) return;
-  rmLay.clearLayers();
-  if (p1 && ringOK(p1[0], p1[1])) ringLayer(p1, g ? (g.b + 25) % 360 : null).addTo(rmLay);
-  if (g) L.polyline([p1, p2], { color: '#fff', weight: 3, interactive: false }).addTo(rmLay);
-  [[p1, 1], [p2, 2]].forEach(([p, n]) => { if (!p) return;
-    const m = L.marker(p, { draggable: true, icon: L.divIcon({ className: '', html: `<div class="rpin p${n}">${n}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(rmLay);
-    m.on('dragend', () => { const q = m.getLatLng(); setPin(n, q.lat, q.lng); }); });
+  if (!recMapEl || !recMapEl.clientWidth) return;
+  const sv = [], lb = [], a = p1 && toS(p1), b = p2 && toS(p2);
+  if (p1 && ringOK(p1[0], p1[1])) {   // 飛距離の目安の輪
+    const k = V.s / mPerW(), d = g ? (g.b + 25) % 360 : seaDir(p1);
+    for (let m = 25; m <= 150; m += 25) { const big = m % 50 === 0; sv.push(`<circle cx="${a[0]}" cy="${a[1]}" r="${m * k}" fill="none" stroke="#ffe066" stroke-width="${big ? 2.5 : 1.2}" opacity="${big ? 0.95 : 0.7}"${big ? '' : ' stroke-dasharray="4 5"'}/>`); if (big) { const q = toS(goTo(p1, m, d)); lb.push(`<div class="rgl" style="left:${q[0]}px;top:${q[1]}px">${m}m</div>`); } }
+  }
+  if (g) sv.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#fff" stroke-width="3"/>`);
+  [a, b].forEach((q, i) => { const el = recMapEl.querySelector('.rpin.p' + (i + 1)); el.hidden = !q; if (q) { el.style.left = q[0] + 'px'; el.style.top = q[1] + 'px'; } });   // 指で動かしている途中で部品が消えないように、使い回す
+  recMapEl.querySelector('svg').innerHTML = sv.join(''); recMapEl.querySelector('.rlay').innerHTML = lb.join('');
 }
 function setPin(n, lat, lon) {
   rec['p' + n] = [+lat.toFixed(6), +lon.toFixed(6)];
   if (rec.p1 && rec.p2) { rec.dist = String(Math.round(seg2(rec.p1, rec.p2).m / 5) * 5); const el = document.getElementById('rDist'); if (el) el.value = rec.dist; }
   drawPins2();
 }
-// --- 写真に出す範囲：浜ごとに決めて固定（12/28）。最初の範囲は scripts/hani.py が作った data/hani.json、端末で直した分は localStorage 'hani' ---
-let HANI = null, haniEdit = false, zoomCtl = null;
-const haniMine = () => { try { return JSON.parse(localStorage.getItem('hani') || '{}'); } catch (e) { return {}; } };
+// --- 写真に出す範囲と向き：浜ごとに決めて固定（12/28）。最初の範囲は scripts/hani.py が作った data/hani.json、端末で直した分は localStorage 'hani'（範囲）と 'haniA'（向き・度） ---
+let HANI = null, haniEdit = false;
+const lsObj = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
+const lsPut = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const recSpot = () => SPOTS.find(x => x.id === rec.spotId) || spot;
-const haniOf = s => haniMine()[s.id] || (HANI && HANI[s.id]) || (([a, b]) => [a[0], b[1], b[0], a[1]])([goTo(goTo([s.lat, s.lon], 200, 180), 240, 90), goTo(goTo([s.lat, s.lon], 200, 0), 240, 270)]);
+const haniOf = s => lsObj('hani')[s.id] || (HANI && HANI[s.id]) || (([a, b]) => [a[0], b[1], b[0], a[1]])([goTo(goTo([s.lat, s.lon], 200, 180), 240, 90), goTo(goTo([s.lat, s.lon], 200, 0), 240, 270)]);
+const degOf = s => +lsObj('haniA')[s.id] || 0;
+// くっきりした航空写真（12/28）：縮尺18の写真をつなげてから、①海のぎらつきを弱め ②2倍に描き直し ③輪郭を細くする
+// 写真にない物は足さない。ぎらつきは消さずに弱めるだけ（小さい浮き玉と見分けがつかないため）。d=画像の点（n×n）、up=1か2
+function photoHQ(d, n, up) {
+  const N = n * n, lim = x => x < 0 ? 0 : x > 1 ? 1 : x, Y = new Float32Array(N), sea = new Float32Array(N);
+  for (let i = 0, j = 0; i < N; i++, j += 4) Y[i] = 0.3 * d[j] + 0.59 * d[j + 1] + 0.11 * d[j + 2];
+  // 海らしさ：まわり9×9の平均の色が、青みが赤より強くて暗い（2の倍数の点だけ計算）
+  const R = 4, IR = new Float64Array((n + 1) * (n + 1)), IB = new Float64Array((n + 1) * (n + 1)), IY = new Float64Array((n + 1) * (n + 1)), W = n + 1;
+  for (let y = 0; y < n; y++) { let r = 0, b = 0, l = 0; for (let x = 0; x < n; x++) { const i = y * n + x; r += d[i * 4]; b += d[i * 4 + 2]; l += Y[i]; const k = (y + 1) * W + x + 1; IR[k] = IR[k - W] + r; IB[k] = IB[k - W] + b; IY[k] = IY[k - W] + l; } }
+  const mean = new Float32Array(N);
+  for (let y = 0; y < n; y++) { const a = Math.max(0, y - R), b = Math.min(n, y + R + 1); for (let x = 0; x < n; x++) {
+    const p = Math.max(0, x - R), q = Math.min(n, x + R + 1), c = (b - a) * (q - p), f = I => (I[b * W + q] - I[a * W + q] - I[b * W + p] + I[a * W + p]) / c, r = f(IR);
+    mean[y * n + x] = f(IY); sea[y * n + x] = lim((f(IB) / (r + 1) - 1.08) / 0.25) * lim((130 - r) / 40);
+  } }
+  // ①海の中の、小さい明るい点のかたまり（14点まで）を、まわりの明るさへ寄せる
+  const seen = new Uint8Array(N), st = [];
+  const hot = i => sea[i] > 0 && Y[i] > mean[i] + 7;
+  for (let i = 0; i < N; i++) { if (seen[i] || !hot(i)) continue; const g = [i]; let ok = true; seen[i] = 1; st.push(i);
+    while (st.length) { const k = st.pop(), x = k % n; for (const j of [x ? k - 1 : -1, x < n - 1 ? k + 1 : -1, k - n, k + n]) if (j >= 0 && j < N && !seen[j] && hot(j)) { seen[j] = 1; st.push(j); g.push(j); } }
+    for (const k of g) if (sea[k] < 0.5 || Y[k] > 200) ok = false;   // 船や岸の一部には触らない
+    if (ok && g.length <= 14) for (const k of g) { const t = 0.75 * (mean[k] - Y[k]); for (let c = 0; c < 3; c++) d[k * 4 + c] = Math.max(0, d[k * 4 + c] + t); }
+  }
+  // ②2倍に描き直す（ランチョス3。縦横べつべつに）
+  const m = n * up, M = m * m, o = new Uint8ClampedArray(M * 4), P = [new Float32Array(M), new Float32Array(M), new Float32Array(M)];
+  if (up === 1) for (let i = 0; i < M; i++) for (let c = 0; c < 3; c++) P[c][i] = d[i * 4 + c];
+  else {
+    const sinc = x => x ? Math.sin(Math.PI * x) / (Math.PI * x) : 1, ker = [-0.25, 0.25].map(f => { const w = [-2, -1, 0, 1, 2].map(k => { const x = k - f; return sinc(x) * sinc(x / 3); }), s = w.reduce((a, b) => a + b); return w.map(v => v / s); });
+    const cl = x => x < 0 ? 0 : x >= n ? n - 1 : x;
+    for (let c = 0; c < 3; c++) { const T = new Float32Array(m * n), Q = P[c];
+      for (let x = 0; x < m; x++) { const k = ker[x & 1], s = x >> 1, a = cl(s - 2), b = cl(s - 1), e = cl(s + 1), f = cl(s + 2); for (let y = 0; y < n; y++) { const z = y * n; T[y * m + x] = k[0] * d[(z + a) * 4 + c] + k[1] * d[(z + b) * 4 + c] + k[2] * d[(z + s) * 4 + c] + k[3] * d[(z + e) * 4 + c] + k[4] * d[(z + f) * 4 + c]; } }
+      for (let y = 0; y < m; y++) { const k = ker[y & 1], s = y >> 1, a = cl(s - 2) * m, b = cl(s - 1) * m, g = s * m, e = cl(s + 1) * m, f = cl(s + 2) * m; for (let x = 0; x < m; x++) Q[y * m + x] = k[0] * T[a + x] + k[1] * T[b + x] + k[2] * T[g + x] + k[3] * T[e + x] + k[4] * T[f + x]; }
+    }
+  }
+  // ③輪郭を細くする（明るさだけ）：ぼけた坂を、明るい側と暗い側へ寄せる。まわりの明るさの幅からは、はみ出させない
+  let A = new Float32Array(M), S = new Float32Array(M); for (let i = 0; i < M; i++) A[i] = 0.3 * P[0][i] + 0.59 * P[1][i] + 0.11 * P[2][i];
+  const Y0 = A.slice();
+  for (let it = 0; it < up; it++) {
+    S.set(A); for (let y = 1; y < m - 1; y++) for (let x = 1; x < m - 1; x++) { const i = y * m + x; S[i] = (4 * A[i] + 2 * (A[i - 1] + A[i + 1] + A[i - m] + A[i + m]) + A[i - m - 1] + A[i - m + 1] + A[i + m - 1] + A[i + m + 1]) / 16; }
+    const B = A.slice();
+    for (let y = 1; y < m - 1; y++) for (let x = 1; x < m - 1; x++) { const i = y * m + x;
+      const gx = (S[i + 1] - S[i - 1]) / 2, gy = (S[i + m] - S[i - m]) / 2, g2 = gx * gx + gy * gy; if (g2 < 9) continue; const land = 1 - sea[(y / up | 0) * n + (x / up | 0)];   // 弱いむら（草・水面）は触らない。絵の具のようになるため
+      const xx = S[i + 1] + S[i - 1] - 2 * S[i], yy = S[i + m] + S[i - m] - 2 * S[i], xy = (S[i + m + 1] - S[i + m - 1] - S[i - m + 1] + S[i - m - 1]) / 4, nn = (gx * gx * xx + 2 * gx * gy * xy + gy * gy * yy) / g2;
+      const a = A[i], l = A[i - 1], r = A[i + 1], u = A[i - m], w = A[i + m]; let v = a - Math.max(-1, Math.min(1, nn / 2)) * Math.sqrt(g2) * 0.4 * Math.min(1, (g2 - 9) / 40) * land;
+      const lo = Math.min(a, l, r, u, w), hi = Math.max(a, l, r, u, w); B[i] = v < lo ? lo : v > hi ? hi : v;
+    }
+    A = B;
+  }
+  const rr = up; // 仕上げの輪郭立て
+  for (let y = 0; y < m; y++) for (let x = 0; x < m; x++) { const i = y * m + x, j = i * 4, w = sea[(y / up | 0) * n + (x / up | 0)];
+    let av = A[i]; if (x >= rr && y >= rr && x < m - rr && y < m - rr) av = (A[i - rr] + A[i + rr] + A[i - rr * m] + A[i + rr * m]) / 6 + (A[i - rr * m - rr] + A[i - rr * m + rr] + A[i + rr * m - rr] + A[i + rr * m + rr]) / 12;
+    const dv = A[i] - Y0[i] + (1.1 - 0.95 * w) * (A[i] - av), q = 1 - 0.2 * w;
+    for (let c = 0; c < 3; c++) o[j + c] = ((P[c][i] + dv - 118) * 1.12 + 120) * q; o[j + 3] = 255;
+  }
+  return new ImageData(o, m, m);
+}
+// 写真の見え方 V：x・y=まんなか（縮尺18の世界の点）、s=1点を画面の何pxで出すか、a=右回りに回した角度（ラジアン）
+const WPX = 256 * 2 ** 18, V = { x: 0, y: 0, s: 1, a: 0 };
+const toW = (lat, lon) => [(lon + 180) / 360 * WPX, (1 - Math.asinh(Math.tan(lat * D)) / Math.PI) / 2 * WPX];
+const toLL = (x, y) => [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / WPX))) / D, x / WPX * 360 - 180];
+const mPerW = () => 40075016.686 * Math.cos(toLL(V.x, V.y)[0] * D) / WPX;
+const toS = p => { const [X, Y] = toW(p[0], p[1]), x = X - V.x, y = Y - V.y, c = Math.cos(V.a), n = Math.sin(V.a); return [recMapEl.clientWidth / 2 + V.s * (x * c - y * n), recMapEl.clientHeight / 2 + V.s * (x * n + y * c)]; };
+const unS = (sx, sy) => { const x = (sx - recMapEl.clientWidth / 2) / V.s, y = (sy - recMapEl.clientHeight / 2) / V.s, c = Math.cos(V.a), n = Math.sin(V.a); return [V.x + x * c + y * n, V.y - x * n + y * c]; };
+let phBase = null, phSeq = 0, phTimer = 0, phErr = false;   // phBase={cv,x,y,w}：つなげた写真。x・y=左上、w=一辺（世界の点）
+const tileImg = (z, x, y) => new Promise(r => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => r(im); im.onerror = () => r(null); im.src = `https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${z}/${x}/${y}.jpg`; });
+async function loadPhoto() {   // 画面がすっぽり入る四角の写真を用意する。向きを変えても足りるように、対角線の長さで取る
+  const my = ++phSeq, need = Math.hypot(recMapEl.clientWidth, recMapEl.clientHeight) / V.s * 1.12; if (!(need > 0)) return;
+  let z = 18; while (z > 9 && need / 2 ** (18 - z) > 2300) z--;
+  const q = 2 ** (18 - z), n = Math.ceil(need / q), x0 = Math.round(V.x / q - n / 2), y0 = Math.round(V.y / q - n / 2), cv = document.createElement('canvas'); cv.width = cv.height = n;
+  const g = cv.getContext('2d', { willReadFrequently: true }), job = []; let ok = 0;
+  for (let ty = Math.floor(y0 / 256); ty * 256 < y0 + n; ty++) for (let tx = Math.floor(x0 / 256); tx * 256 < x0 + n; tx++) job.push(tileImg(z, tx, ty).then(im => { if (im) { ok++; g.drawImage(im, tx * 256 - x0, ty * 256 - y0); } }));
+  await Promise.all(job); if (my !== phSeq) return;
+  phErr = !ok; const put = c => { phBase = { cv: c, x: x0 * q, y: y0 * q, w: n * q }; drawPhoto(); };
+  put(cv); if (!ok || z < 18) return;   // まず元の写真をすぐ出して、そのあとくっきりさせる
+  await new Promise(r => setTimeout(r, 30)); if (my !== phSeq) return;
+  try {
+    const up = V.s * Math.min(3, devicePixelRatio || 1) > 1.1 && n <= 1400 ? 2 : 1, im = photoHQ(g.getImageData(0, 0, n, n).data, n, up), c2 = document.createElement('canvas'); c2.width = c2.height = n * up;
+    c2.getContext('2d').putImageData(im, 0, 0); put(c2);
+  } catch (e) {}   // 加工できないときは元の写真のまま
+}
+function drawPhoto() {
+  const cv = recMapEl.querySelector('canvas'); if (!cv) return; const w = recMapEl.clientWidth, h = recMapEl.clientHeight, r = Math.min(3, devicePixelRatio || 1);
+  if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
+  const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+  if (phBase) { const b = phBase; g.setTransform(r, 0, 0, r, w * r / 2, h * r / 2); g.rotate(V.a); g.scale(V.s, V.s); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(b.cv, b.x - V.x, b.y - V.y, b.w, b.w); }
+  recMapEl.querySelector('.rmng').hidden = !phErr;
+  recMapEl.querySelector('.rnorth').style.transform = `rotate(${V.a}rad)`;
+}
+function drawView() {   // 写真・ピンを描き直し、写真が足りなければ取りに行く
+  drawPhoto(); drawPins2();
+  const b = phBase, r = Math.hypot(recMapEl.clientWidth, recMapEl.clientHeight) / V.s / 2;
+  const enough = b && V.x - r >= b.x - 2 && V.y - r >= b.y - 2 && V.x + r <= b.x + b.w + 2 && V.y + r <= b.y + b.w + 2 && b.w < r * 5;
+  if (!enough) { clearTimeout(phTimer); phTimer = setTimeout(loadPhoto, b ? 180 : 0); }
+}
 function fitHani() {
-  if (!rmap || !rec) return; const h = haniOf(recSpot()), b = L.latLngBounds([h[0], h[1]], [h[2], h[3]]);
-  if (rec.p1 && !b.contains(rec.p1) && rmap.distance(b.getCenter(), rec.p1) < 1500) b.extend(goTo(rec.p1, 60, 45)).extend(goTo(rec.p1, 60, 225));   // 写真の場所が外なら、そこも入れる
-  rmap.setMinZoom(0); rmap.fitBounds(b, { animate: false, padding: [0, 0] });
+  if (!recMapEl || !rec || !recMapEl.clientWidth) return; const h = haniOf(recSpot()), W = recMapEl.clientWidth, H = recMapEl.clientHeight;
+  let [x0, y1] = toW(h[0], h[1]), [x1, y0] = toW(h[2], h[3]);
+  V.a = degOf(recSpot()) * D;
+  V.x = (x0 + x1) / 2; V.y = (y0 + y1) / 2; V.s = Math.min(W / (x1 - x0), H / (y1 - y0));
+  if (rec.p1 && kmOf({ lat: (h[0] + h[2]) / 2, lon: (h[1] + h[3]) / 2 }, { lat: rec.p1[0], lon: rec.p1[1] }) < 1.5) {   // 写真の場所が外なら、そこも入れる
+    const p = toS(rec.p1);
+    if (p[0] < 0 || p[1] < 0 || p[0] > W || p[1] > H) { const m = 60 / mPerW() * V.s, l = Math.min(0, p[0] - m), r = Math.max(W, p[0] + m), t = Math.min(0, p[1] - m), b = Math.max(H, p[1] + m); [V.x, V.y] = unS((l + r) / 2, (t + b) / 2); V.s *= Math.min(W / (r - l), H / (b - t)); }
+  }
+  drawView();
 }
-function lockHani() {   // ふだんは動かない・寄らない。「範囲を直す」の間だけ動かせる
-  if (!rmap) return;
-  for (const k of ['dragging', 'touchZoom', 'doubleClickZoom', 'scrollWheelZoom', 'boxZoom', 'keyboard']) if (rmap[k]) rmap[k][haniEdit ? 'enable' : 'disable']();
-  if (haniEdit && !zoomCtl) zoomCtl = L.control.zoom().addTo(rmap); else if (!haniEdit && zoomCtl) { zoomCtl.remove(); zoomCtl = null; }
-  recMapEl.classList.toggle('edit', haniEdit);
-  const el = document.getElementById('rHani'); if (!el) return; const mine = !!haniMine()[recSpot().id];
-  el.innerHTML = haniEdit ? '<b>写真を動かして、ちょうどいい所で決める</b><button type="button" class="pri" data-hani="ok">この範囲で決める</button><button type="button" data-hani="no">やめる</button>'
-    : `<button type="button" data-hani="edit">範囲を直す</button>${mine ? '<button type="button" data-hani="reset">最初の範囲に戻す</button>' : ''}`;
+function lockHani() {   // ふだんは動かない・寄らない（向きだけ変えられる）。「範囲を直す」の間だけ動かせる
+  if (!recMapEl) return; recMapEl.classList.toggle('edit', haniEdit);
+  const el = document.getElementById('rHani'); if (!el) return; const id = recSpot().id, mine = !!lsObj('hani')[id] || !!lsObj('haniA')[id];
+  el.innerHTML = haniEdit ? '<b>写真を動かして、ちょうどいい所で決める</b><button type="button" data-hani="in">寄る</button><button type="button" data-hani="out">引く</button><button type="button" data-hani="l">↺ 左へ</button><button type="button" data-hani="r">↻ 右へ</button><button type="button" class="pri" data-hani="ok">これで決める</button><button type="button" data-hani="no">やめる</button>'
+    : `<button type="button" data-hani="l">↺ 左へ回す</button><button type="button" data-hani="r">↻ 右へ回す</button><button type="button" data-hani="edit">範囲を直す</button>${mine ? '<button type="button" data-hani="reset">最初に戻す</button>' : ''}`;
 }
+const putDeg = id => { const m = lsObj('haniA'), d = Math.round(((V.a / D + 540) % 360 + 360) % 360 - 180); if (d) m[id] = d; else delete m[id]; lsPut('haniA', m); };
+function zoomAt(k, sx, sy) { const p = unS(sx, sy); V.s = Math.min(12, Math.max(0.02, V.s * k)); const q = unS(sx, sy); V.x += p[0] - q[0]; V.y += p[1] - q[1]; }
 function haniBtn(k) {
-  const id = recSpot().id, m = haniMine();
+  const id = recSpot().id, W = recMapEl.clientWidth, H = recMapEl.clientHeight;
+  if (k === 'l' || k === 'r') { V.a = (Math.round(V.a / D / 15) + (k === 'r' ? 1 : -1)) * 15 * D; if (!haniEdit) putDeg(id); drawView(); lockHani(); return; }
+  if (k === 'in' || k === 'out') { zoomAt(k === 'in' ? 1.25 : 0.8, W / 2, H / 2); drawView(); return; }
   if (k === 'edit') haniEdit = true;
   else {
-    if (k === 'ok') { const b = rmap.getBounds(); m[id] = [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map(x => +x.toFixed(5)); }
-    if (k === 'reset') delete m[id];
-    if (k !== 'no') try { localStorage.setItem('hani', JSON.stringify(m)); } catch (e) {}
+    const m = lsObj('hani');
+    if (k === 'ok') { const w = W / V.s / 2, h = H / V.s / 2, a = toLL(V.x - w, V.y + h), b = toLL(V.x + w, V.y - h); m[id] = [a[0], a[1], b[0], b[1]].map(x => +x.toFixed(6)); lsPut('hani', m); putDeg(id); }
+    if (k === 'reset') { delete m[id]; lsPut('hani', m); const n = lsObj('haniA'); delete n[id]; lsPut('haniA', n); }
     haniEdit = false; fitHani();
   }
   lockHani();
 }
-// くっきりした航空写真（12/28）：国土地理院のいちばん細かい写真（縮尺18、1点が約50cm）の輪郭を立てて、海を少し暗くして出す
-// 海の所は輪郭を弱めにかける（波のぎらつきが目立つため）。加工できないときは元の写真のまま
-function sharpTile(cv, im) {
-  const n = 256, g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, n, n);
-  let src; try { src = g.getImageData(0, 0, n, n); } catch (e) { return; }
-  const s = src.data, out = g.createImageData(n, n), o = out.data, lim = x => Math.min(1, Math.max(0, x));
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const i = (y * n + x) * 4, u = y ? -n * 4 : 0, d = y < n - 1 ? n * 4 : 0, l = x ? -4 : 0, r = x < n - 1 ? 4 : 0;
-    const R = (s[i] + s[i + l] + s[i + r] + s[i + u] + s[i + d]) / 5, B = (s[i + 2] + s[i + l + 2] + s[i + r + 2] + s[i + u + 2] + s[i + d + 2]) / 5;
-    const w = lim((B / (R + 1) - 1.08) / 0.3) * lim((150 - R) / 50), k = 2 - 1.7 * w, m = 1 - 0.22 * w;   // w=海らしさ（青みが赤より強くて暗い）
-    for (let c = 0; c < 3; c++) {
-      const j = i + c, v = s[j], av = (s[j + u] + s[j + d] + s[j + l] + s[j + r]) / 6 + (s[j + u + l] + s[j + u + r] + s[j + d + l] + s[j + d + r]) / 12;
-      o[j] = ((v + k * (v - av) - 118) * 1.16 + 122) * m;
+function buildRecMap() {
+  recMapEl = document.createElement('div'); recMapEl.id = 'recMap';
+  recMapEl.innerHTML = '<canvas></canvas><svg></svg><div class="rlay"></div><div class="rpin p1" data-n="1" hidden>1</div><div class="rpin p2" data-n="2" hidden>2</div><div class="rnorth"><i>北</i></div><p class="rmng" hidden>写真を読み込めませんでした。場所なしでも保存できます。</p><div class="ratt"><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>の写真を加工</div>';
+  const at = e => { const r = recMapEl.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, ps = new Map(); let dn = null, pin = 0, pinT = 0;
+  recMapEl.addEventListener('pointerdown', e => {
+    if (e.target.closest('a')) return; const q = at(e), t = e.target.closest('.rpin'); dn = q;
+    if (t && !haniEdit) { pin = +t.dataset.n; recMapEl.setPointerCapture(e.pointerId); return; }
+    if (haniEdit) { ps.set(e.pointerId, q); recMapEl.setPointerCapture(e.pointerId); }
+  });
+  recMapEl.addEventListener('pointermove', e => {
+    const q = at(e);
+    if (pin) { const p = toLL(...unS(q[0], q[1])); if (Math.hypot(q[0] - dn[0], q[1] - dn[1]) > 3) setPin(pin, p[0], p[1]); return; }
+    if (!ps.has(e.pointerId)) return; const old = [...ps.values()], one = ps.get(e.pointerId);
+    if (ps.size === 1) { const a = unS(...one), b = unS(...q); V.x += a[0] - b[0]; V.y += a[1] - b[1]; ps.set(e.pointerId, q); }
+    else if (ps.size === 2) {   // 二本指：動かす・寄る・ひねって回す
+      ps.set(e.pointerId, q); const nw = [...ps.values()], v0 = [old[1][0] - old[0][0], old[1][1] - old[0][1]], v1 = [nw[1][0] - nw[0][0], nw[1][1] - nw[0][1]], m0 = [(old[0][0] + old[1][0]) / 2, (old[0][1] + old[1][1]) / 2], m1 = [(nw[0][0] + nw[1][0]) / 2, (nw[0][1] + nw[1][1]) / 2], w = unS(...m0);
+      V.s = Math.min(12, Math.max(0.02, V.s * Math.hypot(...v1) / Math.max(1, Math.hypot(...v0)))); V.a += Math.atan2(v0[0] * v1[1] - v0[1] * v1[0], v0[0] * v1[0] + v0[1] * v1[1]);
+      const u = unS(...m1); V.x += w[0] - u[0]; V.y += w[1] - u[1];
     }
-    o[i + 3] = 255;
-  }
-  g.putImageData(out, 0, 0);
-}
-function sharpPhoto() {
-  const Lay = L.TileLayer.extend({ createTile(co, done) {
-    const cv = document.createElement('canvas'), im = new Image(); cv.width = cv.height = 256; im.crossOrigin = 'anonymous';
-    im.onload = () => { sharpTile(cv, im); done(null, cv); }; im.onerror = e => done(e, cv); im.src = this.getTileUrl(co); return cv;
-  } });
-  // 半分の大きさのマスに一段細かい写真を入れる（画面の縮尺がいくつでも、いつも縮尺18の写真になるように）
-  return new Lay('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg', { tileSize: 128, zoomOffset: 1, minNativeZoom: 17, maxNativeZoom: 17, maxZoom: 19, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">国土地理院</a>の写真を加工' })
-    .on('tileload', e => { const t = e.tile.style; t.width = t.height = (parseFloat(t.width) + 0.8) + 'px'; });   // マスの継ぎ目に線が出ないように少し重ねる
+    drawView();
+  });
+  const up = e => { ps.delete(e.pointerId); if (pin) { pin = 0; pinT = performance.now(); } };
+  recMapEl.addEventListener('pointerup', up); recMapEl.addEventListener('pointercancel', up);
+  recMapEl.addEventListener('click', e => { const q = at(e); if (haniEdit || pin || performance.now() - pinT < 400 || e.target.closest('a,.rpin') || (dn && Math.hypot(q[0] - dn[0], q[1] - dn[1]) > 8)) return; const n = rPinNo, p = toLL(...unS(q[0], q[1])); if (n === 1) rPinNo = 2; setPin(n, p[0], p[1]); });   // 引きずったときはピンを立てない
+  recMapEl.addEventListener('wheel', e => { if (!haniEdit) return; e.preventDefault(); zoomAt(Math.exp(-e.deltaY / 500), ...at(e)); drawView(); }, { passive: false });
+  let sz = ''; new ResizeObserver(() => { const k = recMapEl.clientWidth + 'x' + recMapEl.clientHeight; if (k === sz || !recMapEl.clientWidth) return; sz = k; if (haniEdit) drawView(); else fitHani(); }).observe(recMapEl);   // 画面の大きさが変わったら、同じ範囲が入るように合わせ直す
+  window.ttRecMap = { V, toS, unS, toLL, base: () => phBase };   // 確かめ（自動の画面テスト）用
 }
 async function mountRecMap() {
   const slot = document.getElementById('rMapSlot'); if (!slot) return;
-  if (!recMapEl) { recMapEl = document.createElement('div'); recMapEl.id = 'recMap'; }
-  slot.appendChild(recMapEl); drawPins2();
-  try { await loadLeaflet(); if (!HANI) HANI = await getJSON('data/hani.json?v=' + encodeURIComponent(APP_VER)).catch(() => null); } catch (e) { recMapEl.innerHTML = '<p class="mut" style="padding:12px">写真を読み込めませんでした。場所なしでも保存できます。</p>'; return; }
-  if (!rmap) {
-    recMapEl.innerHTML = '';
-    rmap = L.map(recMapEl, { zoomControl: false, zoomSnap: 0, zoomDelta: 0.5, maxZoom: 19 });
-    sharpPhoto().addTo(rmap);
-    rmLay = L.layerGroup().addTo(rmap); window.ttRecMap = rmap; // 確かめ（自動の画面テスト）用
-    let dn = null; recMapEl.addEventListener('pointerdown', e => { dn = [e.clientX, e.clientY]; }, true);   // 引きずったときはピンを立てない
-    rmap.on('click', e => { const o = e.originalEvent; if (haniEdit || (dn && o && Math.hypot(o.clientX - dn[0], o.clientY - dn[1]) > 8)) return; const n = rPinNo; if (n === 1) rPinNo = 2; setPin(n, e.latlng.lat, e.latlng.lng); });
-    let sz = '';   // 画面の大きさが変わったら、同じ範囲が入るように合わせ直す
-    new ResizeObserver(() => { const k = recMapEl.clientWidth + 'x' + recMapEl.clientHeight; if (k === sz || !recMapEl.clientWidth) return; sz = k; rmap.invalidateSize({ animate: false }); if (!haniEdit) fitHani(); }).observe(recMapEl);
-  }
-  const key = rec.spotId + (rec.photoPin || '');
+  if (!recMapEl) buildRecMap();
+  slot.appendChild(recMapEl);
+  if (!HANI) HANI = await getJSON('data/hani.json?v=' + encodeURIComponent(APP_VER)).catch(() => null);
+  if (!rec) return; const key = rec.spotId + (rec.photoPin || '');
   if (key !== rmKey) { rmKey = key; haniEdit = false; }
-  setTimeout(() => { rmap.invalidateSize({ animate: false }); if (!haniEdit) fitHani(); lockHani(); drawPins2(); }, 60);
+  lockHani(); setTimeout(() => { if (haniEdit) drawView(); else fitHani(); }, 60);
 }
 function openRec() { if (!rec) { rec = newRec(); rPinNo = 1; } recMsg = null; drawRec(); recSheet.hidden = false; recSheet.querySelector('.sh').scrollTop = 0; }
 recBtn.addEventListener('click', openRec);
