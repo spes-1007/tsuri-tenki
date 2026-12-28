@@ -513,7 +513,7 @@ main{max-width:1560px;display:grid;grid-template-columns:minmax(380px,460px) min
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/28 19:50';
+const APP_VER = '12/28 20:00';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -3049,8 +3049,11 @@ function drawRec() {
   <details class="blk memo"${c.url && c.token ? '' : ' open'}><summary>送り先の設定${c.url && c.token ? '（設定ずみ）' : '（まだ）'}</summary>
     ${fld('ウェブアプリのアドレス', `<input type="url" id="rUrl" value="${esc(c.url || '')}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">`)}
     ${fld('合言葉', `<input type="password" id="rToken" value="${esc(c.token || '')}" autocomplete="off">`)}
-    ${fld('新しい写真の鍵（エスリ社。なくてもいい）', `<input type="password" id="rEsri" value="${esc(esriKey())}" autocomplete="off">`)}
     <div class="shb" style="margin-top:10px"><button type="button" id="rCfgSave">この端末に保存</button></div>
+  </details>
+  <details class="blk memo"><summary>新しい写真の鍵${esriKey() ? '（設定ずみ）' : '（まだ）'}</summary>
+    ${fld('エスリ社の鍵', `<input type="password" id="rEsri" value="${esc(esriKey())}" autocomplete="off">`)}
+    <div class="shb" style="margin-top:10px"><button type="button" id="rEsriSave">鍵をこの端末に保存</button></div>
   </details></div>`;
   mountRecMap();
 }
@@ -3227,6 +3230,17 @@ const esriKey = () => { try { return localStorage.getItem('esri_key') || ''; } c
 let esriBad = false;   // 鍵が合わないときは国土地理院に戻す
 const useEsri = () => !!esriKey() && !esriBad;
 const tileImg = (z, x, y) => new Promise(r => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => r(im); im.onerror = () => r(null); im.src = useEsri() ? `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?token=${encodeURIComponent(esriKey())}` : `https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${z}/${x}/${y}.jpg`; });
+// エスリ社の写真は黄色くて暗いので、色合いと明るさだけ直す（12/28）。道や岸の灰色が灰色に見えるように、写真ごとに測って合わせる。形は変えない
+function esriTone(d) {
+  const h = new Uint32Array(256), t = [0, 0, 0]; let n = 0, all = 0;
+  for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const R = d[i], G = d[i + 1], B = d[i + 2], y = 0.3 * R + 0.59 * G + 0.11 * B, mx = Math.max(R, G, B); all++; h[y | 0]++; if (y > 95 && (mx - Math.min(R, G, B)) / (mx + 1) < 0.35) { t[0] += R; t[1] += G; t[2] += B; n++; } }
+  if (!all) return; let k = [0.994, 0.978, 1.134];   // 灰色がほとんどない写真は、明神で測った値
+  if (n > all * 0.01) { const m = (t[0] + t[1] + t[2]) / 3; k = t.map(v => m / v); const y = 0.3 * k[0] + 0.59 * k[1] + 0.11 * k[2]; k = k.map(v => Math.min(1.25, Math.max(0.85, v / y))); }
+  k = k.map(v => (v - 1) * 0.75);
+  let w = 255, c = 0; while (w > 0 && (c += h[w]) < all * 0.003) w--; w = Math.min(1, Math.max(0.7, w / 255 + 0.03));
+  const L = new Uint8ClampedArray(1024); for (let i = 0; i < 1024; i++) L[i] = 255 * Math.min(1, Math.max(0, (i / 765 - 0.02) / (w - 0.02))) ** 0.8;   // 0〜255 を3倍の細かさで持つ
+  for (let i = 0; i < d.length; i += 4) { const q = Math.min(1, (0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]) / 89); for (let j = 0; j < 3; j++) d[i + j] = L[Math.min(1023, d[i + j] * (1 + k[j] * q) * 3 | 0)]; }
+}
 async function loadPhoto() {   // 画面がすっぽり入る四角の写真を用意する。向きを変えても足りるように、対角線の長さで取る
   const my = ++phSeq, need = Math.hypot(recMapEl.clientWidth, recMapEl.clientHeight) / V.s * 1.12; if (!(need > 0)) return;
   let z = 18; while (z > 9 && need / 2 ** (18 - z) > 2300) z--;
@@ -3235,6 +3249,7 @@ async function loadPhoto() {   // 画面がすっぽり入る四角の写真を�
   for (let ty = Math.floor(y0 / 256); ty * 256 < y0 + n; ty++) for (let tx = Math.floor(x0 / 256); tx * 256 < x0 + n; tx++) job.push(tileImg(z, tx, ty).then(im => { if (im) { ok++; g.drawImage(im, tx * 256 - x0, ty * 256 - y0); } }));
   await Promise.all(job); if (my !== phSeq) return;
   if (!ok && useEsri()) { esriBad = true; return loadPhoto(); }
+  if (ok && useEsri()) try { const m = g.getImageData(0, 0, n, n); esriTone(m.data); g.putImageData(m, 0, 0); } catch (e) {}   // 直せないときは元の色のまま
   phErr = !ok; const put = c => { phBase = { cv: c, x: x0 * q, y: y0 * q, w: n * q }; drawPhoto(); };
   put(cv); if (!ok || z < 18 || useEsri()) return;   // まず元の写真をすぐ出して、そのあとくっきりさせる
   await new Promise(r => setTimeout(r, 30)); if (my !== phSeq) return;
@@ -3367,14 +3382,19 @@ recBody.addEventListener('click', e => {
   if (b.dataset.p) { rPinNo = +b.dataset.p; mkDraft = null; drawMkForm(); drawPins2(); return; }
   if (b.id === 'rPinDel') { rec.p1 = rec.p2 = null; rec.dist = ''; rPinNo = 1; const el = document.getElementById('rDist'); if (el) el.value = ''; drawPins2(); return; }
   if (b.id === 'rCfgSave') { saveRecCfg(); return; }
+  if (b.id === 'rEsriSave') { saveEsri(); return; }
   if (b.id === 'recSave') { saveRec(); return; }
   if (b.id === 'recRetry') { retryPending(); return; }
 });
+function saveEsri() {
+  const k = document.getElementById('rEsri').value.replace(/[\s\u200b-\u200f\u2028-\u202f\u2060-\u206f\ufeff]/g, '');
+  try { if (k) localStorage.setItem('esri_key', k); else localStorage.removeItem('esri_key'); if (k) localStorage.setItem('recE', 'photo'); } catch (e) {}
+  esriBad = false; phBase = null; phSeq++; recMsg = null; drawRec(); document.getElementById('rMapSlot').scrollIntoView({ block: 'center' });   // 保存したら、すぐ写真を見せる
+}
 function saveRecCfg() {
   // iPhoneで貼ると見えない文字や空白が混ざることがあるので取り除いてから、アドレスの部分だけ取り出す
   const clean = v => v.replace(/[\s\u200b-\u200f\u2028-\u202f\u2060-\u206f\ufeff]/g, '');
-  const raw = clean(rUrl.value), token = clean(rToken.value), ek = clean(document.getElementById('rEsri').value);
-  if (ek !== esriKey()) { try { ek ? localStorage.setItem('esri_key', ek) : localStorage.removeItem('esri_key'); } catch (e) {} esriBad = false; phBase = null; phSeq++; }
+  const raw = clean(rUrl.value), token = clean(rToken.value);
   // Gmailのリンクは google.com/url?q=… で包まれていて、中身が %3A%2F のように符号化されていることもある
   let dec = raw; try { dec = decodeURIComponent(raw); } catch (e) {}
   const re = /https:\/\/script\.google\.com\/macros\/(?:u\/\d+\/)?s\/[\w-]+\/exec/;
