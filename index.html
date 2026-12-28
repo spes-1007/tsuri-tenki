@@ -83,6 +83,7 @@ a{color:var(--sea)}
 .umk{display:grid;place-items:center;min-width:22px;height:22px;padding:0 3px;border-radius:6px;border:2px solid #081219;font:700 12px/1 system-ui,sans-serif;color:#081219;box-shadow:0 1px 4px rgba(0,0,0,.6);box-sizing:border-box;white-space:nowrap}
 #recMap{height:320px;border-radius:12px;overflow:hidden;margin-top:8px;background:var(--card2);z-index:0}#recMap .leaflet-control-attribution{font-size:9px;background:rgba(8,18,25,.75);color:var(--sub)}
 #rPinTxt{font-size:15px;margin:8px 0 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}#rPinTxt b{font-size:20px;color:#7ee2b4}#rPinTxt button{margin-left:auto;font:inherit;font-size:14px;min-height:36px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink)}
+#rHani{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 0;font-size:15px}#rHani b{flex:1 0 100%;color:#ffd36b}#rHani button{font:inherit;font-size:14px;min-height:38px;padding:4px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer}#rHani .pri{background:var(--sea);border-color:var(--sea);color:#04202b;font-weight:700}#recMap.edit{outline:3px solid #ffd36b;outline-offset:-3px}#recMap{cursor:crosshair}
 .rpin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:16px;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.7);background:var(--sea);color:#04202b}.rpin.p2{background:#ff7a59;color:#2b0b04}
 .rgl{width:44px;text-align:center;font-size:13px;font-weight:800;color:#ffe066;text-shadow:0 0 3px #000,0 0 3px #000,0 0 5px #000}
 .mkf{margin-top:8px;display:grid;gap:6px}.mkf label{font-size:13px;display:grid;gap:3px}.mkf input,.mkf select,.mkf textarea{font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
@@ -441,7 +442,7 @@ main{max-width:1560px;display:grid;grid-template-columns:minmax(380px,460px) min
 .rgrid{display:grid;grid-template-columns:430px minmax(0,1fr);grid-template-rows:repeat(12,auto) 1fr;column-gap:14px;align-items:start}
 .rgrid>*{grid-column:1}
 .rgrid>.rpinb{grid-column:2;grid-row:1/14;position:sticky;top:0}
-.rpinb #recMap{height:calc(95vh - 330px);min-height:380px}
+.rpinb #recMap{height:calc(95vh - 380px);min-height:380px}
 .rdrop{display:block;margin:10px 0 0;padding:12px;border:1px dashed var(--line);border-radius:12px;text-align:center;color:var(--sub);font-size:14px}
 #recSheet.drop .sh{outline:3px dashed var(--sea);outline-offset:-6px}
 }
@@ -508,7 +509,7 @@ main{max-width:1560px;display:grid;grid-template-columns:minmax(380px,460px) min
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/28 18:16';
+const APP_VER = '12/28 18:47';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -3022,7 +3023,7 @@ function drawRec() {
     <div class="r2"><div>${fld('始めた時刻', `<input type="time" id="rStart" value="${rec.start}">`)}</div><div>${fld('やめた時刻', `<input type="time" id="rEnd" value="${rec.end}">`)}</div></div>
   </div>
   <div class="blk rpinb">
-    ${fld('釣った場所（写真を押す）', `<div class="seg" id="rPin"><button type="button" data-p="1">① 立った所</button><button type="button" data-p="2">② 投げた先</button></div><div id="rMapSlot"></div><p id="rPinTxt"></p>`)}
+    ${fld('釣った場所（写真を押す）', `<div class="seg" id="rPin"><button type="button" data-p="1">① 立った所</button><button type="button" data-p="2">② 投げた先</button></div><div id="rMapSlot"></div><p id="rPinTxt"></p><p id="rHani"></p>`)}
     ${fld('飛距離（m・だいたい）', `<input type="number" inputmode="numeric" min="0" step="5" id="rDist" value="${esc(rec.dist)}" placeholder="②を押すと自動で入る">`)}
   </div>
   <div class="blk">
@@ -3079,7 +3080,7 @@ function drawPins2() {
   if (p1 && ringOK(p1[0], p1[1])) ringLayer(p1, g ? (g.b + 25) % 360 : null).addTo(rmLay);
   if (g) L.polyline([p1, p2], { color: '#fff', weight: 3, interactive: false }).addTo(rmLay);
   [[p1, 1], [p2, 2]].forEach(([p, n]) => { if (!p) return;
-    const m = L.marker(p, { draggable: true, autoPan: true, icon: L.divIcon({ className: '', html: `<div class="rpin p${n}">${n}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(rmLay);
+    const m = L.marker(p, { draggable: true, icon: L.divIcon({ className: '', html: `<div class="rpin p${n}">${n}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(rmLay);
     m.on('dragend', () => { const q = m.getLatLng(); setPin(n, q.lat, q.lng); }); });
 }
 function setPin(n, lat, lon) {
@@ -3087,20 +3088,54 @@ function setPin(n, lat, lon) {
   if (rec.p1 && rec.p2) { rec.dist = String(Math.round(seg2(rec.p1, rec.p2).m / 5) * 5); const el = document.getElementById('rDist'); if (el) el.value = rec.dist; }
   drawPins2();
 }
+// --- 写真に出す範囲：浜ごとに決めて固定（12/28）。最初の範囲は scripts/hani.py が作った data/hani.json、端末で直した分は localStorage 'hani' ---
+let HANI = null, haniEdit = false, zoomCtl = null;
+const haniMine = () => { try { return JSON.parse(localStorage.getItem('hani') || '{}'); } catch (e) { return {}; } };
+const recSpot = () => SPOTS.find(x => x.id === rec.spotId) || spot;
+const haniOf = s => haniMine()[s.id] || (HANI && HANI[s.id]) || (([a, b]) => [a[0], b[1], b[0], a[1]])([goTo(goTo([s.lat, s.lon], 200, 180), 240, 90), goTo(goTo([s.lat, s.lon], 200, 0), 240, 270)]);
+function fitHani() {
+  if (!rmap || !rec) return; const h = haniOf(recSpot()), b = L.latLngBounds([h[0], h[1]], [h[2], h[3]]);
+  if (rec.p1 && !b.contains(rec.p1) && rmap.distance(b.getCenter(), rec.p1) < 1500) b.extend(goTo(rec.p1, 60, 45)).extend(goTo(rec.p1, 60, 225));   // 写真の場所が外なら、そこも入れる
+  rmap.setMinZoom(0); rmap.fitBounds(b, { animate: false, padding: [0, 0] });
+}
+function lockHani() {   // ふだんは動かない・寄らない。「範囲を直す」の間だけ動かせる
+  if (!rmap) return;
+  for (const k of ['dragging', 'touchZoom', 'doubleClickZoom', 'scrollWheelZoom', 'boxZoom', 'keyboard']) if (rmap[k]) rmap[k][haniEdit ? 'enable' : 'disable']();
+  if (haniEdit && !zoomCtl) zoomCtl = L.control.zoom().addTo(rmap); else if (!haniEdit && zoomCtl) { zoomCtl.remove(); zoomCtl = null; }
+  recMapEl.classList.toggle('edit', haniEdit);
+  const el = document.getElementById('rHani'); if (!el) return; const mine = !!haniMine()[recSpot().id];
+  el.innerHTML = haniEdit ? '<b>写真を動かして、ちょうどいい所で決める</b><button type="button" class="pri" data-hani="ok">この範囲で決める</button><button type="button" data-hani="no">やめる</button>'
+    : `<button type="button" data-hani="edit">範囲を直す</button>${mine ? '<button type="button" data-hani="reset">最初の範囲に戻す</button>' : ''}`;
+}
+function haniBtn(k) {
+  const id = recSpot().id, m = haniMine();
+  if (k === 'edit') haniEdit = true;
+  else {
+    if (k === 'ok') { const b = rmap.getBounds(); m[id] = [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map(x => +x.toFixed(5)); }
+    if (k === 'reset') delete m[id];
+    if (k !== 'no') try { localStorage.setItem('hani', JSON.stringify(m)); } catch (e) {}
+    haniEdit = false; fitHani();
+  }
+  lockHani();
+}
 async function mountRecMap() {
   const slot = document.getElementById('rMapSlot'); if (!slot) return;
   if (!recMapEl) { recMapEl = document.createElement('div'); recMapEl.id = 'recMap'; }
   slot.appendChild(recMapEl); drawPins2();
-  try { await loadLeaflet(); } catch (e) { recMapEl.innerHTML = '<p class="mut" style="padding:12px">写真を読み込めませんでした。場所なしでも保存できます。</p>'; return; }
+  try { await loadLeaflet(); if (!HANI) HANI = await getJSON('data/hani.json').catch(() => null); } catch (e) { recMapEl.innerHTML = '<p class="mut" style="padding:12px">写真を読み込めませんでした。場所なしでも保存できます。</p>'; return; }
   if (!rmap) {
     recMapEl.innerHTML = '';
-    rmap = L.map(recMapEl, { zoomControl: true, maxZoom: 19 });
+    rmap = L.map(recMapEl, { zoomControl: false, zoomSnap: 0, zoomDelta: 0.5, maxZoom: 19 });
     L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg', { maxNativeZoom: 18, maxZoom: 19, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">国土地理院</a>' }).addTo(rmap);
     rmLay = L.layerGroup().addTo(rmap); window.ttRecMap = rmap; // 確かめ（自動の画面テスト）用
-    rmap.on('click', e => { const n = rPinNo; if (n === 1) rPinNo = 2; setPin(n, e.latlng.lat, e.latlng.lng); });
+    let dn = null; recMapEl.addEventListener('pointerdown', e => { dn = [e.clientX, e.clientY]; }, true);   // 引きずったときはピンを立てない
+    rmap.on('click', e => { const o = e.originalEvent; if (haniEdit || (dn && o && Math.hypot(o.clientX - dn[0], o.clientY - dn[1]) > 8)) return; const n = rPinNo; if (n === 1) rPinNo = 2; setPin(n, e.latlng.lat, e.latlng.lng); });
+    let sz = '';   // 画面の大きさが変わったら、同じ範囲が入るように合わせ直す
+    new ResizeObserver(() => { const k = recMapEl.clientWidth + 'x' + recMapEl.clientHeight; if (k === sz || !recMapEl.clientWidth) return; sz = k; rmap.invalidateSize({ animate: false }); if (!haniEdit) fitHani(); }).observe(recMapEl);
   }
-  const s = SPOTS.find(x => x.id === rec.spotId) || spot, key = s.id + (rec.photoPin || '');
-  setTimeout(() => { rmap.invalidateSize(); if (key !== rmKey) { rmKey = key; rmap.setView(rec.p1 || [s.lat, s.lon], 17); } drawPins2(); }, 60);
+  const key = rec.spotId + (rec.photoPin || '');
+  if (key !== rmKey) { rmKey = key; haniEdit = false; }
+  setTimeout(() => { rmap.invalidateSize({ animate: false }); if (!haniEdit) fitHani(); lockHani(); drawPins2(); }, 60);
 }
 function openRec() { if (!rec) { rec = newRec(); rPinNo = 1; } recMsg = null; drawRec(); recSheet.hidden = false; recSheet.querySelector('.sh').scrollTop = 0; }
 recBtn.addEventListener('click', openRec);
@@ -3132,6 +3167,7 @@ recBody.addEventListener('click', e => {
   const fo = b.closest('[data-fone]'); if (fo) { const f = fishOf(b); if (f) { f.size = b.dataset.v; fo.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); } return; }
   if (b.dataset.del) { rec.fish = rec.fish.filter(f => f.id !== +b.dataset.del); drawRec(); return; }
   if (b.id === 'rAddFish') { rec.fish.push({ id: ++fishSeq, time: '', src: '手入力', thumb: '', name: '', size: 'ふつう', cm: '', n: 1 }); drawRec(); return; }
+  if (b.dataset.hani) { haniBtn(b.dataset.hani); return; }
   if (b.dataset.p) { rPinNo = +b.dataset.p; drawPins2(); return; }
   if (b.id === 'rPinDel') { rec.p1 = rec.p2 = null; rec.dist = ''; rPinNo = 1; const el = document.getElementById('rDist'); if (el) el.value = ''; drawPins2(); return; }
   if (b.id === 'rCfgSave') { saveRecCfg(); return; }
