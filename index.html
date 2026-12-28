@@ -509,7 +509,7 @@ main{max-width:1560px;display:grid;grid-template-columns:minmax(380px,460px) min
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/28 18:47';
+const APP_VER = '12/28 18:58';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -3118,6 +3118,33 @@ function haniBtn(k) {
   }
   lockHani();
 }
+// くっきりした航空写真（12/28）：国土地理院のいちばん細かい写真（縮尺18、1点が約50cm）の輪郭を立てて、海を少し暗くして出す
+// 海の所は輪郭を弱めにかける（波のぎらつきが目立つため）。加工できないときは元の写真のまま
+function sharpTile(cv, im) {
+  const n = 256, g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, n, n);
+  let src; try { src = g.getImageData(0, 0, n, n); } catch (e) { return; }
+  const s = src.data, out = g.createImageData(n, n), o = out.data, lim = x => Math.min(1, Math.max(0, x));
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const i = (y * n + x) * 4, u = y ? -n * 4 : 0, d = y < n - 1 ? n * 4 : 0, l = x ? -4 : 0, r = x < n - 1 ? 4 : 0;
+    const R = (s[i] + s[i + l] + s[i + r] + s[i + u] + s[i + d]) / 5, B = (s[i + 2] + s[i + l + 2] + s[i + r + 2] + s[i + u + 2] + s[i + d + 2]) / 5;
+    const w = lim((B / (R + 1) - 1.08) / 0.3) * lim((150 - R) / 50), k = 2 - 1.7 * w, m = 1 - 0.22 * w;   // w=海らしさ（青みが赤より強くて暗い）
+    for (let c = 0; c < 3; c++) {
+      const j = i + c, v = s[j], av = (s[j + u] + s[j + d] + s[j + l] + s[j + r]) / 6 + (s[j + u + l] + s[j + u + r] + s[j + d + l] + s[j + d + r]) / 12;
+      o[j] = ((v + k * (v - av) - 118) * 1.16 + 122) * m;
+    }
+    o[i + 3] = 255;
+  }
+  g.putImageData(out, 0, 0);
+}
+function sharpPhoto() {
+  const Lay = L.TileLayer.extend({ createTile(co, done) {
+    const cv = document.createElement('canvas'), im = new Image(); cv.width = cv.height = 256; im.crossOrigin = 'anonymous';
+    im.onload = () => { sharpTile(cv, im); done(null, cv); }; im.onerror = e => done(e, cv); im.src = this.getTileUrl(co); return cv;
+  } });
+  // 半分の大きさのマスに一段細かい写真を入れる（画面の縮尺がいくつでも、いつも縮尺18の写真になるように）
+  return new Lay('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg', { tileSize: 128, zoomOffset: 1, minNativeZoom: 17, maxNativeZoom: 17, maxZoom: 19, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">国土地理院</a>の写真を加工' })
+    .on('tileload', e => { const t = e.tile.style; t.width = t.height = (parseFloat(t.width) + 0.8) + 'px'; });   // マスの継ぎ目に線が出ないように少し重ねる
+}
 async function mountRecMap() {
   const slot = document.getElementById('rMapSlot'); if (!slot) return;
   if (!recMapEl) { recMapEl = document.createElement('div'); recMapEl.id = 'recMap'; }
@@ -3126,7 +3153,7 @@ async function mountRecMap() {
   if (!rmap) {
     recMapEl.innerHTML = '';
     rmap = L.map(recMapEl, { zoomControl: false, zoomSnap: 0, zoomDelta: 0.5, maxZoom: 19 });
-    L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg', { maxNativeZoom: 18, maxZoom: 19, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">国土地理院</a>' }).addTo(rmap);
+    sharpPhoto().addTo(rmap);
     rmLay = L.layerGroup().addTo(rmap); window.ttRecMap = rmap; // 確かめ（自動の画面テスト）用
     let dn = null; recMapEl.addEventListener('pointerdown', e => { dn = [e.clientX, e.clientY]; }, true);   // 引きずったときはピンを立てない
     rmap.on('click', e => { const o = e.originalEvent; if (haniEdit || (dn && o && Math.hypot(o.clientX - dn[0], o.clientY - dn[1]) > 8)) return; const n = rPinNo; if (n === 1) rPinNo = 2; setPin(n, e.latlng.lat, e.latlng.lng); });
