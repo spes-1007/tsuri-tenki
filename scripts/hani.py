@@ -27,13 +27,14 @@ def dense(g):   # 線を20mおきの点に
 F = [dense(g) for g in F]
 d = lambda p, q: math.hypot((p[0]-q[0])*MY, (p[1]-q[1])*MX)
 near = lambda p: min(S, key=lambda s: d(p, s[2:]))[0]
-PAD, W0, H0, W1, H1, REACH = 70, 480, 400, 820, 680, 420
+PAD, W0, H0, W1, H1, REACH = 30, 340, 190, 640, 420, 420   # 大きさは相棒が決めた明神(340×168m)に合わせた
 C = [tuple(p) for f in rd('data/osm_coast.json')['f'] for p in f]
-NAOSHI = {   # 12/28 航空写真で88か所を見て直した
- 'kugunari': (0, 130, 480, 400), 'onagawa': (0, 0, 820, 680), 'p1410630': (0, 150, 480, 400), 'p1410635': (100, 0, 480, 400),
- 'p1410690': (-180, 0, 480, 400), 'p1420077': (150, -130, 480, 400), 'p1410970': (60, 100, 480, 400), 'p1430050': (0, 0, 820, 680),
- 'h_横浦': (0, 0, 650, 540), 'h_吉浜': (-100, 130, 480, 400), 'h_石浜': (100, -260, 480, 400), 'h_小積浜': (-230, -100, 480, 400), 'h_大指': (-100, 0, 820, 680),
- 'h_荻浜': (-60, -60, 480, 400), 'h_川口町': (-80, 0, 480, 400), 'h_三河町': (0, 0, 480, 400), 'h_南浜町': (0, 0, 480, 400), 'h_南光町': (0, -110, 480, 400),
+KIMARI = {'myojin': [38.51885, 141.48024, 38.52036, 141.48414]}   # 相棒が決めた範囲(12/28)。そのまま使う
+NAOSHI = { 'h_相川': (0, 0, 440, 320), 'h_鷲神': (0, 60, 340, 220), 'p1420070': (0, 0, 340, 260), 'p1411040': (0, -30, 340, 220), 'h_大石原浜': (0, 80, 400, 300), 'p1410990': (0, -70, 380, 260), 'p1411080': (-40, 0, 400, 300), 'p1410860': (0, 0, 440, 300), 'p1410790': (0, 0, 400, 300), 'p1410680': (-40, 60, 400, 280), 'p1420060': (-110, 40, 400, 260),   # 12/28 航空写真で88か所を見て直した
+ 'kugunari': (0, 130, 340, 220), 'onagawa': (0, 0, 640, 420), 'p1410630': (0, 150, 340, 220), 'p1410635': (100, 0, 340, 220),
+ 'p1410690': (-180, 0, 340, 220), 'p1420077': (150, -130, 340, 220), 'p1410970': (60, 50, 340, 220), 'p1430050': (0, 0, 640, 420),
+ 'h_横浦': (0, 0, 450, 300), 'h_吉浜': (-100, 130, 340, 220), 'h_石浜': (100, -300, 340, 240), 'h_小積浜': (-230, -140, 340, 220), 'h_大指': (0, 0, 500, 340),
+ 'h_荻浜': (-60, -60, 340, 220), 'h_川口町': (-80, 0, 340, 220), 'h_三河町': (0, 0, 340, 220), 'h_南浜町': (0, -90, 340, 220), 'h_南光町': (0, -110, 340, 220),
 }
 PLACE = {'ishinomaki': (38.4185, 141.2765)}   # 点そのものが沖にあるもの
 STAY = {'h_吉浜', 'h_川口町', 'h_三河町', 'h_南浜町'}     # 点のままで水ぎわが写っている
@@ -55,7 +56,7 @@ for sid, name, la, lo in S:
             for r in range(60, 301, 60):
                 y, x = r*math.cos(math.radians(a)), r*math.sin(math.radians(a))
                 if not land(la + y/MY, lo + x/MX): vy += math.cos(math.radians(a)); vx += math.sin(math.radians(a))
-        n = math.hypot(vx, vy) or 1; pts = [(la + 80*vy/n/MY, lo + 80*vx/n/MX)]
+        n = math.hypot(vx, vy) or 1; pts = [(la + 50*vy/n/MY, lo + 50*vx/n/MX)]
     s, nn, w, e = min(p[0] for p in pts), max(p[0] for p in pts), min(p[1] for p in pts), max(p[1] for p in pts)
     cy, cx = (s+nn)/2, (w+e)/2
     h = min(H1, max(H0, (nn-s)*MY + 2*PAD)); ww = min(W1, max(W0, (e-w)*MX + 2*PAD))
@@ -65,5 +66,6 @@ for sid, name, la, lo in S:
     if sid in NAOSHI: dx, dy, ww, h = NAOSHI[sid]; cy += dy/MY; cx += dx/MX
     out[sid] = [round(cy - h/2/MY, 5), round(cx - ww/2/MX, 5), round(cy + h/2/MY, 5), round(cx + ww/2/MX, 5)]
     kinds[sid] = (name, '線あり' if has else '線なし', round(ww), round(h))
+out.update(KIMARI)
 json.dump(out, open(os.path.join(R, 'data/hani.json'), 'w'), separators=(',', ':'))
 print(len(out)); [print(k, *v) for k, v in kinds.items()]

@@ -509,7 +509,7 @@ main{max-width:1560px;display:grid;grid-template-columns:minmax(380px,460px) min
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/28 18:58';
+const APP_VER = '12/28 19:02';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -3149,7 +3149,7 @@ async function mountRecMap() {
   const slot = document.getElementById('rMapSlot'); if (!slot) return;
   if (!recMapEl) { recMapEl = document.createElement('div'); recMapEl.id = 'recMap'; }
   slot.appendChild(recMapEl); drawPins2();
-  try { await loadLeaflet(); if (!HANI) HANI = await getJSON('data/hani.json').catch(() => null); } catch (e) { recMapEl.innerHTML = '<p class="mut" style="padding:12px">写真を読み込めませんでした。場所なしでも保存できます。</p>'; return; }
+  try { await loadLeaflet(); if (!HANI) HANI = await getJSON('data/hani.json?v=' + encodeURIComponent(APP_VER)).catch(() => null); } catch (e) { recMapEl.innerHTML = '<p class="mut" style="padding:12px">写真を読み込めませんでした。場所なしでも保存できます。</p>'; return; }
   if (!rmap) {
     recMapEl.innerHTML = '';
     rmap = L.map(recMapEl, { zoomControl: false, zoomSnap: 0, zoomDelta: 0.5, maxZoom: 19 });
