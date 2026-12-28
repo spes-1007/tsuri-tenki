@@ -82,7 +82,8 @@ a{color:var(--sea)}
 .pkdot.mv{background:#ffe08a}
 .umk{display:grid;place-items:center;min-width:22px;height:22px;padding:0 3px;border-radius:6px;border:2px solid #081219;font:700 12px/1 system-ui,sans-serif;color:#081219;box-shadow:0 1px 4px rgba(0,0,0,.6);box-sizing:border-box;white-space:nowrap}
 #recMap{position:relative;height:320px;border-radius:12px;overflow:hidden;margin-top:8px;background:var(--card2);z-index:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#recMap.edit{touch-action:none}
-#recMap canvas,#recMap svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#recMap .rlay>*,#recMap .rpin{position:absolute;transform:translate(-50%,-50%)}#recMap .rlay .rgl{pointer-events:none}#recMap .rpin[hidden]{display:none}#recMap .rpin{touch-action:none;cursor:grab}#recMap.edit .rpin{pointer-events:none}
+#recMap canvas,#recMap svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#recMap .rlay>*,#recMap .rpin{position:absolute;transform:translate(-50%,-50%)}#recMap .rlay>*{pointer-events:none}#recMap.mk .rar{pointer-events:auto;cursor:pointer;outline:1px solid #ffb37a}#recMap.mk .rpin{pointer-events:none;opacity:.55}
+.rar{font-size:14px;font-weight:800;line-height:1.2;color:#ffe9d6;background:rgba(8,18,25,.72);border-radius:7px;padding:3px 7px;white-space:nowrap}.rmkh{margin:8px 0 0;font-size:15px;color:#ffd36b}.rwd{display:flex;flex-wrap:wrap;gap:6px}.rwd button{font:inherit;font-size:14px;min-height:38px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink)}#recMap .rpin[hidden]{display:none}#recMap .rpin{touch-action:none;cursor:grab}#recMap.edit .rpin{pointer-events:none}
 #recMap .rnorth{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;background:rgba(8,18,25,.8);display:grid;place-items:center;pointer-events:none}#recMap .rnorth i{font:800 14px/1 system-ui,sans-serif;color:#fff;margin-top:8px}#recMap .rnorth:before{content:"";position:absolute;top:4px;left:50%;margin-left:-5px;border:5px solid transparent;border-top:0;border-bottom:8px solid #ff7a59}
 #recMap .rmng{position:absolute;inset:0;margin:0;padding:12px;color:var(--sub);pointer-events:none}#recMap .ratt{position:absolute;right:0;bottom:0;font-size:9px;padding:1px 5px;background:rgba(8,18,25,.75);color:var(--sub)}#recMap .ratt a{color:inherit}
 #rPinTxt{font-size:15px;margin:8px 0 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}#rPinTxt b{font-size:20px;color:#7ee2b4}#rPinTxt button{margin-left:auto;font:inherit;font-size:14px;min-height:36px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink)}
@@ -512,7 +513,7 @@ main{max-width:1560px;display:grid;grid-template-columns:minmax(380px,460px) min
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/28 19:30';
+const APP_VER = '12/28 19:40';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -797,7 +798,7 @@ if (lsGetRaw('pinsReset1') !== '1') {
 }
 for (const p of PINS) SPOTS.push(p);
 const savePins = () => { try { localStorage.setItem('pins', JSON.stringify(PINS)); } catch (e) {} };
-// 自分の印（この端末に保存）。k: ok=釣りできる / no=立入禁止 / ft=足場わるい / dp=深さ・底 / ot=そのほか
+// 自分の印（この端末に保存）。k: ar=この辺に何がある（memo=何が・r=広さの半径m）/ ok=釣りできる / no=立入禁止 / ft=足場わるい / dp=深さ・底 / ot=そのほか
 //   d=測った深さm・t=測った時刻・lw=大潮の干潮にそろえた深さ（d − そのときの潮の高さ。潮の高さは最低水面からの計算値）
 let MARKS = []; try { MARKS = JSON.parse(localStorage.getItem('marks') || '[]').filter(m => m && m.id && num2(m.lat) && num2(m.lon)); } catch (e) {}
 const saveMarks = () => { try { localStorage.setItem('marks', JSON.stringify(MARKS)); } catch (e) {} };
@@ -2487,7 +2488,7 @@ const b64e = t => btoa(String.fromCharCode(...new TextEncoder().encode(t))).repl
 const b64d = t => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
 // 印も送る：#pins=（場所）.（印）。印は [種類, 緯度, 経度, 深さ, 時刻(分), 底, メモ]
 function pinLink() {
-  const mk = MARKS.map(m => [m.k, m.lat, m.lon, num2(m.d) ? m.d : 0, num2(m.t) ? Math.round(m.t / 60000) : 0, m.b || '', m.memo || '']);
+  const mk = MARKS.map(m => [m.k, m.lat, m.lon, num2(m.d) ? m.d : 0, num2(m.t) ? Math.round(m.t / 60000) : 0, m.b || '', m.memo || '', ...(m.r ? [m.r] : [])]);
   return location.origin + location.pathname + '#pins=' + b64e(JSON.stringify(PINS.map(p => [p.name, p.lat, p.lon]))) + (mk.length ? '.' + b64e(JSON.stringify(mk)) : '');
 }
 function loadQr() {
@@ -2526,7 +2527,7 @@ function checkPinLink(src) {
   const mkNew = mks.filter(a => !MARKS.some(x => x.k === a[0] && Math.hypot(x.lat - a[1], (x.lon - a[2]) * 0.78) < 0.000045));
   if (mkNew.length && confirm(`送られてきた印を${mkNew.length}個取り込みます。`)) {
     for (const a of mkNew) {
-      const mm = { id: 'mk' + Date.now() + '_' + MARKS.length, k: a[0], lat: +a[1], lon: +a[2], b: String(a[5] || '').slice(0, 20), memo: String(a[6] || '').slice(0, 80) };
+      const mm = { id: 'mk' + Date.now() + '_' + MARKS.length, k: a[0], lat: +a[1], lon: +a[2], b: String(a[5] || '').slice(0, 20), memo: String(a[6] || '').slice(0, 80) }; if (num2(a[7]) && a[7] > 0 && a[7] <= 200) mm.r = a[7];
       if (num2(a[3]) && a[3] > 0) { mm.d = a[3]; mm.t = (a[4] || 0) * 60000; const th = tideMAt(mm.lat, mm.lon, mm.t); if (th !== null) { mm.th = +th.toFixed(2); mm.lw = +(mm.d - th).toFixed(1); } }
       MARKS.push(mm);
     }
@@ -2742,7 +2743,7 @@ function addPin(s, name) {
   PINS.push(p); SPOTS.push(p); savePins(); return p;
 }
 // ===== 自分の印 =====
-const MK = { ok: ['釣', '#35c98a', '釣りできる'], no: ['禁', '#ff6b61', '立入禁止'], ft: ['足', '#f0b429', '足場わるい'], dp: ['深', '#6fc3ff', '深さ・底'], ot: ['他', '#c7b3ff', 'そのほか'] };
+const MK = { ar: ['辺', '#ffb37a', 'この辺にある物'], ok: ['釣', '#35c98a', '釣りできる'], no: ['禁', '#ff6b61', '立入禁止'], ft: ['足', '#f0b429', '足場わるい'], dp: ['深', '#6fc3ff', '深さ・底'], ot: ['他', '#c7b3ff', 'そのほか'] };
 const BOT = ['', '砂', '泥', '岩', '海藻', 'かき殻・貝', '石ころ'];
 const pad2 = n => String(n).padStart(2, '0');
 function localDT(ms) { const d = jst(ms); return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}T${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`; }
@@ -3026,7 +3027,7 @@ function drawRec() {
     <div class="r2"><div>${fld('始めた時刻', `<input type="time" id="rStart" value="${rec.start}">`)}</div><div>${fld('やめた時刻', `<input type="time" id="rEnd" value="${rec.end}">`)}</div></div>
   </div>
   <div class="blk rpinb">
-    ${fld('釣った場所（絵を押す）', `<div class="seg" id="rPin"><button type="button" data-p="1">① 立った所</button><button type="button" data-p="2">② 投げた先</button></div><div id="rMapSlot"></div><p id="rPinTxt"></p><p id="rHani"></p>`)}
+    ${fld('釣った場所（絵を押す）', `<div class="seg" id="rPin"><button type="button" data-p="1">① 立った所</button><button type="button" data-p="2">② 投げた先</button><button type="button" data-p="3">＋ 書き足す</button></div><div id="rMapSlot"></div><div id="rMk"></div><p id="rPinTxt"></p><p id="rHani"></p>`)}
     ${fld('飛距離（m・だいたい）', `<input type="number" inputmode="numeric" min="0" step="5" id="rDist" value="${esc(rec.dist)}" placeholder="②を押すと自動で入る">`)}
   </div>
   <div class="blk">
@@ -3078,17 +3079,49 @@ function drawPins2() {
   const bs = document.querySelectorAll('#rPin button'); bs.forEach(b => b.classList.toggle('on', +b.dataset.p === rPinNo));
   const { p1, p2 } = rec, g = p1 && p2 ? seg2(p1, p2) : null, tx = document.getElementById('rPinTxt');
   if (tx) tx.innerHTML = g ? `<b>約${Math.round(g.m / 5) * 5}m・${dir16(g.b)}へ</b><button type="button" id="rPinDel">ピンを消す</button>` : p1 ? '次は、投げた先を押す（押さなくてもいい）<button type="button" id="rPinDel">ピンを消す</button>' : 'まず、立った所を押す（押さなくても保存できる）';
+  if (tx && rPinNo === 3 && !g) tx.innerHTML = '';
   if (!recMapEl || !recMapEl.clientWidth) return;
   const sv = [], lb = [], a = p1 && toS(p1), b = p2 && toS(p2);
   if (p1 && ringOK(p1[0], p1[1])) {   // 飛距離の目安の輪
     const k = V.s / mPerW(), d = g ? (g.b + 25) % 360 : seaDir(p1);
     for (let m = 25; m <= 150; m += 25) { const big = m % 50 === 0; sv.push(`<circle cx="${a[0]}" cy="${a[1]}" r="${m * k}" fill="none" stroke="#ffe066" stroke-width="${big ? 2.5 : 1.2}" opacity="${big ? 0.95 : 0.7}"${big ? '' : ' stroke-dasharray="4 5"'}/>`); if (big) { const q = toS(goTo(p1, m, d)); lb.push(`<div class="rgl" style="left:${q[0]}px;top:${q[1]}px">${m}m</div>`); } }
   }
+  recMapEl.classList.toggle('mk', rPinNo === 3);
+  for (const m of [...MARKS.filter(x => !mkDraft || x.id !== mkDraft.id), ...(mkDraft ? [{ k: 'ar', ...mkDraft, now: 1 }] : [])]) {   // 書き足した物と、地図でつけた印
+    const q = toS([m.lat, m.lon]), W = recMapEl.clientWidth, H = recMapEl.clientHeight, rr = (m.r || 10) * V.s / mPerW(), c = (MK[m.k] || MK.ot)[1]; if (q[0] < -rr || q[1] < -rr || q[0] > W + rr || q[1] > H + rr) continue;
+    if (m.k === 'ar') sv.push(`<circle cx="${q[0]}" cy="${q[1]}" r="${Math.max(6, rr)}" fill="${c}" fill-opacity="${m.now ? 0.4 : 0.22}" stroke="${c}" stroke-width="${m.now ? 3 : 1.5}" stroke-dasharray="5 4"/>`);
+    lb.push(m.k === 'ar' ? `<div class="rar" data-mid="${esc(m.id || '')}" style="left:${q[0]}px;top:${q[1]}px">${esc(m.memo || (m.now ? '？' : 'この辺'))}</div>` : `<div class="umk" style="left:${q[0]}px;top:${q[1]}px;background:${c}">${esc(markLabel(m))}</div>`);
+  }
   if (g) sv.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#fff" stroke-width="3"/>`);
   [a, b].forEach((q, i) => { const el = recMapEl.querySelector('.rpin.p' + (i + 1)); el.hidden = !q; if (q) { el.style.left = q[0] + 'px'; el.style.top = q[1] + 'px'; } });   // 指で動かしている途中で部品が消えないように、使い回す
   recMapEl.querySelector('svg').innerHTML = sv.join(''); recMapEl.querySelector('.rlay').innerHTML = lb.join('');
 }
+// --- 書き足す（12/28）：「大体この辺に何がある」を、名前と広さで絵に載せる。自分の印（MARKS）に入れるので、地図の画面にも出て、QRコードで送れる ---
+let mkDraft = null;
+const MK_WORD = ['根', 'ブロック', '海藻', '砂地', 'かけ上がり', '深い', '浅い', 'ロープ', '根がかり', '駐車', 'トイレ'];
+function drawMkForm() {
+  const el = document.getElementById('rMk'); if (!el) return; const m = mkDraft;
+  el.innerHTML = rPinNo !== 3 ? '' : !m ? '<p class="rmkh">物がある所を押す。書いた物を直すときは、その文字を押す</p>'
+    : `<div class="mkf"><input type="text" id="rMkT" maxlength="20" value="${esc(m.memo)}" placeholder="何がある？"><div class="rwd">${MK_WORD.map(w => `<button type="button" data-mkw="${w}">${w}</button>`).join('')}</div>
+    <div class="seg">${[[5, 'せまい'], [10, 'ふつう'], [25, '広い'], [50, 'とても広い']].map(([v, n]) => `<button type="button" data-mkr="${v}" class="${v === m.r ? 'on' : ''}">${n}<br><small>${v * 2}m</small></button>`).join('')}</div>
+    <div class="shb"><button type="button" class="pri" data-mka="ok">この辺に書く</button><button type="button" data-mka="no">やめる</button>${m.id ? '<button type="button" data-mka="del">消す</button>' : ''}</div></div>`;
+}
+function mkBtn(b) {
+  if (b.dataset.mkw) mkDraft.memo = b.dataset.mkw;
+  else if (b.dataset.mkr) mkDraft.r = +b.dataset.mkr;
+  else if (b.dataset.mka === 'ok') {
+    const memo = mkDraft.memo.trim(); if (!memo) { document.getElementById('rMkT').focus(); return; }
+    const m = { id: 'mk' + Date.now(), b: '', ...mkDraft, k: 'ar', memo }, i = MARKS.findIndex(x => x.id === m.id);
+    if (i < 0) MARKS.push(m); else MARKS[i] = m;
+    saveMarks(); mkDraft = null; if (pmap) drawMarks();
+  } else {
+    if (b.dataset.mka === 'del') { if (!confirm(`「${mkDraft.memo}」を消します。元に戻せません。よろしいですか？`)) return; MARKS = MARKS.filter(x => x.id !== mkDraft.id); saveMarks(); if (pmap) drawMarks(); }
+    mkDraft = null;
+  }
+  drawMkForm(); drawPins2();
+}
 function setPin(n, lat, lon) {
+  if (n === 3) { mkDraft = { r: 10, memo: '', ...(mkDraft || {}), lat: +lat.toFixed(6), lon: +lon.toFixed(6) }; drawMkForm(); drawPins2(); return; }
   rec['p' + n] = [+lat.toFixed(6), +lon.toFixed(6)];
   if (rec.p1 && rec.p2) { rec.dist = String(Math.round(seg2(rec.p1, rec.p2).m / 5) * 5); const el = document.getElementById('rDist'); if (el) el.value = rec.dist; }
   drawPins2();
@@ -3274,7 +3307,8 @@ function buildRecMap() {
   });
   const up = e => { ps.delete(e.pointerId); if (pin) { pin = 0; pinT = performance.now(); } };
   recMapEl.addEventListener('pointerup', up); recMapEl.addEventListener('pointercancel', up);
-  recMapEl.addEventListener('click', e => { const q = at(e); if (haniEdit || pin || performance.now() - pinT < 400 || e.target.closest('a,.rpin') || (dn && Math.hypot(q[0] - dn[0], q[1] - dn[1]) > 8)) return; const n = rPinNo, p = toLL(...unS(q[0], q[1])); if (n === 1) rPinNo = 2; setPin(n, p[0], p[1]); });   // 引きずったときはピンを立てない
+  recMapEl.addEventListener('click', e => { const q = at(e); const mid = e.target.closest('[data-mid]'), hit = rPinNo === 3 && !haniEdit && mid && MARKS.find(x => x.id === mid.dataset.mid); if (hit) { mkDraft = { ...hit, r: hit.r || 10, memo: hit.memo || '' }; drawMkForm(); drawPins2(); return; }
+    if (haniEdit || pin || performance.now() - pinT < 400 || e.target.closest('a,.rpin') || (dn && Math.hypot(q[0] - dn[0], q[1] - dn[1]) > 8)) return; const n = rPinNo, p = toLL(...unS(q[0], q[1])); if (n === 1) rPinNo = 2; setPin(n, p[0], p[1]); });   // 引きずったときはピンを立てない
   recMapEl.addEventListener('wheel', e => { if (!haniEdit) return; e.preventDefault(); zoomAt(Math.exp(-e.deltaY / 500), ...at(e)); drawView(); }, { passive: false });
   let sz = ''; new ResizeObserver(() => { const k = recMapEl.clientWidth + 'x' + recMapEl.clientHeight; if (k === sz || !recMapEl.clientWidth) return; sz = k; if (haniEdit) drawView(); else fitHani(); }).observe(recMapEl);   // 画面の大きさが変わったら、同じ範囲が入るように合わせ直す
   window.ttRecMap = { V, toS, unS, toLL, base: () => phBase };   // 確かめ（自動の画面テスト）用
@@ -3285,8 +3319,8 @@ async function mountRecMap() {
   slot.appendChild(recMapEl);
   if (!HANI) HANI = await getJSON('data/hani.json?v=' + encodeURIComponent(APP_VER)).catch(() => null);
   if (!rec) return; const key = rec.spotId + (rec.photoPin || '');
-  if (key !== rmKey) { rmKey = key; haniEdit = false; }
-  lockHani(); setTimeout(() => { if (haniEdit) drawView(); else fitHani(); }, 60);
+  if (key !== rmKey) { rmKey = key; haniEdit = false; mkDraft = null; if (rPinNo === 3) rPinNo = 1; }
+  lockHani(); drawMkForm(); setTimeout(() => { if (haniEdit) drawView(); else fitHani(); }, 60);
 }
 function openRec() { if (!rec) { rec = newRec(); rPinNo = 1; } recMsg = null; drawRec(); recSheet.hidden = false; recSheet.querySelector('.sh').scrollTop = 0; }
 recBtn.addEventListener('click', openRec);
@@ -3298,6 +3332,7 @@ recBody.addEventListener('input', e => {
   if (t.id === 'rStart') rec.start = t.value; else if (t.id === 'rEnd') rec.end = t.value;
   else if (t.id === 'rMemo') rec.memo = t.value;
   else if (t.id === 'rWt') rec.wt = t.value;
+  else if (t.id === 'rMkT') { if (mkDraft) { mkDraft.memo = t.value; drawPins2(); } }
   else if (t.id === 'rDist') { rec.dist = t.value; if (rec.p1 && rec.p2 && +t.value > 0) { rec.p2 = goTo(rec.p1, +t.value, seg2(rec.p1, rec.p2).b); drawPins2(); } }   // 数字を直したら②のピンも動かす
   else if (t.dataset.x) rec.extra[t.dataset.x] = t.value;
   else if (t.dataset.ff) { const f = fishOf(t); if (f) f[t.dataset.ff] = t.value; }
@@ -3319,7 +3354,8 @@ recBody.addEventListener('click', e => {
   if (b.dataset.del) { rec.fish = rec.fish.filter(f => f.id !== +b.dataset.del); drawRec(); return; }
   if (b.id === 'rAddFish') { rec.fish.push({ id: ++fishSeq, time: '', src: '手入力', thumb: '', name: '', size: 'ふつう', cm: '', n: 1 }); drawRec(); return; }
   if (b.dataset.hani) { haniBtn(b.dataset.hani); return; }
-  if (b.dataset.p) { rPinNo = +b.dataset.p; drawPins2(); return; }
+  if (b.dataset.mkw || b.dataset.mkr || b.dataset.mka) { mkBtn(b); return; }
+  if (b.dataset.p) { rPinNo = +b.dataset.p; mkDraft = null; drawMkForm(); drawPins2(); return; }
   if (b.id === 'rPinDel') { rec.p1 = rec.p2 = null; rec.dist = ''; rPinNo = 1; const el = document.getElementById('rDist'); if (el) el.value = ''; drawPins2(); return; }
   if (b.id === 'rCfgSave') { saveRecCfg(); return; }
   if (b.id === 'recSave') { saveRec(); return; }
