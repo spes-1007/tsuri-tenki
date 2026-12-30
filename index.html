@@ -545,7 +545,7 @@ main{max-width:1560px;display:grid;grid-template-columns:minmax(380px,460px) min
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/31 00:40';
+const APP_VER = '12/31 00:44';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -724,8 +724,8 @@ const SPOTS = [
   { id:'ishinomaki', name:'石巻港', area:'石巻', lat:38.4, lon:141.28, tide:'石巻', ws:'田代島', city:'0420200' },
   { id:'onagawa', name:'女川港', area:'女川', lat:38.44436, lon:141.44844, tide:'鮎川', ws:'江島', city:'0458100' },
   // 松島湾の外側の砂浜（12/31）。潮と実際の潮位は石巻、水温の実測は田代島。note=立入・釣りの決まり（調べた時点の話。現地の看板が先）
-  { id:'nobiru', name:'野蒜', area:'松島', lat:38.364, lon:141.1615, tide:'石巻', ws:'田代島', city:'0421400', kind:0, src:'砂浜', note:'釣りの決まりは確かめられていない。看板を見てから' },
-  { id:'murohama', name:'室浜', area:'松島', lat:38.33474, lon:141.16744, tide:'石巻', ws:'田代島', city:'0421400', kind:0, src:'砂浜', note:'砂浜は釣りできる。堤防は立入禁止（2025年5月の情報）' },
+  { id:'nobiru', name:'野蒜', area:'松島', lat:38.364, lon:141.1615, tide:'石巻', ws:'田代島', city:'0421400', kind:0, src:'砂浜' },
+  { id:'murohama', name:'室浜', area:'松島', lat:38.33474, lon:141.16744, tide:'石巻', ws:'田代島', city:'0421400', kind:0, src:'砂浜', note:'釣り禁止' },
   { id:'oohama', name:'大浜', area:'松島', lat:38.32703, lon:141.16439, tide:'石巻', ws:'田代島', city:'0421400', kind:0, src:'砂浜', note:'漁港は関係者以外立入禁止（2025年12月の情報）。投げるなら砂浜から' },
   { id:'tsukihama', name:'月浜', area:'松島', lat:38.3243, lon:141.15581, tide:'石巻', ws:'田代島', city:'0421400', kind:0, src:'砂浜', note:'漁港は関係者以外立入禁止（2025年12月の情報）。海水浴の時期は砂浜も釣りできない' },
   { id:'ayukawa', name:'鮎川', area:'牡鹿', lat:38.29455, lon:141.50666, tide:'鮎川', ws:'田代島', city:'0420200' },
