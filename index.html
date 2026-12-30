@@ -544,7 +544,7 @@ main{max-width:1560px;display:grid;grid-template-columns:minmax(380px,460px) min
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/30 23:49';
+const APP_VER = '12/31 00:17';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -3096,7 +3096,19 @@ const EXTRA = {
 };
 const FISH = [...new Set(['アジ','サバ','イワシ','サッパ','コノシロ','カレイ','ヒラメ','アイナメ','ソイ','クロソイ','メバル','カサゴ','ドンコ','ハゼ','シロギス','フグ','ウミタナゴ','スズキ','イナダ','サヨリ', ...FISH_T.map(f => f.n)])];
 const SIZES = ['小さい','ふつう','大きい'];
-const recCfg = () => { try { return JSON.parse(localStorage.getItem('rec_cfg') || '{}'); } catch (e) { return {}; } };
+// 送り先：data/okuri.txt（持ち主が決めて公開ページに載せた、全端末共通のアドレスと合言葉。12/31）があればそれを使う。なければ端末に入れた設定（rec_cfg）
+let OKURI = null; try { const o = JSON.parse(localStorage.getItem('okuri') || 'null'); if (o && o.url && o.token) OKURI = o; } catch (e) {}
+const recCfg = () => { if (OKURI) return OKURI; try { return JSON.parse(localStorage.getItem('rec_cfg') || '{}'); } catch (e) { return {}; } };
+function readOkuri(tx) {   // 「アドレス：…」「合言葉：…」の2行。どちらかが空なら無いのと同じ
+  const u = /https:\/\/script\.google\.com\/macros\/(?:u\/\d+\/)?s\/[\w-]+\/exec/.exec(tx), w = /合言葉[ \t　]*[：:]([^\r\n]*)/.exec(tx), t = w ? w[1].replace(/[\s\u200b-\u200f\u2028-\u202f\u2060-\u206f\ufeff]/g, '') : '';
+  return u && t ? { url: u[0], token: t } : null;
+}
+async function loadOkuri() {
+  let tx; try { const r = await fetch('data/okuri.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; tx = await r.text(); } catch (e) { return; }   // 読めないときは前の控えのまま
+  const o = readOkuri(tx), old = JSON.stringify(OKURI); if (JSON.stringify(o) === old) return;
+  OKURI = o; try { if (o) localStorage.setItem('okuri', JSON.stringify(o)); else localStorage.removeItem('okuri'); } catch (e) {}
+  phWhy = kenBad = ''; kenAt = freshAt = esriAt = 0; syncSoon();
+}
 const pending = () => { try { return JSON.parse(localStorage.getItem('rec_pending') || '[]'); } catch (e) { return []; } };
 const setPending = a => { try { localStorage.setItem('rec_pending', JSON.stringify(a)); } catch (e) {} };
 let rec = null, recMsg = null, recBusy = false;
@@ -3212,11 +3224,11 @@ function drawRec() {
   <datalist id="baitList">${['アオイソメ','イシゴカイ','オキアミ','サンマの切り身','イカの切り身','ホタテ','練りエサ'].map(f => `<option value="${f}">`).join('')}</datalist>
   ${recMsg ? `<p class="rmsg ${recMsg[0]}">${esc(recMsg[1])}</p>` : ''}
   <div class="shb"><button type="button" class="pri" id="recSave"${recBusy ? ' disabled' : ''}>${recBusy ? '送っています…' : '保存してスプシに送る'}</button></div>
-  <details class="blk memo"${c.url && c.token ? '' : ' open'}><summary>送り先の設定${c.url && c.token ? '（設定ずみ）' : '（まだ）'}</summary>
+  ${OKURI ? '<p class="blk memo" style="font-size:15px">送り先は、全部の端末で共通です（設定はいりません）</p>' : `<details class="blk memo"${c.url && c.token ? '' : ' open'}><summary>送り先の設定${c.url && c.token ? '（設定ずみ）' : '（まだ）'}</summary>
     ${fld('ウェブアプリのアドレス', `<input type="url" id="rUrl" value="${esc(c.url || '')}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">`)}
     ${fld('合言葉', `<input type="password" id="rToken" value="${esc(c.token || '')}" autocomplete="off">`)}
     <div class="shb" style="margin-top:10px"><button type="button" id="rCfgSave">この端末に保存</button></div>
-  </details></div>`;
+  </details>`}</div>`;
   mountRecMap();
 }
 // --- 釣った場所：港の航空写真に ①立った所 ②投げた先 の2本のピン（12/28）---
@@ -4013,8 +4025,8 @@ Promise.all([loadSuion(), loadSstSt(), loadRiver(), loadSou(), loadKawa(), loadN
 checkPinLink();
 loadDem().then(render);
 loadObs(spot.tide).then(render);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { chkVer(); syncSoon(); loadObs(spot.tide).then(render); } });
-chkVer(); syncSoon(); addEventListener('online', syncSoon);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { chkVer(); syncSoon(); loadOkuri(); loadObs(spot.tide).then(render); } });
+chkVer(); syncSoon(); loadOkuri(); addEventListener('online', syncSoon);
 loadWx(spot).then(render);
 loadAir(spot).then(render);
 loadFrames();
