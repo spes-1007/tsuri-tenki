@@ -92,6 +92,7 @@ a{color:var(--sea)}
 #recMap .rlay>.rpt{pointer-events:auto;width:32px;height:32px;padding:0;border:2px solid #081219;border-radius:50%;font:800 12px/1 system-ui,sans-serif;letter-spacing:-1px;color:#081219;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.6)}#recMap .rlay>.rpt.on{border-color:#fff;width:38px;height:38px;z-index:2}#recMap.mk .rlay>.rpt{pointer-events:none;opacity:.5}
 #ptBody{display:grid;gap:8px}#ptBody .rmkh{margin:0;font-size:17px;font-weight:700}#ptBody #recMap{height:min(58vh,560px);margin-top:0}#ptBody #rHani:empty,#ptBody #ptEd:empty,#ptBody #rMk:empty,#ptBody #ptFx:empty{display:none}
 .ptsp{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px}.ptsp button,.ptsp select{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer;padding:0 6px}.ptsp button.on{background:var(--sea);border-color:var(--sea);color:#04202b}
+.ptst{margin:4px 0 0;padding:9px 12px;border-radius:12px;font-size:15px;background:var(--card2);color:var(--sub)}.ptst.ok{color:#7ee2b4}.ptst.ng{color:#ffd36b}.ptst button{display:block;margin-top:8px;min-height:42px;padding:0 16px;border-radius:12px;border:1px solid var(--sea);background:none;color:var(--sea);font-weight:700;cursor:pointer}
 #ptMd button{font-size:16px}#ptMd button.on{background:var(--sun);color:#081219}.ptf{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.ptf button{display:flex;align-items:center;gap:6px;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card2);padding:4px 12px;font-size:15px;cursor:pointer}.ptf button.on{border-color:#fff;box-shadow:0 0 0 1px #fff inset;font-weight:700}.ptf i,.ptn i{flex:none;display:inline-block;width:14px;height:14px;border-radius:50%}
 .ptn{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:19px}.ptn small{font-size:14px;font-weight:400;color:var(--sub)}.ptc{font-size:17px;font-weight:700;margin:4px 0 0}.ptbk{padding-bottom:12px;font-size:15px}.ptbk p{margin:0}.ptbk .shb{margin:10px 0}.ptbk textarea{width:100%;font:inherit;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px}
 @media (min-width:900px){#ptSheet{align-items:center}#ptSheet .sh{max-width:min(1100px,96vw);max-height:95vh;border-radius:20px}}
@@ -543,7 +544,7 @@ main{max-width:1560px;display:grid;grid-template-columns:minmax(380px,460px) min
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/30 23:18';
+const APP_VER = '12/30 23:25';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -827,11 +828,11 @@ if (lsGetRaw('pinsReset1') !== '1') {
   try { localStorage.setItem('pinsReset1', '1'); } catch (e) {}
 }
 for (const p of PINS) SPOTS.push(p);
-const savePins = () => { try { localStorage.setItem('pins', JSON.stringify(PINS)); } catch (e) {} };
+const savePins = () => { try { localStorage.setItem('pins', JSON.stringify(PINS)); } catch (e) {} syncSoon(); };
 // 自分の印（この端末に保存）。k: ar=この辺に何がある（memo=何が・r=広さの半径m）/ ok=釣りできる / no=立入禁止 / ft=足場わるい / dp=深さ・底 / ot=そのほか
 //   d=測った深さm・t=測った時刻・lw=大潮の干潮にそろえた深さ（d − そのときの潮の高さ。潮の高さは最低水面からの計算値）
 let MARKS = []; try { MARKS = JSON.parse(localStorage.getItem('marks') || '[]').filter(m => m && m.id && num2(m.lat) && num2(m.lon)); } catch (e) {}
-const saveMarks = () => { try { localStorage.setItem('marks', JSON.stringify(MARKS)); } catch (e) {} };
+const saveMarks = () => { try { localStorage.setItem('marks', JSON.stringify(MARKS)); } catch (e) {} syncSoon(); };
 // お気に入り（上の釣り場の列に出るもの）。最初は今までの8か所
 const FAV_DEF = ['myojin','nafuri','kugunari','fukkiura','takehama','ishinomaki','onagawa','ayukawa'];
 let FAV = FAV_DEF.slice(); try { const f = JSON.parse(localStorage.getItem('fav') || 'null'); if (Array.isArray(f)) FAV = f; } catch (e) {}
@@ -2379,8 +2380,8 @@ fishBody.addEventListener('click', e => {
   if (e.target.closest('[data-pts]')) { openPts(); return; }
   if (e.target.closest('[data-dep]')) {   // 深さは、この端末のこの場所だけに保存する。両方空にすると元に戻る
     const a = [depF.value, depC.value].map(parseFloat), m = lsObj('depth');
-    if (a.every(num) && a.every(v => v >= 0.5 && v <= 60)) m[spot.id] = a; else if (!depF.value && !depC.value) delete m[spot.id]; else { alert('足元と投げた先の両方に、0.5〜60の数字を入れてください'); return; }
-    lsPut('depth', m); render(); return;
+    if (a.every(num) && a.every(v => v >= 0.5 && v <= 60)) m[spot.id] = a; else if (!depF.value && !depC.value) { delete m[spot.id]; synGone('dep:' + spot.id); } else { alert('足元と投げた先の両方に、0.5〜60の数字を入れてください'); return; }
+    lsPut('depth', m); syncSoon(); render(); return;
   }
   if (e.target.closest('[data-fwhy]')) { fishWhy = fishOpen; drawFish(); return; }
   const so = e.target.closest('[data-fsort]'); if (so) { fishSort = so.dataset.fsort; try { localStorage.setItem('fishSort', fishSort); } catch (er) {} drawFish(); return; }
@@ -2950,7 +2951,7 @@ function drawMarks() {
 pickMap.addEventListener('click', e => {
   const b = e.target.closest('[data-mkdel]'); if (!b) return;
   const m = MARKS.find(x => x.id === b.dataset.mkdel); if (!m || !confirm(`この印（${(MK[m.k] || MK.ot)[2]}）を消します。元に戻せません。よろしいですか？`)) return;
-  MARKS = MARKS.filter(x => x !== m); saveMarks(); pmap.closePopup(); drawMarks();
+  MARKS = MARKS.filter(x => x !== m); synGone(m.id); saveMarks(); pmap.closePopup(); drawMarks();
 });
 pickInfo.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || (!pickSel && b.id !== 'pkCopy' && b.id !== 'pkRecv')) return;
@@ -2967,7 +2968,7 @@ pickInfo.addEventListener('click', e => {
   if (b.id === 'pkDel') {
     if (!confirm(`「${pickSel.name}」を消します。元に戻せません。よろしいですか？`)) return;
     const sp = pickSel; endMove();
-    PINS.splice(PINS.indexOf(sp), 1); SPOTS.splice(SPOTS.indexOf(sp), 1); savePins();
+    PINS.splice(PINS.indexOf(sp), 1); SPOTS.splice(SPOTS.indexOf(sp), 1); synGone(sp.id); synGone('dep:' + sp.id); savePins();
     FAV = FAV.filter(x => x !== sp.id); saveFav();
     pickSel = null; if (spot === sp) setSpot(nearestSpot(sp.lat, sp.lon)); drawPins(); drawPickInfo(); drawTabs(); return;
   }
@@ -3285,7 +3286,7 @@ function mkBtn(b) {
     if (i < 0) MARKS.push(m); else MARKS[i] = m;
     saveMarks(); mkDraft = null; if (pmap) drawMarks();
   } else {
-    if (b.dataset.mka === 'del') { if (!confirm(`「${mkDraft.memo}」を消します。元に戻せません。よろしいですか？`)) return; MARKS = MARKS.filter(x => x.id !== mkDraft.id); saveMarks(); if (pmap) drawMarks(); }
+    if (b.dataset.mka === 'del') { if (!confirm(`「${mkDraft.memo}」を消します。元に戻せません。よろしいですか？`)) return; MARKS = MARKS.filter(x => x.id !== mkDraft.id); synGone(mkDraft.id); saveMarks(); if (pmap) drawMarks(); }
     mkDraft = null;
   }
   drawMkForm(); drawPins2();
@@ -3538,14 +3539,14 @@ async function mountRecMap() {
   lockHani(); drawMkForm(); setTimeout(() => { if (haniEdit || (F.key === rmKey && zoomed())) drawView(); else fitHani(); }, 60);
 }
 // ===== 釣れた点（12/30）：絵の上に、釣れた所と、投げてだめだった所を打って残す =====
-// 「どこを狙うか」は言葉でまとめにくいので、点をためて目で見る。端末の中（localStorage 'tpts'）だけに残す。絵と地形の書き足しは、記録の画面の部品を使い回す
+// 「どこを狙うか」は言葉でまとめにくいので、点をためて目で見る。端末（localStorage 'tpts'）に残し、受付に預けて端末どうしでそろえる（syn）。絵と地形の書き足しは、記録の画面の部品を使い回す
 const PT_MORE = [{ id: 'karakuwa', name: '唐桑', area: '雄勝', lat: 38.51364, lon: 141.4795 }];
 const PT_TOP = ['nafuri', 'myojin', 'karakuwa'];
 const PT_COL = { 'ヒラメ':'#ffb347','カレイ':'#e8d27a','アイナメ':'#c58bff','ソイ':'#8fa3ff','メバル':'#ff8fb0','シーバス':'#5fd0ff','アジ':'#7ee2b4','サバ':'#36c9a0','アナゴ':'#d7a37a','キジハタ':'#ff6b4a','コチ':'#c9d65a','ドンコ':'#b0a0c0' };
 const ptCol = p => !p.ok ? '#9aa7af' : PT_COL[p.f] || `hsl(${[...p.f].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7) % 360} 70% 70%)`;
 let PTS = lsArr('tpts').filter(p => p && p.id && num(p.lat) && num(p.lon)), ptOn = false, ptSpotId = '', ptMode = 1, ptFish = 'ヒラメ', ptSel = null, ptF = '', ptT = '', ptRec = false;
 function lsArr(k) { try { const a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-function savePts() { try { localStorage.setItem('tpts', JSON.stringify(PTS)); return true; } catch (e) { alert('この端末に保存できませんでした'); return false; } }
+function savePts() { try { localStorage.setItem('tpts', JSON.stringify(PTS)); syncSoon(); return true; } catch (e) { alert('この端末に保存できませんでした'); return false; } }
 const ptSpot = () => PT_MORE.find(x => x.id === ptSpotId) || SPOTS.find(x => x.id === ptSpotId) || SPOTS[0];
 const PT_TM = ['朝まずめ', '昼', '夕まずめ', '夜'];
 const ptShow = p => (!ptF || (ptF === '×' ? !p.ok : p.ok && p.f === ptF)) && (!ptT || p.t === ptT);
@@ -3554,14 +3555,14 @@ function openPts() {
   ptOn = true; ptSpotId = ptSpotId || (PT_TOP.includes(spot.id) ? spot.id : /唐桑/.test(spot.name) ? 'karakuwa' : SPOTS.includes(spot) && !spot.pin && !spot.view ? spot.id : 'myojin');
   ptMode = 1; rPinNo = 1; mkDraft = null; ptSel = null; recBody.innerHTML = ''; ptDraw(); ptSheet.hidden = false; ptSheet.querySelector('.sh').scrollTop = 0;
 }
-function closePts() { ptSheet.hidden = true; ptOn = false; haniEdit = false; rPinNo = 1; mkDraft = null; ptSel = null; ptBody.innerHTML = ''; rmKey = ''; if (ptRec) rec = null; }
+function closePts() { ptSheet.hidden = true; ptOn = false; haniEdit = false; rPinNo = 1; mkDraft = null; ptSel = null; ptBody.innerHTML = ''; rmKey = ''; render(); if (ptRec) rec = null; }
 function ptDraw() {
   const oth = SPOTS.filter(s => !PT_TOP.includes(s.id) && !s.view), cur = ptSpot();
   ptBody.innerHTML = `<div class="ptsp">${PT_TOP.map(id => { const s = PT_MORE.find(x => x.id === id) || SPOTS.find(x => x.id === id); return `<button type="button" data-ps="${id}" class="${id === ptSpotId ? 'on' : ''}">${esc(s.name)}</button>`; }).join('')}<select id="ptOth" aria-label="ほかの浜"><option value="">ほかの浜</option>${oth.map(s => `<option value="${esc(s.id)}"${s.id === cur.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div>
   <div class="seg" id="ptMd">${[[1, '釣れた'], [2, 'だめだった'], [3, '地形を書く']].map(([k, n]) => `<button type="button" data-pm="${k}">${n}</button>`).join('')}</div>
-  <div id="ptFx"></div><p class="rmkh" id="ptHint"></p><div id="rMapSlot"></div><div id="rMk"></div><div id="ptEd"></div><div id="ptLg"></div><p id="rHani"></p>
-  <details class="smore" id="ptBk"><summary>控え（点を失くさないために）</summary><div class="ptbk"><p>点はこの端末の中だけにあります。たまったら控えを取っておくと安心です</p><div class="shb"><button type="button" data-pb="out">控えをコピー</button><button type="button" data-pb="in">控えから戻す</button></div><textarea id="ptTx" rows="4" placeholder="戻すときは、ここに控えを貼ってから「控えから戻す」" aria-label="控え"></textarea><p id="ptBm"></p></div></details>`;
-  ptParts(); mountRecMap();
+  <div id="ptFx"></div><p class="rmkh" id="ptHint"></p><div id="rMapSlot"></div><div id="rMk"></div><div id="ptEd"></div><div id="ptLg"></div><p id="ptSt" class="ptst"></p><p id="rHani"></p>
+  <details class="smore" id="ptBk"><summary>控えを取る・戻す</summary><div class="ptbk"><p>文にして手元に残せます。ヒカリに見せるときも、これを貼ります</p><div class="shb"><button type="button" data-pb="out">控えをコピー</button><button type="button" data-pb="in">控えから戻す</button></div><textarea id="ptTx" rows="4" placeholder="戻すときは、ここに控えを貼ってから「控えから戻す」" aria-label="控え"></textarea><p id="ptBm"></p></div></details>`;
+  ptParts(); mountRecMap(); synShow();
 }
 function ptParts() {
   const mine = PTS.filter(p => p.sp === ptSpotId), cnt = {}; mine.forEach(p => { const k = p.ok ? p.f : '×'; cnt[k] = (cnt[k] || 0) + 1; });
@@ -3624,11 +3625,104 @@ ptBody.addEventListener('click', e => {
   if (D.pf != null) { if (D.pf) ptFish = D.pf; else { const n = prompt('魚の名前'); if (!n || !n.trim()) return; ptFish = n.trim().slice(0, 20); } ptSel = null; ptParts(); drawPins2(); return; }
   if (D.pt && ptSel) { ptSel.t = ptSel.t === D.pt ? '' : D.pt; savePts(); ptParts(); return; }
   if (D.pe === 'ok') { ptSel = null; ptParts(); drawPins2(); return; }
-  if (D.pe === 'del' && ptSel) { if (!confirm('この点を消します。元に戻せません。よろしいですか？')) return; PTS = PTS.filter(p => p !== ptSel); savePts(); ptSel = null; ptParts(); drawPins2(); return; }
+  if (D.pe === 'del' && ptSel) { if (!confirm('この点を消します。元に戻せません。よろしいですか？')) return; PTS = PTS.filter(p => p !== ptSel); synGone(ptSel.id); savePts(); ptSel = null; ptParts(); drawPins2(); return; }
   if (D.pl != null) { ptF = D.pl; ptSel = null; ptParts(); drawPins2(); return; }
   if (D.pw != null) { ptT = D.pw; ptSel = null; ptParts(); drawPins2(); return; }
+  if (D.pset) { closePts(); openRec(); const m = [...recBody.querySelectorAll('details.memo')].find(x => x.textContent.includes('送り先の設定')); if (m) { m.open = true; m.scrollIntoView({ block: 'center' }); } return; }
   if (D.pb) ptBackup(D.pb);
 });
+
+// ===== 端末どうしでそろえる（12/30）：釣れた点・地形の印・自分の場所・浜の深さを、釣果の受付（スプレッドシート「点の控え」）に預けて、どの端末でも同じにする =====
+// 圏外では端末の分だけで動き、つながったら合わせる。同じ物を両方で直したら、あとから直したほうが残る
+// 'syn' = { first, at, it: { 番号: { u:更新, h:最後にそろえた中身, d:消した, p:まだ送れていない } } }。今の中身と h を比べて、変わった物だけ送る
+let synSt = '', synBusy = false, synAgain = false, synT = 0;
+const synOn = () => { const c = recCfg(); return !!(c.url && c.token); };
+function synNow() {   // 今この端末にある物
+  const o = {}, put = (k, id, v) => { o[id] = { k, v: JSON.stringify(v) }; };
+  for (const p of PTS) put('pt', p.id, { sp: p.sp, lat: p.lat, lon: p.lon, ok: p.ok, f: p.f, t: p.t || '', m: p.m || null, memo: p.memo || '', at: p.at || 0 });
+  for (const m of MARKS) { const { id, ...r } = m; put('mk', id, r); }
+  for (const p of PINS) put('pin', p.id, { name: p.name, area: p.area, lat: p.lat, lon: p.lon, tide: p.tide, ws: p.ws, city: p.city });
+  for (const [id, a] of Object.entries(lsObj('depth'))) put('dep', 'dep:' + id, a);
+  return o;
+}
+const synStr = (v, n) => String(v ?? '').replace(/[\u0000-\u001f]/g, '').slice(0, n), synNm = (v, n) => synStr(v, n).replace(/[<>&"']/g, '');
+function synPut(x) {   // 受け取った一つを、この端末に入れる（形がおかしい物は入れない）
+  let v; try { v = JSON.parse(x.v); } catch (e) { return false; }
+  const up = (arr, o) => { const i = arr.find(z => z.id === o.id); if (i) { for (const k in i) if (!(k in o)) delete i[k]; Object.assign(i, o); } else arr.push(o); return i; };
+  if (x.k === 'dep') { const m = lsObj('depth'), ok = Array.isArray(v) && v.length === 2 && v.every(n => num(n) && n >= 0.5 && n <= 60); if (ok) { m[x.id.slice(4)] = v; lsPut('depth', m); } return ok; }
+  if (!v || !num(v.lat) || !num(v.lon) || v.lat < 20 || v.lat > 50 || v.lon < 120 || v.lon > 155 || !/^[\w.\-]+$/.test(x.id)) return false;
+  if (x.k === 'pt') { up(PTS, { id: x.id, sp: synNm(v.sp, 40), lat: v.lat, lon: v.lon, ok: v.ok ? 1 : 0, f: v.ok ? synStr(v.f, 20) || '？' : '', t: PT_TM.includes(v.t) ? v.t : '', m: v.m >= 1 && v.m <= 12 ? +v.m : null, memo: synStr(v.memo, 60), at: +v.at || 0 }); return true; }
+  if (x.k === 'mk') { if (!MK[v.k]) return false; const o = { id: x.id, k: v.k, lat: v.lat, lon: v.lon, b: synStr(v.b, 20), memo: synStr(v.memo, 80) }; for (const k of ['d', 't', 'th', 'lw', 'r']) if (num(v[k])) o[k] = v[k]; up(MARKS, o); return true; }
+  if (x.k === 'pin') {
+    const nr = nearestSpot(v.lat, v.lon), o = { id: x.id, name: synNm(v.name, 40) || '地図の地点', area: nr.area, lat: v.lat, lon: v.lon, tide: nr.tide, ws: nr.ws, city: nr.city, pin: true };
+    if (!up(PINS, o)) SPOTS.push(o); return true;
+  }
+  return false;
+}
+function synDel(x) {
+  if (x.k === 'pt') { PTS = PTS.filter(p => p.id !== x.id); if (ptSel && ptSel.id === x.id) ptSel = null; }
+  else if (x.k === 'mk') MARKS = MARKS.filter(m => m.id !== x.id);
+  else if (x.k === 'dep') { const m = lsObj('depth'); delete m[x.id.slice(4)]; lsPut('depth', m); }
+  else { const s = PINS.find(p => p.id === x.id); if (!s) return; PINS.splice(PINS.indexOf(s), 1); SPOTS.splice(SPOTS.indexOf(s), 1); FAV = FAV.filter(f => f !== x.id); saveFav(); if (spot === s) setSpot(nearestSpot(s.lat, s.lon)); }
+}
+async function synCall(items) {
+  const c = recCfg(), ac = new AbortController(), tm = setTimeout(() => ac.abort(), 25000);
+  try {
+    const j = await (await fetch(c.url, { method: 'POST', body: JSON.stringify({ token: c.token, action: 'ten', rows: [], items }), signal: ac.signal })).json();
+    if (!j.ok) throw { why: /合言葉/.test(j.error || '') ? 'word' : 'err' };
+    if (!Array.isArray(j.items)) throw { why: 'old' };
+    return j.items;
+  } finally { clearTimeout(tm); }
+}
+function synTake(list, J, first) {   // 受け取った全部を、この端末と突き合わせる
+  const cur = synNow(), srv = new Set(list.map(x => x.id)); let n = 0;
+  for (const x of list) {
+    const j = J.it[x.id], c = cur[x.id];
+    if (j && j.u >= x.u) { if (j.p && j.u === x.u) delete j.p; continue; }
+    if (j && (c ? c.v !== j.h : !j.d)) continue;   // 待っている間に、この端末でも直していた：次の回で送る
+    if (x.d) { if (c) { synDel(x); n++; } J.it[x.id] = { u: x.u, h: '', d: 1 }; continue; }
+    if (first && !c && (x.k === 'pin' || x.k === 'mk')) {   // はじめてそろえるとき：QRで送って二重になっている同じ物は、一つにまとめる
+      let v = {}; try { v = JSON.parse(x.v); } catch (e) {}
+      const same = (x.k === 'pin' ? PINS : MARKS).find(o => !srv.has(o.id) && (x.k === 'pin' ? o.name === v.name : o.k === v.k && (o.memo || '') === (v.memo || '')) && Math.hypot(o.lat - v.lat, (o.lon - v.lon) * 0.78) < 0.00005);
+      if (same) { if (x.k === 'mk') synDel({ k: 'mk', id: same.id }); else { const dep = lsObj('depth'); if (dep[same.id]) { dep[x.id] = dep[same.id]; delete dep[same.id]; lsPut('depth', dep); } FAV = FAV.map(f => f === same.id ? x.id : f); saveFav(); if (spot === same) { try { localStorage.setItem('spot', x.id); } catch (e) {} } same.id = x.id; } }
+    }
+    if (synPut(x)) { n++; const c2 = synNow()[x.id]; J.it[x.id] = { u: x.u, h: c2 ? c2.v : '' }; }
+  }
+  for (const id in J.it) if (!srv.has(id) && !J.it[id].d && !J.it[id].p) { J.it[id].p = 1; synAgain = true; }   // 控えのほうで行が消えていたら、送り直す
+  if (n) { try { localStorage.setItem('tpts', JSON.stringify(PTS)); localStorage.setItem('marks', JSON.stringify(MARKS)); localStorage.setItem('pins', JSON.stringify(PINS)); } catch (e) {} }
+  return n;
+}
+function synGone(id) { if (!id) return; const g = lsObj('syngone'); g[id] = 1; lsPut('syngone', g); }
+async function synGo() {
+  if (!synOn()) { synSt = 'none'; synShow(); return; }
+  if (synBusy) { synAgain = true; return; }
+  synBusy = true; synAgain = false; clearTimeout(synT); let n = 0;
+  const J = Object.assign({ it: {} }, lsObj('syn')), keep = () => lsPut('syn', J);
+  try {
+    if (!J.first) { n += synTake(await synCall([]), J, true); J.first = 1; keep(); }
+    const cur = synNow(), now = Date.now();
+    for (const id in cur) { const j = J.it[id]; if (!j || j.d || j.h !== cur[id].v) J.it[id] = { u: Math.max(now, (j ? j.u : 0) + 1), h: cur[id].v, p: 1 }; }
+    // 消すのは、この端末で「消す」を押した物だけ。押していないのに無い物は、端末の掃除で消えたと見て、控えから戻す
+    const pushed = lsObj('syngone'), took = Object.keys(pushed);
+    for (const id in J.it) if (!J.it[id].d && !cur[id]) { if (pushed[id]) J.it[id] = { u: Math.max(now, J.it[id].u + 1), h: '', d: 1, p: 1, k: id.startsWith('dep:') ? 'dep' : id.startsWith('tp') ? 'pt' : id.startsWith('pin') ? 'pin' : 'mk' }; else delete J.it[id]; }
+    keep();
+    const out = Object.entries(J.it).filter(([, j]) => j.p).map(([id, j]) => ({ id, k: cur[id] ? cur[id].k : j.k, u: j.u, d: j.d ? 1 : 0, v: j.d ? '' : j.h }));
+    n += synTake(await synCall(out), J, false);
+    for (const x of out) if (J.it[x.id] && J.it[x.id].u === x.u) delete J.it[x.id].p;
+    const g = lsObj('syngone'); took.forEach(id => delete g[id]); lsPut('syngone', g); J.at = Date.now(); keep(); synSt = 'ok';
+  } catch (e) { keep(); synSt = e && e.why || 'net'; synAgain = false; }
+  synBusy = false; synShow();
+  if (n) { const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); if (!typing) { if (ptOn) { ptParts(); drawPins2(); } else render(); } drawTabs(); if (pmap) { drawPins(); drawMarks(); } }
+  if (synAgain) syncSoon();
+}
+function syncSoon() { if (!synOn()) return; clearTimeout(synT); synT = setTimeout(synGo, 2500); }
+function synShow() {
+  const el = document.getElementById('ptSt'); if (!el) return; const at = lsObj('syn').at; const st = synOn() ? synSt === 'none' ? '' : synSt : 'none';
+  el.className = 'ptst ' + (st === 'ok' ? 'ok' : st === '' ? '' : 'ng');
+  el.innerHTML = st === 'ok' ? `ほかの端末とそろえました（${hm(at)}）` : st === 'none' ? '今は、この端末の中だけに残ります。釣果の記録の「送り先の設定」を入れると、ほかの端末と同じになります<button type="button" data-pset="1">設定を開く</button>'
+    : st === 'old' ? '受付のプログラムが前のままなので、まだそろえられません。点はこの端末に残っています' : st === 'word' ? '合言葉が違うので、そろえられません。「送り先の設定」を直してください<button type="button" data-pset="1">設定を開く</button>'
+    : st ? '今はつながりません。点はこの端末に残っていて、つながったら自動でそろえます' : 'そろえています…';
+}
 
 function openRec() { if (!rec) { rec = newRec(); rPinNo = 1; } recMsg = null; drawRec(); recSheet.hidden = false; recSheet.querySelector('.sh').scrollTop = 0; }
 recBtn.addEventListener('click', openRec);
@@ -3686,7 +3780,7 @@ function saveRecCfg() {
   const url = m ? m[0] : '';
   if (raw && !url) { recMsg = ['ng', 'アドレスの形が違います（https://script.google.com/macros/s/…/exec）']; drawRec(); return; }
   try { localStorage.setItem('rec_cfg', JSON.stringify({ url, token })); } catch (e) {}
-  recMsg = ['ok', '送り先をこの端末に保存しました']; drawRec();
+  recMsg = ['ok', '送り先をこの端末に保存しました']; drawRec(); syncSoon();
 }
 // PC：写真のファイルを画面に落として足す
 recSheet.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); recSheet.classList.add('drop'); } });
@@ -3889,8 +3983,8 @@ Promise.all([loadSuion(), loadSstSt(), loadRiver(), loadSou(), loadKawa(), loadN
 checkPinLink();
 loadDem().then(render);
 loadObs(spot.tide).then(render);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { chkVer(); loadObs(spot.tide).then(render); } });
-chkVer();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { chkVer(); syncSoon(); loadObs(spot.tide).then(render); } });
+chkVer(); syncSoon(); addEventListener('online', syncSoon);
 loadWx(spot).then(render);
 loadAir(spot).then(render);
 loadFrames();
