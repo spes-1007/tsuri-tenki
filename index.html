@@ -544,7 +544,7 @@ main{max-width:1560px;display:grid;grid-template-columns:minmax(380px,460px) min
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/31 00:17';
+const APP_VER = '12/31 00:25';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -715,12 +715,16 @@ function predict(st, ms) {
 const SPOTS = [
   // 緯度経度は漁港（海ぎわ）の位置。12/8 に集落の代表点から移した
   { id:'myojin', name:'明神', area:'雄勝', lat:38.51896, lon:141.48203, tide:'鮎川', ws:'江島', city:'0420200' },
-  { id:'nafuri', name:'名振西', area:'雄勝', lat:38.5339, lon:141.49653, tide:'鮎川', ws:'江島', city:'0420200' },
+  { id:'nafuri', name:'名振東', area:'雄勝', lat:38.5339, lon:141.49653, tide:'鮎川', ws:'江島', city:'0420200' },   // 12/31 まで「名振西」と出していたが、東の港だった
+  { id:'nafuri_w', name:'名振西', area:'雄勝', lat:38.53499, lon:141.49292, tide:'鮎川', ws:'江島', city:'0420200' },
   { id:'kugunari', name:'十八成浜', area:'牡鹿', lat:38.30743, lon:141.48928, tide:'鮎川', ws:'田代島', city:'0420200' },
   { id:'fukkiura', name:'福貴浦', area:'牡鹿', lat:38.35252, lon:141.44588, tide:'石巻', ws:'田代島', city:'0420200' },
   { id:'takehama', name:'竹浜', area:'牡鹿', lat:38.36479, lon:141.43211, tide:'石巻', ws:'田代島', city:'0420200' },
   { id:'ishinomaki', name:'石巻港', area:'石巻', lat:38.4, lon:141.28, tide:'石巻', ws:'田代島', city:'0420200' },
   { id:'onagawa', name:'女川港', area:'女川', lat:38.44436, lon:141.44844, tide:'鮎川', ws:'江島', city:'0458100' },
+  // 松島（12/31）。潮は塩釜、水温は県の桂島。地形（風裏）のデータの外で、波は湾の外の値しかないので出さない
+  { id:'matsushima', name:'松島港', area:'松島', lat:38.36956, lon:141.0653, tide:'塩釜', ws:'桂島', city:'0440100' },
+  { id:'isozaki', name:'磯崎漁港', area:'松島', lat:38.3755, lon:141.0805, tide:'塩釜', ws:'桂島', city:'0440100' },
   { id:'ayukawa', name:'鮎川', area:'牡鹿', lat:38.29455, lon:141.50666, tide:'鮎川', ws:'田代島', city:'0420200' },
 ];
 // 中別（浜）の一覧。scripts/naka.py で作った（12/8）。材料は
@@ -811,7 +815,7 @@ const PORTS = [
   ['h_吉浜','吉浜','北上',38.57678,141.45858,'鮎川','江島','0420200',0,'十三浜（OSMの目安）']
 ];
 // 上の8か所は集落の代表点なので、風裏の判定には漁港の位置（国土数値情報）を使う。石巻港は港の岸壁あたり
-const LEE_PT = {"myojin": [38.51896, 141.48203], "nafuri": [38.5339, 141.49653], "kugunari": [38.30743, 141.48928], "fukkiura": [38.35252, 141.44588], "takehama": [38.36479, 141.43211], "onagawa": [38.44436, 141.44844], "ayukawa": [38.29455, 141.50666]};
+const LEE_PT = {"myojin": [38.51896, 141.48203], "nafuri": [38.5339, 141.49653], "nafuri_w": [38.53499, 141.49292], "kugunari": [38.30743, 141.48928], "fukkiura": [38.35252, 141.44588], "takehama": [38.36479, 141.43211], "onagawa": [38.44436, 141.44844], "ayukawa": [38.29455, 141.50666]};
 LEE_PT.ishinomaki = [38.4215, 141.2905];
 for (const s of SPOTS) if (LEE_PT[s.id]) [s.llat, s.llon] = LEE_PT[s.id];
 for (const [id, name, area, lat, lon, tide, ws, city, kind, src] of PORTS) SPOTS.push({ id, name, area, lat, lon, tide, ws, city, kind, src });
@@ -834,16 +838,18 @@ const savePins = () => { try { localStorage.setItem('pins', JSON.stringify(PINS)
 let MARKS = []; try { MARKS = JSON.parse(localStorage.getItem('marks') || '[]').filter(m => m && m.id && num2(m.lat) && num2(m.lon)); } catch (e) {}
 const saveMarks = () => { try { localStorage.setItem('marks', JSON.stringify(MARKS)); } catch (e) {} syncSoon(); };
 // お気に入り（上の釣り場の列に出るもの）。最初は今までの8か所
-const FAV_DEF = ['myojin','nafuri','kugunari','fukkiura','takehama','ishinomaki','onagawa','ayukawa'];
+const FAV_DEF = ['myojin','nafuri','kugunari','fukkiura','takehama','ishinomaki','onagawa','ayukawa','nafuri_w','matsushima'];
 let FAV = FAV_DEF.slice(); try { const f = JSON.parse(localStorage.getItem('fav') || 'null'); if (Array.isArray(f)) FAV = f; } catch (e) {}
 const isFav = s => FAV.includes(s.id);
 const saveFav = () => { try { localStorage.setItem('fav', JSON.stringify(FAV)); } catch (e) {} };
-const AREAS = ['雄勝','北上','河北','女川','牡鹿','石巻'];
+const AREAS = ['雄勝','北上','河北','女川','牡鹿','石巻','松島'];
 const lastByArea = {};
 const AYH = parse(AY_HARM);
 const STATIONS = {
   '鮎川': { code:'113431', z0:88, lon:141 + 30/60 + 19/3600, harm:AYH },
   '石巻': { code:'113404', z0:90, lon:141 + 16/60, harm:derive(AYH, { M2:{H:32.92,k:114.57}, S2:{H:15.37,k:149.44}, K1:{H:24.26,k:169.43}, O1:{H:19.54,k:152.87} }) },
+  // 塩釜は気象庁の潮位表の主要4分潮（2026年の一覧表）。実際の潮位は取れないので計算だけ
+  '塩釜': { code:'', z0:92, lon:141 + 2/60, harm:derive(AYH, { M2:{H:34.72,k:117.82}, S2:{H:15.82,k:152.91}, K1:{H:24.73,k:170.41}, O1:{H:19.50,k:153.96} }) },
 };
 
 // ===== 設定（表示項目と判定基準） =====
@@ -1014,6 +1020,7 @@ const wxStale = {};
 const cacheKey = id => 'wx_' + id;
 function saveCache(k, v) { try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), v })); } catch (e) {} }
 function readCache(k) { try { const c = JSON.parse(localStorage.getItem(k) || 'null'); return c && c.v ? c : null; } catch (e) { return null; } }
+const isBay = sp => (sp.pin || sp.view ? nearestSpot(sp.lat, sp.lon) : sp).area === '松島';   // 湾の中：波の予報は外の海の値なので使わない
 async function loadWx(sp) {
   if (wx[sp.id]) return;
   const q = `latitude=${sp.lat}&longitude=${sp.lon}&timezone=Asia%2FTokyo&forecast_days=${DAYS}`;
@@ -1038,7 +1045,7 @@ async function loadWx(sp) {
   put(a, 'jma_seamless', { ws:'wind_speed_10m', wd:'wind_direction_10m', wc:'weather_code', pr:'precipitation', tp:'temperature_2m', ft:'apparent_temperature', hu:'relative_humidity_2m', ps:'pressure_msl', cc:'cloud_cover', sn:'snowfall' });
   put(g, 'ecmwf_ifs', { _ew:'wind_speed_10m', _eg:'wind_gusts_10m', _ec:'weather_code' });
   put(g, 'gfs_seamless', { _fc:'weather_code', pop:'precipitation_probability', vis:'visibility', _fw:'wind_speed_10m', _fg:'wind_gusts_10m' });
-  put(m, '', { wv:'wave_height', wvd:'wave_direction', wvp:'wave_period', sw:'swell_wave_height', swd:'swell_wave_direction', swp:'swell_wave_period', sst:'sea_surface_temperature' });
+  put(m, '', isBay(sp) ? { sst:'sea_surface_temperature' } : { wv:'wave_height', wvd:'wave_direction', wvp:'wave_period', sw:'swell_wave_height', swd:'swell_wave_direction', swp:'swell_wave_period', sst:'sea_surface_temperature' });
   for (const t in rows) {
     const r = rows[t];
     const [mw, mg] = num(r._eg) ? [r._ew, r._eg] : [r._fw, r._fg];
@@ -1209,7 +1216,7 @@ async function loadWxAll() {
         const o = { t0: h.time[0], ws: [], wd: [], g: [], wv: [], th: [] }, mh = marr[i] && marr[i].hourly, wvT = mh && mh.time ? Object.fromEntries(mh.time.map((t, k) => [t, mh.wave_height[k]])) : {};
         const cds = ['jma_seamless', 'ecmwf_ifs', 'gfs_seamless'].map(m => h['weather_code_' + m] || []);
         h.time.forEach((t, k) => {
-          o.wv.push(num(wvT[t]) ? wvT[t] : null); o.th.push(cds.some(c => num(c[k]) && c[k] >= 95) ? 1 : 0);
+          o.wv.push(num(wvT[t]) && !isBay(s) ? wvT[t] : null); o.th.push(cds.some(c => num(c[k]) && c[k] >= 95) ? 1 : 0);
           const w = ws[k]; o.ws.push(num(w) ? Math.round(w * 10) / 10 : null); o.wd.push(num(wd[k]) ? Math.round(wd[k]) : null);
           const [mw, mg] = num(eg[k]) ? [ew[k], eg[k]] : [fw[k], fg[k]];
           o.g.push(num(w) && num(mg) ? Math.round(w * Math.min(GF_MAX, Math.max(GF_MIN, num(mw) && mw >= 0.5 ? mg / mw : 1.5)) * 10) / 10 : null);
@@ -1355,6 +1362,7 @@ function wxDay(rows) {
 // 魚は沖から入ってくるので、足元と沖の両方で見て、良いほうを採る。塩分は川の水が効く足元だけ、濁りは両方に効かせる
 // 釣れた月（本人たちの釣果だけ。公開ページなので浜の名前は出さない）。その月と前後1か月は×にしない
 const CAUGHT = { 'ヒラメ': [12], 'ホウボウ': [12], 'マコガレイ': [12], 'アイナメ': [2], 'スズキ': [7, 9], 'マゴチ': [10], 'マアジ': [9] };
+// 雄勝・牡鹿で釣れた分なので、松島湾には使わない（fishCalc）
 const caughtAt = (f, d) => (CAUGHT[f.n] || []).find(m => [0, 1, 11].includes(Math.abs(m - +d.slice(5, 7))));
 // 食う時間の向き（v=夕まずめ、n=暗くなってから）。並び順と一言だけに使い、判定には足さない
 const EAT = { 'マアジ':'v','マサバ':'v','スズキ':'v','ヒラメ':'v','ブリ':'v','サワラ':'v','シロメバル':'n','クロソイ':'n','キツネメバル':'n','タケノコメバル':'n','ムラソイ':'n','カサゴ':'n','エゾメバル':'n','チゴダラ':'n','マアナゴ':'n' };
@@ -1380,7 +1388,7 @@ function fishCalc(d) {
     if (E) src.push([Q && Q.steep ? '投げた先' : '沖', E.v + (f.bt ? fz ?? dz : 0), 0]); else if (!Fd) src.push(['実測', w.v, 0]);
     const c = src.map(([nm, v, s]) => { const jt = judgeFish(f, v); return { nm, v, jt, js: s, S, j: jt == null ? null : Math.max(jt, s) }; });
     const ok = fishRange(f).ok; for (const x of c) x.gap = !ok || !num(x.v) ? 0 : Math.max(0, ok[0] - x.v, x.v - ok[1]);   // ◎の水温まであと何℃か
-    const best = c.reduce((a, b) => (b.j ?? 9) < (a.j ?? 9) || (b.j === a.j && b.gap < a.gap) ? b : a), ct = caughtAt(f, d), ss = ct ? true : inSeason(f, d), et = EAT[f.n];
+    const best = c.reduce((a, b) => (b.j ?? 9) < (a.j ?? 9) || (b.j === a.j && b.gap < a.gap) ? b : a), ct = isBay(spot) ? undefined : caughtAt(f, d), ss = ct ? true : inSeason(f, d), et = EAT[f.n];
     let j = best.j == null ? null : Math.max(best.j, jNg(f)); if (ct && j === 2) j = 1;
     const sc = (j ?? 3) * 2 - (ct ? 3 : 0) - (ss === true ? 1 : ss === false ? -1 : 0) - (et === 'v' ? .5 : et === 'n' ? .3 : 0) + (f.more ? .1 : 0);
     return { f, i, j, best, ct, ss, et, sc, ng: jNg(f) };
@@ -1445,10 +1453,10 @@ function mzWin(d, m = mz) {
 // 水の量：一年の潮位の中で、上から三分の一なら「多い」、下から三分の一なら「少なめ」
 const tideYr = {};
 function tideYear(st) {
-  if (tideYr[st.code]) return tideYr[st.code];
+  const k = st.code || st.lon; if (tideYr[k]) return tideYr[k];
   const v = [], n = Date.now(); for (let i = 0; i < 1400; i++) v.push(predict(st, n + (i - 700) * 6.3 * H));
   v.sort((a, b) => a - b); const q = f => v[Math.floor(f * (v.length - 1))];
-  return tideYr[st.code] = { lo: q(1 / 3), hi: q(2 / 3), min: v[0], max: v[v.length - 1] };
+  return tideYr[k] = { lo: q(1 / 3), hi: q(2 / 3), min: v[0], max: v[v.length - 1] };
 }
 function waterAt(st, w, ex) {
   const t = (w.a + w.b) / 2, v = predict(st, t), Y = tideYear(st), c = v >= Y.hi ? 'hi' : v < Y.lo ? 'lo' : '';
@@ -1492,12 +1500,12 @@ function skyTxt(w, rows, d) {
   if (wc >= 95) return '雷雨'; if (!n) return ''; return n === '晴れ' ? '晴れ → 時間はこのまま' : `${n} → ${mz === 'ev' ? '少し早まるかも' : '明るくなるのが遅れるかも'}`;
 }
 // 止める印：雷と、大荒れ（平均15m/s以上で波3m以上。台風の真っ最中を想定した仮の境目）
-const isStorm = r => num(r.ws) && r.ws >= 15 && num(r.wv) && r.wv >= 3;
+const isStorm = r => num(r.ws) && r.ws >= 15 && (!num(r.wv) || r.wv >= 3);   // 波の予報がない所は風だけで
 function stopHTML(d, rows) {
   const L = rows.filter(([h]) => !passed(d, h)), k = L.filter(([, r]) => danger(r).k).map(([h]) => h), g = L.filter(([, r]) => isStorm(r));
   let s = ''; const mx = f => Math.max(...g.map(([, r]) => r[f]));
   if (k.length) s += `<div class="stop"><b>雷 ${ranges(k)}</b>この時間と前後1時間は、釣りをしない</div>`;
-  if (g.length) s += `<div class="stop"><b>大荒れ ${ranges(g.map(([h]) => h))}</b>風 ${mx('ws').toFixed(0)}m/s・波 ${mx('wv').toFixed(1)}m。海に近づかない</div>`;
+  if (g.length) s += `<div class="stop"><b>大荒れ ${ranges(g.map(([h]) => h))}</b>風 ${mx('ws').toFixed(0)}m/s${g.every(([, r]) => num(r.wv)) ? `・波 ${mx('wv').toFixed(1)}m` : ''}。海に近づかない</div>`;
   return s;
 }
 // 一日の明るさと水の量
@@ -1523,6 +1531,7 @@ ${main}${sub}${sn >= 1 ? `<div class="snw">雪が積もるかも（予報 ${sn.t
 }
 // シカ：日の入り〜20時と、夜明け前の2時間ほどを「多い」、ほかの夜を「注意」（石巻市の事故の時間から。河北新報 2025/9/20）
 function deerAt(ms, S) {
+  if (isBay(spot)) return 0;   // 石巻の事故の時間が元なので、松島には当てはめない
   const s = sunAt(ms, S), h = jst(ms).getUTCHours(), hr = t => jst(t).getUTCHours();
   if (h >= hr(s.set) && h <= 20 || h <= hr(s.dawn) && h >= hr(s.dawn) - 2) return 2;
   return h > 20 || h < hr(s.dawn) ? 1 : 0;
@@ -1654,12 +1663,12 @@ function drawHourly(st, S) {
   let html = `<table class="ht"><tbody><tr class="dr"><th></th>${n1 ? `<td colspan="${n1}" class="dt"><span>${dLabel(S.d)}</span></td>` : ''}${n2 ? `<td colspan="${n2}" class="dt d2 dl"><span>${dLabel(S.d2)}</span></td>` : ''}</tr>`;
   html += `<tr class="hh"><th>時刻</th>${rows.map(([i]) => `<td class="${cls(i)}" data-h="${i}">${i === nowI ? '<span class="ntag">いま</span>' : ''}${i % 24}時</td>`).join('')}</tr>`;
   for (const [k] of ITEMS.row) {
-    if (!cfg.row[k]) continue;
+    if (!cfg.row[k] || (k === 'deer' && isBay(spot))) continue;
     const [lab, fn, x] = R[k], rc = typeof x === 'string' ? x : '', bg = typeof x === 'function' ? x : null;
     html += `<tr class="${rc}"><th>${lab}</th>${rows.map(([i, r]) => { const sty = bg ? bg(i, r) : ''; return `<td class="${cls(i)}"${sty ? ` style="${sty}"` : ''}>${fn(i, r)}</td>`; }).join('')}</tr>`;
   }
   tw.innerHTML = html + '</tbody></table>';
-  hrNote.innerHTML = (cfg.row.temp && rows.some(([, r]) => num(r.tp) && Math.round(r.tp) <= 3) ? '<p>青い気温は3℃以下。山の道はもっと冷える</p>' : '') + (cfg.row.deer ? `<p class="dr">${deerTxt(S.d)}</p>` : '');
+  hrNote.innerHTML = (cfg.row.temp && rows.some(([, r]) => num(r.tp) && Math.round(r.tp) <= 3) ? '<p>青い気温は3℃以下。山の道はもっと冷える</p>' : '') + (cfg.row.deer && !isBay(spot) ? `<p class="dr">${deerTxt(S.d)}</p>` : '');
   // 最初に見せる所：夕まずめは14時、朝まずめは4時から。今日でもう過ぎていたら「いま」から
   const want = mz === 'ev' ? 14 : Math.min(4, sbH[0]), at = Math.max(want, nowI), tgt = tw.querySelector(`td[data-h="${at}"]`) || tw.querySelector('td[data-h]'), th = tw.querySelector('tr.hh th');
   if (tgt && th) tw.scrollLeft = tgt.offsetLeft - th.offsetWidth;
@@ -1759,7 +1768,7 @@ function drawTide(st, S) {
 
 // ===== 描画：気象庁の予報 =====
 function drawJma() {
-  const area = spot.city === '0458100' ? '女川町' : '石巻市';
+  const area = { '0458100': '女川町', '0440100': '松島町' }[spot.city] || '石巻市';
   links.innerHTML = `<a href="https://www.jma.go.jp/bosai/warning/#area_type=class20s&area_code=${spot.city}">${area}の警報・注意報</a><a href="https://www.jma.go.jp/bosai/forecast/#area_type=class10s&area_code=040010">天気予報（東部）</a><a href="https://www.jma.go.jp/bosai/nowc/">雨雲の動き</a>`;
   if (jmaFc === null) { jma.innerHTML = '<p class="mut">読み込み中…</p>'; return; }
   if (jmaFc === false) { jma.innerHTML = '<p class="mut">気象庁の予報を取得できませんでした。下のリンクから見られます。</p>'; return; }
@@ -2016,7 +2025,7 @@ const spotWs = sp => sp.ws;
 // ずれ = 観測点で「予報モデル − 県の実測」を、実測のある直近5日（10日以内）で出した真ん中の値（2日以上ないときは出さない）
 // 実測は10時と15時の平均。前後3日の真ん中から1.5℃以上離れた値は、測りそこねとしてはじく
 // 同じ計算を GitHub の係（scripts/suion.py）も毎回やって、出した見込みを data/suion.json の fc に残す（あとで当たり具合を出す）
-const ST_LL = { '江島': [38.395, 141.597], '田代島': [38.297, 141.424] };
+const ST_LL = { '江島': [38.395, 141.597], '田代島': [38.297, 141.424], '桂島': [38.334, 141.095] };
 let sstSt = null;
 try { const c = JSON.parse(localStorage.getItem('sstSt') || 'null'); if (c && c.v && Date.now() - c.t < 3 * H) sstSt = c.v; } catch (e) {}
 async function loadSstSt() {
@@ -2071,7 +2080,7 @@ function sstEst(sp, d) {
 //   港の中：h=4m・λ=0.3／大きい港（種別3以上）：h=8m・λ=0.3／港のない浜・岸：h=3m・λ=1.0（波でよく混ざる）
 const air = {};
 // 場所ごとの深さ [足元m, 投げた先(100mほど)m]。12/30 に釣り人本人から聞いた値。端末で入れた値（localStorage 'depth'）が先
-const DEP = { myojin: [2.5, 15], nafuri: [3.5, 3.5] };
+const DEP = { myojin: [2.5, 15], nafuri: [3.5, 3.5], nafuri_w: [3.5, 3.5] };
 function depOf(sp) {
   const n = sp.name || '', a = lsObj('depth')[sp.id] || DEP[sp.id] || (/唐桑/.test(n) ? /右/.test(n) ? [4.5, 20] : /左/.test(n) ? [1.5, 1.5] : null : null);
   return a ? { f: a[0], c: a[1], steep: a[1] >= a[0] * 2 && a[1] - a[0] >= 5 } : null;
@@ -3237,7 +3246,7 @@ let recMapEl = null, rmKey = '', rPinNo = 1;
 const seg2 = (a, b) => { const y = (b[0] - a[0]) * 111320, x = (b[1] - a[1]) * 111320 * Math.cos(a[0] * D); return { m: Math.hypot(x, y), b: (Math.atan2(x, y) / D + 360) % 360 }; };
 const goTo = (a, m, b) => [+(a[0] + m * Math.cos(b * D) / 111320).toFixed(6), +(a[1] + m * Math.sin(b * D) / (111320 * Math.cos(a[0] * D))).toFixed(6)];
 // 飛距離の目安の線（25mごと、150mまで。50mごとに太く）。試しに名振西と明神だけ
-const RING_AT = ['nafuri', 'myojin'];
+const RING_AT = ['nafuri', 'nafuri_w', 'myojin'];
 const ringOK = (lat, lon) => { const n = nearestSpot(lat, lon); return RING_AT.includes(n.id) && kmOf(n, { lat, lon }) < 1.5; };
 function seaDir(p) {   // 数字を置く向き：まわり150mでいちばん海が多いほう
   if (!DEM) return 90; let best = 90, n0 = -1;
@@ -3588,7 +3597,7 @@ async function mountRecMap() {
 // ===== 釣れた点（12/30）：絵の上に、釣れた所と、投げてだめだった所を打って残す =====
 // 「どこを狙うか」は言葉でまとめにくいので、点をためて目で見る。端末（localStorage 'tpts'）に残し、受付に預けて端末どうしでそろえる（syn）。絵と地形の書き足しは、記録の画面の部品を使い回す
 const PT_MORE = [{ id: 'karakuwa', name: '唐桑', area: '雄勝', lat: 38.51364, lon: 141.4795 }];
-const PT_TOP = ['nafuri', 'myojin', 'karakuwa'];
+const PT_TOP = ['nafuri', 'nafuri_w', 'myojin', 'karakuwa'];
 const PT_COL = { 'ヒラメ':'#ffb347','カレイ':'#e8d27a','アイナメ':'#c58bff','ソイ':'#8fa3ff','メバル':'#ff8fb0','シーバス':'#5fd0ff','アジ':'#7ee2b4','サバ':'#36c9a0','アナゴ':'#d7a37a','キジハタ':'#ff6b4a','コチ':'#c9d65a','ドンコ':'#b0a0c0' };
 const ptCol = p => !p.ok ? '#9aa7af' : PT_COL[p.f] || `hsl(${[...p.f].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7) % 360} 70% 70%)`;
 let PTS = lsArr('tpts').filter(p => p && p.id && num(p.lat) && num(p.lon)), ptOn = false, ptSpotId = '', ptMode = 1, ptFish = 'ヒラメ', ptSel = null, ptF = '', ptT = '', ptRec = false;
