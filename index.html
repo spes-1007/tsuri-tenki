@@ -26,6 +26,7 @@ a{color:var(--sea)}
 .top{position:sticky;top:0;z-index:10;background:rgba(8,18,25,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:calc(env(safe-area-inset-top) + 8px) 12px 6px;border-bottom:1px solid var(--line)}
 .bar{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .bar h1{font-size:17px;margin:0;flex:1;letter-spacing:.02em}
+#newVer{display:block;width:100%;min-height:46px;margin:2px 0 8px;border:0;border-radius:12px;background:var(--sun);color:#081219;font-size:17px;font-weight:700;cursor:pointer}
 .bar h1 .ver{font-size:11px;font-weight:400;color:var(--dim);margin-left:8px;letter-spacing:0;white-space:nowrap}
 .ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer}
 .ib svg{width:20px;height:20px}
@@ -115,6 +116,7 @@ a{color:var(--sea)}
 <button class="ib" id="hamBtn" aria-label="浜の管理（★・上の列に出す浜・順番）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h11M10 12h11M10 18h11"/><path d="M4.5 3.8l.8 1.6 1.7.2-1.3 1.2.4 1.7-1.6-.9-1.5.9.3-1.7L2 5.6l1.8-.2z"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg></button>
 <button class="ib" id="setBtn" aria-label="表示する項目の設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div>
+<button type="button" id="newVer" hidden>新しい版があります（押すと切り替え）</button>
 <div class="areas" id="areas" aria-label="地域"></div>
 <div class="spots" id="tabs" aria-label="釣り場（浜）"></div>
 <div class="spots kids" id="kidtabs" aria-label="自分の場所" hidden></div>
@@ -526,7 +528,7 @@ main{max-width:1560px;display:grid;grid-template-columns:minmax(380px,460px) min
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/30 21:53';
+const APP_VER = '12/30 22:01';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -3710,6 +3712,26 @@ async function retryPending() {
   drawRec();
 }
 
+// ===== 新しい版が出ていないか（12/30） =====
+// 端末は開いたページを10分ほど使い回すので、公開されている版を直接見に行く。更新日時が違うときだけ中身を読む
+const verNum = v => { const m = /(\d+)\/(\d+) (\d+):(\d+)/.exec(v || ''); return m ? ((+m[1] * 31 + +m[2]) * 24 + +m[3]) * 60 + +m[4] : null; };
+let verT = 0;
+async function chkVer() {
+  if (Date.now() - verT < 60e3 || !newVer.hidden) return; verT = Date.now();
+  try {
+    const u = location.pathname + '?chk=' + Date.now(), o = { cache: 'no-store' }, h = await fetch(u, { ...o, method: 'HEAD' });
+    if (!h.ok || Math.abs(Date.parse(h.headers.get('last-modified')) - Date.parse(document.lastModified)) < 2000) return;
+    const m = (await fetch(u, o).then(r => r.text())).match(/const APP_VER = '([^']+)'/), a = verNum(m && m[1]), b = verNum(APP_VER), Y = 12 * 31 * 1440;
+    if (a != null && b != null && a !== b && ((a - b) % Y + Y) % Y < Y / 2) newVer.hidden = false;   // 年をまたいでも新旧を取り違えない
+  } catch (e) {}
+}
+newVer.addEventListener('click', async () => {
+  if (rec && (rec.fish.length || rec.method || rec.memo) && !confirm('入力中の釣果の記録が消えます。先に保存するなら「キャンセル」を押してください。切り替えますか？')) return;
+  newVer.textContent = '切り替えています…';
+  try { await Promise.all([...new Set([location.pathname, location.pathname + location.search])].map(u => fetch(u, { cache: 'reload' }))); } catch (e) { newVer.textContent = '電波がないようです（もう一度押す）'; return; }
+  location.reload();
+});
+
 // ===== 起動 =====
 const ro = new ResizeObserver(() => { const S = spanInfo(dates()[dayIdx]); if (cfg.sec.windchart) drawWindChart(S); if (cfg.sec.tide) drawTide(STATIONS[spot.tide], S); });
 ro.observe(wSvg); ro.observe(tSvg);
@@ -3720,7 +3742,8 @@ Promise.all([loadSuion(), loadSstSt(), loadRiver(), loadSou(), loadKawa(), loadN
 checkPinLink();
 loadDem().then(render);
 loadObs(spot.tide).then(render);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) loadObs(spot.tide).then(render); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { chkVer(); loadObs(spot.tide).then(render); } });
+chkVer();
 loadWx(spot).then(render);
 loadAir(spot).then(render);
 loadFrames();
