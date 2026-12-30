@@ -86,7 +86,7 @@ a{color:var(--sea)}
 #recMap canvas,#recMap svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#recMap .rlay>*,#recMap .rpin{position:absolute;transform:translate(-50%,-50%)}#recMap .rlay>*{pointer-events:none}#recMap.mk .rar{pointer-events:auto;cursor:pointer;outline:1px solid #ffb37a}#recMap.mk .rpin{pointer-events:none;opacity:.55}
 .rar{font-size:14px;font-weight:800;line-height:1.2;color:#ffe9d6;background:rgba(8,18,25,.72);border-radius:7px;padding:3px 7px;white-space:nowrap}.rmkh{margin:8px 0 0;font-size:15px;color:#ffd36b}.rwd{display:flex;flex-wrap:wrap;gap:6px}.rwd button{font:inherit;font-size:14px;min-height:38px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink)}#recMap .rpin[hidden]{display:none}#recMap .rpin{touch-action:none;cursor:grab}#recMap.edit .rpin{pointer-events:none}
 #recMap .rnorth{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;background:rgba(8,18,25,.8);display:grid;place-items:center;pointer-events:none}#recMap .rnorth i{font:800 14px/1 system-ui,sans-serif;color:#fff;margin-top:8px}#recMap .rnorth:before{content:"";position:absolute;top:4px;left:50%;margin-left:-5px;border:5px solid transparent;border-top:0;border-bottom:8px solid #ff7a59}
-#recMap .rmng{position:absolute;inset:0;margin:0;padding:12px;color:var(--sub);pointer-events:none}#recMap .ratt{position:absolute;right:0;bottom:0;font-size:9px;padding:1px 5px;background:rgba(8,18,25,.75);color:var(--sub)}#recMap .ratt a{color:inherit}
+#recMap .rold{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#ffd36b;color:#231a00;border-radius:10px;padding:6px 12px;font-size:15px;line-height:1.3;text-align:center;white-space:nowrap;pointer-events:none}#recMap .rold[hidden]{display:none}#recMap .rold b{display:block}#recMap .rmng{position:absolute;inset:0;margin:0;padding:12px;color:var(--sub);pointer-events:none}#recMap .ratt{position:absolute;right:0;bottom:0;font-size:9px;padding:1px 5px;background:rgba(8,18,25,.75);color:var(--sub)}#recMap .ratt a{color:inherit}
 #rPinTxt{font-size:15px;margin:8px 0 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}#rPinTxt b{font-size:20px;color:#7ee2b4}#rPinTxt button{margin-left:auto;font:inherit;font-size:14px;min-height:36px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink)}
 #rHani{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 0;font-size:15px}#rHani b{flex:1 0 100%;color:#ffd36b}#rHani button{font:inherit;font-size:14px;min-height:38px;padding:4px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer}#rHani .pri{background:var(--sea);border-color:var(--sea);color:#04202b;font-weight:700}#recMap.edit{outline:3px solid #ffd36b;outline-offset:-3px}#recMap{cursor:crosshair}
 #recMap .rlay>.rpt{pointer-events:auto;width:32px;height:32px;padding:0;border:2px solid #081219;border-radius:50%;font:800 12px/1 system-ui,sans-serif;letter-spacing:-1px;color:#081219;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.6)}#recMap .rlay>.rpt.on{border-color:#fff;width:38px;height:38px;z-index:2}#recMap.mk .rlay>.rpt{pointer-events:none;opacity:.5}
@@ -544,7 +544,7 @@ main{max-width:1560px;display:grid;grid-template-columns:minmax(380px,460px) min
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/30 23:25';
+const APP_VER = '12/30 23:49';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -3216,10 +3216,6 @@ function drawRec() {
     ${fld('ウェブアプリのアドレス', `<input type="url" id="rUrl" value="${esc(c.url || '')}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">`)}
     ${fld('合言葉', `<input type="password" id="rToken" value="${esc(c.token || '')}" autocomplete="off">`)}
     <div class="shb" style="margin-top:10px"><button type="button" id="rCfgSave">この端末に保存</button></div>
-  </details>
-  <details class="blk memo"><summary>新しい写真の鍵${esriKey() ? '（設定ずみ）' : '（まだ）'}</summary>
-    ${fld('エスリ社の鍵', `<input type="password" id="rEsri" value="${esc(esriKey())}" autocomplete="off">`)}
-    <div class="shb" style="margin-top:10px"><button type="button" id="rEsriSave">鍵をこの端末に保存</button></div>
   </details></div>`;
   mountRecMap();
 }
@@ -3307,7 +3303,8 @@ const degOf = s => +lsObj('haniA')[s.id] || 0;
 // くっきりした航空写真（12/28）：縮尺18の写真をつなげてから、①海のぎらつきを弱め ②2倍に描き直し ③輪郭を細くする
 // line=true（エスリ社の写真）：色も明るさも元のまま、構造物の輪郭だけ濃くする。白飛びしないように、明るくする側は弱く、暗くする側は強く（12/28 相棒「白飛びみたいになる」）
 // 写真にない物は足さない。ぎらつきは消さずに弱めるだけ（小さい浮き玉と見分けがつかないため）。d=画像の点（n×n）、up=1か2
-const LINE = [1.3, 0.6, 0.4];   // 細い線・大きい形・明るくする側の弱さ
+const LINES = [['なし'], ['ふつう', 3, 1.6, 0.5], ['強い', 5, 2.6, 0.6]];   // 名前・細い線・大きい形・明るくする側の弱さ
+const lineNo = () => { let v = null; try { v = localStorage.getItem('recL'); } catch (e) {} return LINES[v] ? +v : 2; };   // 線の強さ（端末ごと）。最初は「強い」
 function photoHQ(d, n, up, line) {
   const N = n * n, lim = x => x < 0 ? 0 : x > 1 ? 1 : x, Y = new Float32Array(N), sea = new Float32Array(N);
   for (let i = 0, j = 0; i < N; i++, j += 4) Y[i] = 0.3 * d[j] + 0.59 * d[j + 1] + 0.11 * d[j + 2];
@@ -3366,6 +3363,7 @@ function photoHQ(d, n, up, line) {
     A = B;
   }
   if (line) {
+    const LINE = line.slice(1);
     A = along(A, 2 * up);
     // まわり（約4m）より暗い所・明るい所の差を広げる。弱いむらは広げない
     const Rr = 4 * up, w1 = m + 1, I = new Float64Array(w1 * w1); for (let y = 0; y < m; y++) { let l = 0; for (let x = 0; x < m; x++) { l += A[y * m + x]; I[(y + 1) * w1 + x + 1] = I[y * w1 + x + 1] + l; } }
@@ -3420,24 +3418,59 @@ function drawE(g, w, h, r) {
 }
 const isE = () => { try { return localStorage.getItem('recE') !== 'photo'; } catch (e) { return true; } };
 let phBase = null, phSeq = 0, phTimer = 0, phErr = false;   // phBase={cv,x,y,w}：つなげた写真。x・y=左上、w=一辺（世界の点）
-// 写真の出どころ：鍵（端末ごと。localStorage 'esri_key'）があればエスリ社の新しい写真（2023〜2025年。加工しない）、なければ国土地理院（2020年度）
-const esriKey = () => { try { return localStorage.getItem('esri_key') || ''; } catch (e) { return ''; } };
-let esriBad = false;   // 鍵が合わないときは国土地理院に戻す
-const useEsri = () => !!esriKey() && !esriBad;
-const tileImg = (z, x, y) => new Promise(r => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => r(im); im.onerror = () => r(null); im.src = useEsri() ? `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?token=${encodeURIComponent(esriKey())}` : `https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${z}/${x}/${y}.jpg`; });
+// 写真の出どころ：釣果の受付（相棒のグーグルの中のプログラム）に合言葉を送ると、1日で切れる券が返る。券があればエスリ社の新しい写真（2023〜2025年）、なければ国土地理院（2020年度）
+// 本物の鍵は受付だけが持つ。アドレスと合言葉は「送り先の設定」（rec_cfg）と同じもの。端末に足すのは券（'photo_ken'）だけ
+const PH_WHY = { cfg: '下の「送り先の設定」がまだ', word: '受付に断られた（合言葉を確かめて）', mada: '受付がまだ新しくなっていない', key: '受付の鍵が合わない', net: '受付につながらない', esri: '新しい写真につながらない', ken: '券が使えない' };
+const KEN_MATSU = 60000;   // うまくいかなかったあと、次に試すまで（ミリ秒）
+let phWhy = '', kenWait = null, kenBad = '', kenAt = 0, freshAt = 0, esriAt = 0, againT = 0;   // phWhy=新しい写真を出せないわけ、kenBad=はじかれた券、…At=前に試した時刻
+const kenNow = () => { const k = lsObj('photo_ken'); return k.t && k.t !== kenBad && k.until > Date.now() + 600000 ? k.t : ''; };
+const useEsri = () => !!(phBase && phBase.esri);   // いま映っているのが新しい写真か
+function getKen(fresh) {   // 券をもらう。fresh=はじかれたので作り直してもらう。もらえたら true
+  const c = recCfg(); if (!c.url || !c.token) { phWhy = 'cfg'; return Promise.resolve(false); }
+  if (kenWait) return kenWait;
+  if (fresh ? Date.now() - freshAt < 600000 : Date.now() - kenAt < KEN_MATSU) return Promise.resolve(false);
+  kenAt = Date.now(); if (fresh) freshAt = kenAt;
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 25000);
+  return kenWait = fetch(c.url, { method: 'POST', body: JSON.stringify({ token: c.token, action: 'ken', fresh: !!fresh, rows: [] }), signal: ac.signal }).then(r => r.json()).then(j => {
+    const n = recCfg(); if (n.url !== c.url || n.token !== c.token) return false;   // 待っている間に設定が変わった
+    if (j.ok && j.token && j.token !== kenBad) { phWhy = ''; lsPut('photo_ken', { t: j.token, until: j.until }); return true; }
+    phWhy = j.token ? 'ken' : j.ok ? 'mada' : j.why === 'key' ? 'key' : 'word'; return false;
+  }).catch(() => { phWhy = 'net'; return false; }).then(ok => { clearTimeout(t); kenWait = null; return ok; });
+}
+const phShown = () => rec && recMapEl && recMapEl.clientWidth && (ptOn || !recSheet.hidden) && !isE();
+function again() {   // 電波のせいで出せなかったときは、少し待ってもう一度
+  clearTimeout(againT); if (phWhy === 'net' || phWhy === 'esri') againT = setTimeout(() => { if (phShown()) loadPhoto(); }, KEN_MATSU + 1000);
+}
+window.addEventListener('online', () => { if (phWhy === 'net' || phWhy === 'esri') { kenAt = esriAt = 0; if (phShown()) loadPhoto(); } });
+function askKen(fresh) { getKen(fresh).then(ok => { if (!phShown()) return; if (ok) loadPhoto(); else { drawPhoto(); again(); } }); }
+async function whyEsri(u) {   // 1枚も読めなかったわけ。券がだめなときは、エスリは写真のかわりに理由の文（JSON）を返す
+  try { const j = await (await fetch(u)).json(); return j.error && [401, 403, 498, 499].includes(j.error.code) ? 'ken' : 'esri'; } catch (e) { return 'esri'; }
+}
+try { localStorage.removeItem('esri_key'); localStorage.removeItem('photo_word'); } catch (e) {}   // 前の版で端末に置いていた鍵と合言葉は消す
+const tileUrl = (z, x, y, ken) => ken ? `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?token=${encodeURIComponent(ken)}` : `https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${z}/${x}/${y}.jpg`;
+const tileImg = u => new Promise(r => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => r(im); im.onerror = () => r(null); im.src = u; });
 async function loadPhoto() {   // 画面がすっぽり入る四角の写真を用意する。向きを変えても足りるように、対角線の長さで取る
   const my = ++phSeq, need = Math.hypot(recMapEl.clientWidth, recMapEl.clientHeight) / V.s * 1.12; if (!(need > 0)) return;
   let z = 18; while (z > 9 && need / 2 ** (18 - z) > 2300) z--;
-  const q = 2 ** (18 - z), n = Math.ceil(need / q), x0 = Math.round(V.x / q - n / 2), y0 = Math.round(V.y / q - n / 2), cv = document.createElement('canvas'); cv.width = cv.height = n;
-  const g = cv.getContext('2d', { willReadFrequently: true }), job = []; let ok = 0;
-  for (let ty = Math.floor(y0 / 256); ty * 256 < y0 + n; ty++) for (let tx = Math.floor(x0 / 256); tx * 256 < x0 + n; tx++) job.push(tileImg(z, tx, ty).then(im => { if (im) { ok++; g.drawImage(im, tx * 256 - x0, ty * 256 - y0); } }));
-  await Promise.all(job); if (my !== phSeq) return;
-  if (!ok && useEsri()) { esriBad = true; return loadPhoto(); }
-  phErr = !ok; const put = (c, fin) => { phBase = { cv: c, x: x0 * q, y: y0 * q, w: n * q, fin }; drawPhoto(); };
-  put(cv); if (!ok || z < 18) return;   // まず元の写真をすぐ出して、そのあとくっきりさせる
+  const q = 2 ** (18 - z), n = Math.ceil(need / q), x0 = Math.round(V.x / q - n / 2), y0 = Math.round(V.y / q - n / 2);
+  let ken = kenNow(), cv, g, ok; if (!ken) askKen(false); else if (Date.now() - esriAt < KEN_MATSU) ken = '';   // 券を待つ間は、先に古い写真を出しておく
+  const load = async () => {
+    cv = document.createElement('canvas'); cv.width = cv.height = n; g = cv.getContext('2d', { willReadFrequently: true }); ok = 0; const job = [], c = g;
+    for (let ty = Math.floor(y0 / 256); ty * 256 < y0 + n; ty++) for (let tx = Math.floor(x0 / 256); tx * 256 < x0 + n; tx++) job.push(tileImg(tileUrl(z, tx, ty, ken)).then(im => { if (im) { ok++; c.drawImage(im, tx * 256 - x0, ty * 256 - y0); } }));
+    await Promise.all(job);
+  };
+  await load(); if (my !== phSeq) return;
+  if (ken && ok) { phWhy = ''; esriAt = 0; }
+  if (ken && !ok) {   // 新しい写真が1枚も読めない：券のせいなら作り直してもらい、電波のせいなら券は取っておく。その間は古い写真
+    const w = await whyEsri(tileUrl(z, Math.floor((x0 + n / 2) / 256), Math.floor((y0 + n / 2) / 256), ken)); if (my !== phSeq) return;
+    phWhy = w; if (w === 'ken') kenBad = ken; else { esriAt = Date.now(); again(); }
+    ken = ''; await load(); if (my !== phSeq) return; if (w === 'ken') askKen(true);
+  }  phErr = !ok; const put = (c, fin) => { phBase = { cv: c, x: x0 * q, y: y0 * q, w: n * q, fin, esri: !!ken }; drawPhoto(); };
+  put(cv); lockHani(); if (!ok || z < 18) return;   // まず元の写真をすぐ出して、そのあとくっきりさせる
   await new Promise(r => setTimeout(r, 30)); if (my !== phSeq) return;
   try {
-    const up = V.s * Math.min(3, devicePixelRatio || 1) > 1.1 && n <= 1400 ? 2 : 1, im = photoHQ(g.getImageData(0, 0, n, n).data, n, up, useEsri()), c2 = document.createElement('canvas'); c2.width = c2.height = n * up;
+    const ln = ken ? LINES[lineNo()] : null; if (ln && ln.length < 2) return;   // 線の強調なし＝元の写真のまま
+    const up = ln ? (n <= 1400 ? 2 : 1) : V.s * Math.min(3, devicePixelRatio || 1) > 1.1 && n <= 1400 ? 2 : 1, im = photoHQ(g.getImageData(0, 0, n, n).data, n, up, ln), c2 = document.createElement('canvas'); c2.width = c2.height = n * up;
     c2.getContext('2d').putImageData(im, 0, 0); put(c2, up === 2);
   } catch (e) {}   // 加工できないときは元の写真のまま
 }
@@ -3447,8 +3480,9 @@ function drawPhoto() {
   const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
   let bad = phErr; if (isE()) bad = drawE(g, w, h, r); else if (phBase) { const b = phBase; g.setTransform(r, 0, 0, r, w * r / 2, h * r / 2); g.rotate(V.a); g.scale(V.s, V.s); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(b.cv, b.x - V.x, b.y - V.y, b.w, b.w); }
   recMapEl.querySelector('.rmng').hidden = !bad;
-  const gs = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>', at = isE() ? gs + 'のデータを加工' : useEsri() ? 'Powered by <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> | Esri, Vantor, Earthstar Geographics, and the GIS User Community' : gs + 'の写真（2020年度）を加工' + (esriBad ? '・新しい写真は鍵が合わず出せません' : ''), ae = recMapEl.querySelector('.ratt');
+  const gs = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院</a>', at = isE() ? gs + 'のデータを加工' : useEsri() ? 'Powered by <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> | Esri, Vantor, Earthstar Geographics, and the GIS User Community' + (lineNo() ? '（線を強調）' : '') : gs + 'の写真（2020年度）を加工', ae = recMapEl.querySelector('.ratt');
   if (ae.dataset.t !== at) { ae.dataset.t = at; ae.innerHTML = at; }
+  const od = recMapEl.querySelector('.rold'); od.hidden = isE() || !phBase || phErr || useEsri(); od.innerHTML = '<b>古い写真（2020年度）</b>' + (kenWait || kenNow() && !phWhy ? '新しい写真を取りに行っています' : PH_WHY[phWhy] || '');   // 新しい写真が出ていないことを、大きい字で知らせる
   recMapEl.querySelector('.rnorth').style.transform = `rotate(${V.a}rad)`;
 }
 // 決めた範囲の中での拡大：F=範囲ぴったりのときの見え方。拡大しても、範囲の外へは動かない
@@ -3479,7 +3513,7 @@ function lockHani() {   // ふだんは動かない・寄らない（向きだ�
   if (!recMapEl) return; recMapEl.classList.toggle('edit', haniEdit);
   const el = document.getElementById('rHani'); if (!el) return; const id = recSpot().id, mine = !!lsObj('hani')[id] || !!lsObj('haniA')[id];
   el.innerHTML = haniEdit ? '<b>動かして、ちょうどいい所で決める</b><button type="button" data-hani="l">↺ 左へ</button><button type="button" data-hani="r">↻ 右へ</button><button type="button" class="pri" data-hani="ok">これで決める</button><button type="button" data-hani="no">やめる</button>'
-    : `<button type="button" data-hani="l">↺ 左へ回す</button><button type="button" data-hani="r">↻ 右へ回す</button><button type="button" data-hani="edit">範囲を直す</button>${mine ? '<button type="button" data-hani="reset">最初に戻す</button>' : ''}<button type="button" data-hani="ph">${isE() ? '写真で見る' : '絵で見る'}</button><button type="button" data-hani="gm">Googleマップで見る</button>`;
+    : `<button type="button" data-hani="l">↺ 左へ回す</button><button type="button" data-hani="r">↻ 右へ回す</button><button type="button" data-hani="edit">範囲を直す</button>${mine ? '<button type="button" data-hani="reset">最初に戻す</button>' : ''}<button type="button" data-hani="ph">${isE() ? '写真で見る' : '絵で見る'}</button>${!isE() && useEsri() ? `<button type="button" data-hani="ln">線：${LINES[lineNo()][0]}</button>` : ''}<button type="button" data-hani="gm">Googleマップで見る</button>`;
 }
 const putDeg = id => { const m = lsObj('haniA'), d = Math.round(((V.a / D + 540) % 360 + 360) % 360 - 180); if (d) m[id] = d; else delete m[id]; lsPut('haniA', m); };
 function zoomAt(k, sx, sy) { const p = unS(sx, sy); V.s = Math.min(12, Math.max(0.02, V.s * k)); const q = unS(sx, sy); V.x += p[0] - q[0]; V.y += p[1] - q[1]; }
@@ -3488,6 +3522,7 @@ function haniBtn(k) {
   if (k === 'l' || k === 'r') { V.a = (Math.round(V.a / D / 15) + (k === 'r' ? 1 : -1)) * 15 * D; if (!haniEdit) { putDeg(id); keepIn(); } drawView(); lockHani(); return; }
   if (k === 'in' || k === 'out') { zoomAt(k === 'in' ? 1.5 : 1 / 1.5, W / 2, H / 2); keepIn(); drawView(); return; }
   if (k === 'fit') { fitHani(); return; }
+  if (k === 'ln') { try { localStorage.setItem('recL', (lineNo() + 1) % LINES.length); } catch (e) {} lockHani(); loadPhoto(); return; }
   if (k === 'gm') { const c = toLL(V.x, V.y); window.open(`https://www.google.com/maps/@?api=1&map_action=map&center=${c[0].toFixed(6)}%2C${c[1].toFixed(6)}&zoom=${Math.min(20, Math.max(14, Math.round(18 + Math.log2(V.s))))}&basemap=satellite`, '_blank', 'noopener'); return; }   // 同じ場所の衛星写真を別に開く
   if (k === 'ph') { try { localStorage.setItem('recE', isE() ? 'photo' : 'e'); } catch (e) {} drawView(); lockHani(); return; }
   if (k === 'edit') haniEdit = true;
@@ -3501,7 +3536,7 @@ function haniBtn(k) {
 }
 function buildRecMap() {
   recMapEl = document.createElement('div'); recMapEl.id = 'recMap';
-  recMapEl.innerHTML = '<canvas></canvas><svg></svg><div class="rlay"></div><div class="rpin p1" data-n="1" hidden>1</div><div class="rpin p2" data-n="2" hidden>2</div><div class="rnorth"><i>北</i></div><p class="rmng" hidden>地図を読み込めませんでした。場所なしでも保存できます。</p><div class="rzm"><button type="button" data-hani="in" aria-label="拡大">＋</button><button type="button" data-hani="out" aria-label="縮小">−</button><button type="button" data-hani="fit" class="rfit">全体</button></div><div class="ratt"></div>';
+  recMapEl.innerHTML = '<canvas></canvas><svg></svg><div class="rlay"></div><div class="rpin p1" data-n="1" hidden>1</div><div class="rpin p2" data-n="2" hidden>2</div><div class="rnorth"><i>北</i></div><p class="rmng" hidden>地図を読み込めませんでした。場所なしでも保存できます。</p><div class="rzm"><button type="button" data-hani="in" aria-label="拡大">＋</button><button type="button" data-hani="out" aria-label="縮小">−</button><button type="button" data-hani="fit" class="rfit">全体</button></div><div class="rold" hidden></div><div class="ratt"></div>';
   const at = e => { const r = recMapEl.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, ps = new Map(); let dn = null, pin = 0, pinT = 0;
   recMapEl.addEventListener('pointerdown', e => {
     if (e.target.closest('a,button')) return; const q = at(e), t = e.target.closest('.rpin'); dn = q;
@@ -3760,15 +3795,9 @@ recBody.addEventListener('click', e => {
   if (b.dataset.p) { rPinNo = +b.dataset.p; mkDraft = null; drawMkForm(); drawPins2(); return; }
   if (b.id === 'rPinDel') { rec.p1 = rec.p2 = null; rec.dist = ''; rPinNo = 1; const el = document.getElementById('rDist'); if (el) el.value = ''; drawPins2(); return; }
   if (b.id === 'rCfgSave') { saveRecCfg(); return; }
-  if (b.id === 'rEsriSave') { saveEsri(); return; }
   if (b.id === 'recSave') { saveRec(); return; }
   if (b.id === 'recRetry') { retryPending(); return; }
 });
-function saveEsri() {
-  const k = document.getElementById('rEsri').value.replace(/[\s\u200b-\u200f\u2028-\u202f\u2060-\u206f\ufeff]/g, '');
-  try { if (k) localStorage.setItem('esri_key', k); else localStorage.removeItem('esri_key'); if (k) localStorage.setItem('recE', 'photo'); } catch (e) {}
-  esriBad = false; phBase = null; phSeq++; recMsg = null; drawRec(); document.getElementById('rMapSlot').scrollIntoView({ block: 'center' });   // 保存したら、すぐ写真を見せる
-}
 function saveRecCfg() {
   // iPhoneで貼ると見えない文字や空白が混ざることがあるので取り除いてから、アドレスの部分だけ取り出す
   const clean = v => v.replace(/[\s\u200b-\u200f\u2028-\u202f\u2060-\u206f\ufeff]/g, '');
@@ -3779,7 +3808,8 @@ function saveRecCfg() {
   const m = re.exec(raw) || re.exec(dec);
   const url = m ? m[0] : '';
   if (raw && !url) { recMsg = ['ng', 'アドレスの形が違います（https://script.google.com/macros/s/…/exec）']; drawRec(); return; }
-  try { localStorage.setItem('rec_cfg', JSON.stringify({ url, token })); } catch (e) {}
+  try { localStorage.setItem('rec_cfg', JSON.stringify({ url, token })); localStorage.removeItem('photo_ken'); } catch (e) {}
+  phWhy = kenBad = ''; kenAt = freshAt = esriAt = 0; phBase = null; phSeq++;   // 新しい写真の券も、新しい設定でもらい直す
   recMsg = ['ok', '送り先をこの端末に保存しました']; drawRec(); syncSoon();
 }
 // PC：写真のファイルを画面に落として足す
