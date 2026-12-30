@@ -154,13 +154,25 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 .card h2>span:first-child{flex:0 1 auto}
 .eb{flex:none;width:32px;height:32px;margin:-6px -4px -6px 0;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--sub);display:grid;place-items:center;cursor:pointer;align-self:center}
 .eb svg{width:16px;height:16px}
-.verdict{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--card2);margin-bottom:10px}
-.verdict .big{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:28px;font-weight:800;color:#06141b}
-.verdict b{display:block;font-size:17px}
-.verdict span{font-size:13px;color:var(--sub)}
 /* メリハリ：まとめの上は大きい字だけ（情報少なめ）。細かいことは「くわしく」の中に、読める大きさで（情報多め） */
-.verdict .vt{flex:1}.verdict .vt b{font-size:21px}.verdict .vh{display:block;font-size:17px;font-weight:700;margin-top:2px;color:var(--ink)}.verdict .vh.ok{color:#7ee2b4}.verdict .vh.ng{color:var(--warn)}
-.verdict{flex-wrap:wrap}.verdict .vt{min-width:0}.dgr{flex:1 0 100%;border-radius:12px;padding:8px 12px;border:1px solid var(--line);background:var(--card)}.dgr.d2{border-color:var(--bad);background:rgba(255,95,87,.14)}.verdict .dgr span{display:block;font-size:16px;line-height:1.5;color:var(--ink)}.verdict .dgr span.d2{color:#ff9a94;font-weight:700}.smore .vl em.d2{color:#ff9a94}.smore .vl a{color:var(--sea)}
+/* 勝負の時間（12/30）：大きい◎△×はやめて「いつ・水の量・空」を出す */
+#shobu{display:grid;gap:12px}
+.mzs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mzs button{min-height:46px;border-radius:14px;font-size:18px;font-weight:700;cursor:pointer;background:var(--card);color:#c3d3dc;border:1px solid #35505f}.mzs button.on{background:var(--sun);border-color:var(--sun);color:#081219}
+.stop{border:2px solid var(--bad);background:rgba(255,95,87,.16);border-radius:16px;padding:12px 14px;font-size:17px;line-height:1.45}.stop b{display:block;font-size:24px;color:#ff9a94;line-height:1.3}
+.sbx{background:var(--sea2);border:1px solid var(--sea);border-radius:18px;padding:14px 16px;display:grid;gap:4px;font-size:17px;line-height:1.45}.sbx .cap{font-size:18px;font-weight:700}
+.sbx .tm{font-size:clamp(30px,11.2vw,46px);font-weight:800;line-height:1.15;letter-spacing:-1px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sbx.sub{background:var(--card2);border-color:var(--line)}.sbx.sub .tm{font-size:clamp(20px,6.5vw,28px);letter-spacing:0}.sbx .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}.sbx .hd span{font-size:16px;font-weight:700;border:1px solid #7fc8e0;color:#7fc8e0;border-radius:99px;padding:2px 12px;white-space:nowrap}
+.sbx .wa{font-size:18px;font-weight:700}.sbx .wa.hi{color:#7ee2b4}.sbx .wa.lo{color:#ffcf8a}.sbx.past{opacity:.55}
+.daypic{background:var(--card2);border-radius:16px;padding:12px 14px}.daypic b{display:block;font-size:17px;margin-bottom:6px}.daypic svg{display:block;width:100%;height:auto;max-width:560px}
+.snw{font-size:18px;font-weight:700;color:#bfe0ff}
+.hnote{padding:0 14px}.hnote p{margin:8px 0 0;font-size:17px;line-height:1.5;color:#c3d3dc}.hnote p.dr{color:#ffcf8a}
+.kzb{display:block;width:calc(100% - 28px);margin:12px 14px 8px;min-height:48px;border-radius:14px;border:1px solid var(--sea);background:none;color:#7fd4ec;font-size:18px;font-weight:700;cursor:pointer}
+.ht td.sb{background-color:rgba(255,179,71,.2)}.ht tr.hh td.sb{background:#3a3420;color:var(--sun)}
+.ht .cold,.ht .ice{display:inline-block;min-width:42px;padding:3px 4px;border-radius:9px;background:#1c4a78}.ht .ice{background:#1f6fc4}
+.ht .sk2{display:inline-block;padding:4px 7px;border-radius:9px;background:#7a4a10;color:#ffe2b8;font-size:15px;font-weight:700}.ht .sk1{font-size:15px;color:#d9b27a}
+@media (max-width:899px){main{display:flex;flex-direction:column}main>*{order:5}.pcl,.pcr{display:contents}main .card{margin:6px 0;order:4}main #sec-summary{order:1}main #sec-hourly{order:2}main #sec-fish{order:3}}
+#sumMore .tiles{margin-bottom:12px}#sumMore .tile{background:var(--card)}
+.smore .vl em.d2{color:#ff9a94}.smore .vl a{color:var(--sea)}
 .smore{margin-top:10px;background:var(--card2);border-radius:12px;padding:0 12px}
 .smore summary{min-height:44px;display:flex;align-items:center;font-size:15px;color:var(--sea);cursor:pointer;list-style:none}.smore summary::-webkit-details-marker{display:none}.smore summary::before{content:'＋';margin-right:6px}.smore[open] summary::before{content:'－'}
 .smore .vl{display:grid;grid-template-columns:5em minmax(0,1fr);gap:8px 10px;padding:2px 0 14px;font-size:15px;line-height:1.5}
@@ -177,15 +189,14 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 <div class="pcl">
 <section class="card" id="sec-summary">
 <h2><span id="sumTitle">-</span><small id="sumSub"></small><button class="eb" data-blk="summary" aria-label="このカードの表示を変える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></h2>
-<div class="verdict" id="verdict"></div>
-<div class="tiles" id="tiles"></div>
-<details class="smore" id="sumMore" hidden><summary>くわしく（時間・波・魚・潮）</summary><div class="vl" id="sumMoreBody"></div></details>
+<div id="shobu"></div>
+<details class="smore" id="sumMore"><summary>くわしく（風・波・水温・潮）</summary><div class="tiles" id="tiles"></div><div class="vl" id="sumMoreBody"></div></details>
 </section>
 
 <style>
 #sec-hourly{padding:14px 0 6px}
 #sec-hourly h2{padding:0 14px}
-.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.tw{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .ht{border-collapse:separate;border-spacing:0;font-size:17px;font-variant-numeric:tabular-nums}
 .ht th,.ht td{height:44px;padding:0 2px;text-align:center;white-space:nowrap;min-width:60px;border-bottom:1px solid rgba(31,54,70,.6)}
 .ht th{position:sticky;left:0;z-index:2;background:var(--card);color:var(--sub);font-weight:400;font-size:11px;line-height:1.2;text-align:left;min-width:64px;width:64px;padding:0 4px 0 14px;box-shadow:4px 0 8px -4px rgba(0,0,0,.6)}
@@ -273,6 +284,8 @@ main{padding:4px 12px calc(env(safe-area-inset-bottom) + 28px);max-width:820px;m
 <section class="card" id="sec-hourly">
 <h2>1時間ごと<small id="hrDate"></small><button class="eb" data-blk="hourly" aria-label="このカードの表示を変える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></h2>
 <div class="tw" id="tw"><p class="mut">読み込み中…</p></div>
+<div class="hnote" id="hrNote"></div>
+<button type="button" class="kzb" id="kazeBtn">風裏の浜を探す</button>
 </section>
 
 <style>
@@ -513,7 +526,7 @@ main{max-width:1560px;display:grid;grid-template-columns:minmax(380px,460px) min
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/28 20:15';
+const APP_VER = '12/30 21:49';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -818,8 +831,8 @@ const STATIONS = {
 // ===== 設定（表示項目と判定基準） =====
 const ITEMS = {
   sec: [['week','日付の欄（くわしく）'],['summary','まとめ'],['fish','水温と魚'],['hourly','1時間ごと'],['windchart','風の変化グラフ'],['tide','潮位'],['radar','雨雲レーダー'],['jma','気象庁の予報']],
-  tile: [['verdict','ひとことの判定（風・風裏・雨・雷。波と突風は数字だけ）'],['wx','天気'],['wind','風速（最小〜最大）'],['gust','突風 ※推定'],['wave','波の高さ ※予報'],['swell','うねり ※予報'],['sst','足元の水温'],['nigori','濁りの見込み'],['temp','気温'],['rain','雨量'],['pop','一日の降水確率（いちばん高い値）'],['tide','満潮・干潮'],['sun','日の出・日の入り'],['mazume','マズメ'],['moon','潮の名前'],['pres','気圧'],['lee','風裏の時間']],
-  row: [['wx','天気'],['temp','気温'],['feel','体感温度'],['precip','降水量'],['pop','降水確率 ※参考'],['cloud','雲量'],['wdir','風向'],['lee','風裏'],['lws','港の風（計算した目安）'],['ws','風速'],['gust','突風 ※推定'],['wave','波の高さ ※予報'],['wper','波の周期 ※参考'],['wvdir','波の向き ※参考'],['swell','うねり ※予報'],['tmove','潮の動き'],['pres','気圧'],['hum','湿度'],['vis','見通し ※参考'],['judge','判定']],
+  tile: [['verdict','勝負の時間（夕まずめ・朝まずめ）と一日の絵'],['wx','天気'],['wind','風速（最小〜最大）'],['gust','突風 ※推定'],['wave','波の高さ ※予報'],['swell','うねり ※予報'],['sst','足元の水温'],['nigori','濁りの見込み'],['temp','気温'],['rain','雨量'],['pop','一日の降水確率（いちばん高い値）'],['tide','満潮・干潮'],['sun','日の出・日の入り'],['mazume','マズメ'],['moon','潮の名前'],['pres','気圧'],['lee','風裏の時間']],
+  row: [['wx','天気'],['temp','気温'],['feel','体感温度'],['precip','降水量'],['pop','降水確率 ※参考'],['cloud','雲量'],['wdir','風向'],['lee','風裏'],['lws','港の風（計算した目安）'],['ws','風速'],['gust','突風 ※推定'],['wave','波の高さ ※予報'],['wper','波の周期 ※参考'],['wvdir','波の向き ※参考'],['swell','うねり ※予報'],['tmove','潮の動き'],['pres','気圧'],['hum','湿度'],['vis','見通し ※参考'],['deer','シカ'],['judge','判定']],
   week: [['wx','天気'],['wind','最大風速'],['pop','降水確率'],['moon','潮名']],
 };
 const DEF_TH = { ws0:5, ws1:8, g0:8, g1:12, wv0:1, wv1:2 };
@@ -828,15 +841,17 @@ const SCALES = [[0.9,'小'],[1,'標準'],[1.15,'大'],[1.3,'特大'],[1.5,'最�
 const DEF_ON = {
   sec: ['summary','fish','hourly','windchart','tide'],
   tile: ['verdict','wx','wind','lee','sst','nigori','temp','rain','pop','moon'],
-  row: ['wx','temp','precip','pop','wdir','lee','lws','ws'],
+  row: ['wx','temp','feel','precip','wdir','ws','gust','deer'],
   week: ['wx','wind','pop','moon'],
 };
-function defCfg() { const c = { th: { ...DEF_TH }, scale: 1, judge: { gust: false, wave: false }, fishSt: {}, fishT: {} }; for (const g in ITEMS) c[g] = Object.fromEntries(ITEMS[g].map(([k]) => [k, DEF_ON[g].includes(k)])); return c; }
-let cfg = defCfg();
+function defCfg() { const c = { m1214: 1, m1230: 1, th: { ...DEF_TH }, scale: 1, judge: { gust: false, wave: false }, fishSt: {}, fishT: {} }; for (const g in ITEMS) c[g] = Object.fromEntries(ITEMS[g].map(([k]) => [k, DEF_ON[g].includes(k)])); return c; }
+let cfg = defCfg(); delete cfg.m1230;
 // 12/13 魚の名前を標準和名にした。前の名前で保存した自分の値を引っ越す
 const FISH_OLD = {'メバル':'シロメバル','ソイ':'クロソイ','ドンコ':'チゴダラ','アナゴ':'マアナゴ','カレイ':'マコガレイ','アジ':'マアジ','サバ':'マサバ','ガヤ':'エゾメバル','ボッケ':'ケムシカジカ','ナメタガレイ':'ババガレイ','ハゼ':'マハゼ','イシモチ':'ニベ','イナダ':'ブリ','サゴシ':'サワラ','フグ':'クサフグ'};
 try { let s = JSON.parse(localStorage.getItem('cfg4') || 'null');
-  if (!s) { s = JSON.parse(localStorage.getItem('cfg3') || 'null'); if (s && s.sec) { s.sec.week = false; s.sec.windchart = true; } } if (s) { for (const g in cfg) if (typeof cfg[g] === 'object') Object.assign(cfg[g], s[g] || {}); if (Number.isFinite(+s.scale) && +s.scale > 0) cfg.scale = +s.scale; if (!s.m1214) cfg.tile.verdict = true; } } catch (e) {}
+  if (!s) { s = JSON.parse(localStorage.getItem('cfg3') || 'null'); if (s && s.sec) { s.sec.week = false; s.sec.windchart = true; } } if (s) { for (const g in cfg) if (typeof cfg[g] === 'object') Object.assign(cfg[g], s[g] || {}); cfg.m1230 = s.m1230; if (Number.isFinite(+s.scale) && +s.scale > 0) cfg.scale = +s.scale; if (!s.m1214) cfg.tile.verdict = true; } } catch (e) {}
+if (!cfg.m1230) { for (const [k] of ITEMS.row) cfg.row[k] = DEF_ON.row.includes(k); cfg.tile.verdict = true; }
+cfg.m1230 = 1; // 12/30 天気の画面を作り直したので、一度だけ1時間ごとの行を新しい並びにそろえる（あとは設定で変えられる）
 cfg.m1214 = 1; // 12/14 ひとことの判定を作り直したので、一度だけオンにする
 if (cfg.fishT) for (const [o, n] of Object.entries(FISH_OLD)) if (cfg.fishT[o] && !cfg.fishT[n]) { cfg.fishT[n] = cfg.fishT[o]; delete cfg.fishT[o]; }
 const saveCfg = () => { try { localStorage.setItem('cfg4', JSON.stringify(cfg)); } catch (e) {} };
@@ -1257,6 +1272,8 @@ async function openReco() {
   await loadWxAll(); drawReco();
 }
 recoBtn.addEventListener('click', openReco);
+kazeBtn.addEventListener('click', () => { reco.t = mz === 'ev' ? 2 : 0; openReco(); });
+shobu.addEventListener('click', e => { const b = e.target.closest('[data-mz]'); if (b && b.dataset.mz !== mz) { mz = b.dataset.mz; render(); } });
 recoSheet.addEventListener('click', e => {
   if (e.target === recoSheet) { recoSheet.hidden = true; return; }
   const b = e.target.closest('button'); if (!b) return;
@@ -1275,7 +1292,7 @@ function daySummary(d) {
   const mx = Math.max(...rows.map(([, r]) => r.ws));
   const codes = rows.filter(([h]) => h >= 6 && h <= 18).map(([, r]) => r.wc).filter(num);
   const lv = rows.map(([, r]) => level(r)).filter(v => v != null);
-  return { mx, wc: codes.length ? Math.max(...codes) : null, best: lv.length ? Math.min(...lv) : null, big: (J => J && J.big)(dayJudge(rows.filter(([h]) => !passed(d, h)))) };
+  return { mx, wc: codes.length ? Math.max(...codes) : null, best: lv.length ? Math.min(...lv) : null, big: (dayRows(d) || []).some(([h, r]) => !passed(d, h) && danger(r).k) ? 2 : null };
 }
 function drawDays() {
   days.classList.toggle('mini', !cfg.sec.week);
@@ -1365,44 +1382,134 @@ function dangerList(hs) {
   }
   return out;
 }
-// ひとことの判定：大きい印と一言、その下に波・突風・雷。釣りやすさ・天気・水温・潮は「くわしく」に一行ずつ
-function verdictHTML(d, rows, day, td) {
-  const J0 = dayJudge(day);
-  if (!J0) return '<div class="big" style="background:var(--line);color:var(--sub)">-</div><div class="vt"><b>' + (d === ymd(Date.now()) && rows.length ? '今日の釣りの時間は終わり' : '判定できません') + '</b></div>';
-  const { hs, best, hrs, bad, short, big } = J0, lee = hs.filter(x => x.lee).map(x => x.h), DL = dangerList(hs);
-  const L = [], eb = Math.min(...hs.map(x => x.e));
-  L.push(['釣りやすさ', `${eb < 2 ? `<span class="${eb ? '' : 'ok'}">${LV[eb]} ${ranges(hs.filter(x => x.e === eb).map(x => x.h))}</span>` : '<em>× ずっと風が強い</em>'}${lee.length ? `<br>風裏 ${ranges(lee)}` : ''}`]);
-  L.push(['波・突風', `${DL.length ? DL.map(([v, x]) => v ? `<em class="d2">${x}</em>` : x).join('<br>') : '波1m・突風8m/sより下、雷なし'}<br><a href="https://www.jma.go.jp/bosai/warning/#area_type=class20s&area_code=${spot.city}">警報・注意報を見る</a>`]);
-  const W = wxDay(rows), rh = day.filter(([, r]) => num(r.pr) && r.pr >= KARI.rainMm).map(([h]) => h);
-  if (W) L.push(['天気', `${W.txt}・${rh.length ? `<em>雨 ${ranges(rh)}</em>` : '雨なし'}`]);
+// ===== 勝負の時間（12/30。大きい◎△×の代わり）=====
+// 相棒は雨でも風でもやめないので「行ける/厳しい」は出さない。止めるのは雷と、海に近づけないほどの大荒れだけ
+let mz = 'ev';   // 開いたときはいつも夕まずめ
+const hmz = ms => hm(ms).replace(/^0/, '');
+const r5 = ms => Math.round(ms / 300e3) * 300e3;
+// 夕：日の入りの15分前〜暗くなりきるまで（太陽が地平線の下6°）。朝はその逆。sa〜sb は「粘るなら／早く着くなら」（下12°より暗い時間）
+function mzWin(d, m = mz) {
+  const s = sunDay(d), b = day0(d), nt = sunEvent(d, spot.lat, spot.lon, 102, m !== 'ev');
+  if (m === 'ev') return { a: r5(s.set - 15 * 60e3), b: r5(s.dusk), sa: r5(nt), sb: b + 23 * H };
+  const e = r5(nt); return { a: r5(s.dawn), b: r5(s.rise + 15 * 60e3), sa: Math.min(b + 4 * H, e - 1.5 * H), sb: e };
+}
+// 水の量：一年の潮位の中で、上から三分の一なら「多い」、下から三分の一なら「少なめ」
+const tideYr = {};
+function tideYear(st) {
+  if (tideYr[st.code]) return tideYr[st.code];
+  const v = [], n = Date.now(); for (let i = 0; i < 1400; i++) v.push(predict(st, n + (i - 700) * 6.3 * H));
+  v.sort((a, b) => a - b); const q = f => v[Math.floor(f * (v.length - 1))];
+  return tideYr[st.code] = { lo: q(1 / 3), hi: q(2 / 3), min: v[0], max: v[v.length - 1] };
+}
+function waterAt(st, w, ex) {
+  const t = (w.a + w.b) / 2, v = predict(st, t), Y = tideYear(st), c = v >= Y.hi ? 'hi' : v < Y.lo ? 'lo' : '';
+  const nm = e => (e.hi ? '満潮 ' : '干潮 ') + hmz(e.t), M = 60e3;
+  const near = ex.find(e => e.t >= w.a - 30 * M && e.t <= w.b + 30 * M), nx = ex.find(e => e.t > w.b && e.t <= w.b + 90 * M);
+  const how = near ? nm(near) + 'のころ' : nx ? nm(nx) + 'の前' : predict(st, t + 30 * M) > predict(st, t - 30 * M) ? '上げの途中' : '下げの途中';
+  return [c, `水は${c === 'hi' ? '多い' : c === 'lo' ? '少なめ' : 'ふつう'}（${how}）`];
+}
+function waterRun(st, a, b, ex) {
+  const v = []; for (let t = a; t <= b; t += 600e3) v.push(predict(st, t));
+  const nm = e => e.hi ? '満潮' : '干潮', e = ex.find(x => x.t > a + 900e3 && x.t < b - 900e3), nx = ex.find(x => x.t >= b - 900e3);
+  if (Math.max(...v) - Math.min(...v) < 15) return ['', '水はほとんど動かない'];
+  if (e) return [e.hi ? 'hi' : 'lo', `${hmz(e.t)}の${nm(e)}まで${e.hi ? '増え、あとは減る' : '減り、あとは増える'}`];
+  const up = v[v.length - 1] > v[0]; return [up ? 'hi' : 'lo', `水が${up ? '増えていく' : '減っていく'}${nx ? `（${nm(nx)} ${hmz(nx.t)}）` : ''}`];
+}
+// 月が空に出ているか。月の位置の略算（誤差はおよそ0.3°、出入りの時刻で数分）
+function moonUp(ms) {
+  const jd = ms / 864e5 + 2440587.5, n = jd - 2451545, T = n / 36525, S = (a, b) => Math.sin((a + b * T) * D);
+  const lo = (218.32 + 481267.881 * T + 6.29 * S(135, 477198.87) - 1.27 * S(259.3, -413335.36) + 0.66 * S(235.7, 890534.22) + 0.21 * S(269.9, 954397.74) - 0.19 * S(357.5, 35999.05) - 0.11 * S(186.5, 966404.03)) * D;
+  const la = (5.13 * S(93.3, 483202.02) + 0.28 * S(228.2, 960400.89) - 0.28 * S(318.3, 6003.15) - 0.17 * S(217.6, -407332.21)) * D, ep = 23.439 * D;
+  const x = Math.cos(la) * Math.cos(lo), y = Math.cos(ep) * Math.cos(la) * Math.sin(lo) - Math.sin(ep) * Math.sin(la), z = Math.sin(ep) * Math.cos(la) * Math.sin(lo) + Math.cos(ep) * Math.sin(la);
+  const ha = (280.46062 + 360.98564737 * n + spot.lon) * D - Math.atan2(y, x), dc = Math.asin(z), f = spot.lat * D;
+  return Math.asin(Math.sin(f) * Math.sin(dc) + Math.cos(f) * Math.cos(dc) * Math.cos(ha)) / D > 0.12;
+}
+function moonName(ms) {
+  const k = (1 - Math.cos(moonAge(ms) / 29.530589 * 2 * Math.PI)) / 2;
+  return k < .1 ? '細い月' : k < .35 ? '三日月くらい' : k < .65 ? '半月くらい' : k < .9 ? '半月より大きい月' : '満月に近い月';
+}
+function moonTxt(a, b, rows, d) {
+  const u = []; for (let t = a; t <= b; t += 300e3) u.push([t, moonUp(t)]);
+  if (!u.some(x => x[1])) return '月なし。真っ暗';
+  const cc = rows.filter(([h]) => day0(d) + (h + 1) * H > a && day0(d) + h * H < b).map(([, r]) => r.cc).filter(num), cl = cc.length && avg(cc) >= 80 ? '。雲で隠れそう' : '';
+  const n = moonName((a + b) / 2), i = u.findIndex((x, k) => k && x[1] !== u[k - 1][1]);
+  if (i < 0) return `月が出ている（${n}）${cl}`;
+  return (u[i][1] ? `${hmz(u[i][0])}ごろ月が出る（${n}）` : `${hmz(u[i][0])}ごろ月が沈む（${n}）`) + cl;
+}
+function skyTxt(w, rows, d) {
+  const b = day0(d), R = rows.filter(([h]) => b + (h + 1) * H > w.a && b + h * H < w.b).map(([, r]) => r); if (!R.length) return '';
+  const wc = Math.max(...R.map(r => r.wc).filter(num), -1), cc = R.map(r => r.cc).filter(num), wet = R.some(r => num(r.pr) && r.pr >= KARI.rainMm) || wc >= 51;
+  const n = wc >= 71 && wc <= 77 || wc === 85 || wc === 86 ? '雪' : wet ? '雨' : wc >= 45 && wc <= 48 ? '霧' : wc === 3 || (cc.length && avg(cc) >= 70) ? 'くもり' : wc >= 0 || cc.length ? '晴れ' : '';
+  if (wc >= 95) return '雷雨'; if (!n) return ''; return n === '晴れ' ? '晴れ → 時間はこのまま' : `${n} → ${mz === 'ev' ? '少し早まるかも' : '明るくなるのが遅れるかも'}`;
+}
+// 止める印：雷と、大荒れ（平均15m/s以上で波3m以上。台風の真っ最中を想定した仮の境目）
+const isStorm = r => num(r.ws) && r.ws >= 15 && num(r.wv) && r.wv >= 3;
+function stopHTML(d, rows) {
+  const L = rows.filter(([h]) => !passed(d, h)), k = L.filter(([, r]) => danger(r).k).map(([h]) => h), g = L.filter(([, r]) => isStorm(r));
+  let s = ''; const mx = f => Math.max(...g.map(([, r]) => r[f]));
+  if (k.length) s += `<div class="stop"><b>雷 ${ranges(k)}</b>この時間と前後1時間は、釣りをしない</div>`;
+  if (g.length) s += `<div class="stop"><b>大荒れ ${ranges(g.map(([h]) => h))}</b>風 ${mx('ws').toFixed(0)}m/s・波 ${mx('wv').toFixed(1)}m。海に近づかない</div>`;
+  return s;
+}
+// 一日の明るさと水の量
+function dayPic(d, w, st, ex) {
+  const b = day0(d), s = sunDay(d), Y = tideYear(st), X = t => (t - b) / H * 14.25, yy = v => 118 - (v - Y.min) / (Y.max - Y.min) * 100;
+  const rc = (a, c, f) => `<rect x="${X(a).toFixed(1)}" y="0" width="${(X(c) - X(a)).toFixed(1)}" height="130" fill="${f}"/>`;
+  let p = ''; for (let m = 0; m <= 1440; m += 20) p += `${m ? 'L' : 'M'}${(m / 60 * 14.25).toFixed(1)} ${yy(predict(st, b + m * 60e3)).toFixed(1)}`;
+  const c = X((w.a + w.b) / 2), tx = (x, t, a = 'middle', o = '') => `<text x="${x}" y="151" text-anchor="${a}" font-size="17" fill="#a9bfcb" ${o}>${t}</text>`, n = Date.now();
+  return `<div class="daypic"><b>一日の明るさと水の量</b><svg viewBox="0 0 342 157" role="img" aria-label="${ex.filter(e => e.t < b + 24 * H).map(e => (e.hi ? '満潮 ' : '干潮 ') + hmz(e.t)).join('、')}">
+<rect width="342" height="130" fill="#0a1a26"/>${rc(s.dawn, s.dusk, '#3d5a72')}${rc(s.rise, s.set, '#6f9ab5')}${rc(w.a, w.b, '#ffb347')}
+<path d="${p}L342 130L0 130Z" fill="#0e6f8f" fill-opacity=".82"/><path d="${p}" fill="none" stroke="#e4eef3" stroke-width="2.5"/>
+${n >= b && n < b + 24 * H ? `<line x1="${X(n)}" x2="${X(n)}" y1="0" y2="130" stroke="#ff8a80" stroke-width="2.5"/>` : ''}
+${tx(0, '0時', 'start')}${Math.abs(c - 85.5) > 42 ? tx(85.5, '6時') : ''}${tx(171, '12時')}${Math.abs(c - 256.5) > 42 ? tx(256.5, '18時') : ''}${tx(c, '勝負', 'middle', 'style="fill:#ffb347;font-weight:700"')}${tx(342, '24時', 'end')}</svg></div>`;
+}
+function shobuHTML(d, rows) {
+  const st = STATIONS[spot.tide], w = mzWin(d), ex = tideDay(st, d, 36).ex, ev = mz === 'ev', n = Date.now(), i = dates().indexOf(d);
+  const [wc, wt] = waterAt(st, w, ex), [rc, rt] = waterRun(st, w.sa, w.sb, ex), sky = skyTxt(w, rows, d), day = i === 0 ? '今日' : i === 1 ? '明日' : dLabel(d);
+  const sn = rows.filter(([h]) => !passed(d, h)).map(([, r]) => r.sn).filter(num).reduce((a, b) => a + b, 0), T = (a, b) => `${hmz(a)}〜${hmz(b)}`;
+  const main = `<div class="sbx${n > w.b ? ' past' : ''}"><div class="cap">${day}の勝負${n > w.b ? '（終わり）' : ''}</div><div class="tm">${T(w.a, w.b)}</div><div class="wa ${wc}">${wt}</div>${sky ? `<div>${sky}</div>` : ''}</div>`;
+  const sub = `<div class="sbx sub${n > w.sb ? ' past' : ''}"><div class="hd"><div class="tm">${T(w.sa, w.sb)}</div><span>${ev ? '粘るなら' : '早く着くなら'}</span></div><div class="wa ${rc}">${rt}</div><div>${moonTxt(w.sa, w.sb, rows, d)}</div></div>`;
+  return `${stopHTML(d, rows)}<div class="mzs"><button type="button" data-mz="ev" aria-pressed="${ev}" class="${ev ? 'on' : ''}">夕まずめ</button><button type="button" data-mz="mo" aria-pressed="${!ev}" class="${ev ? '' : 'on'}">朝まずめ</button></div>
+${main}${sub}${sn >= 1 ? `<div class="snw">雪が積もるかも（予報 ${sn.toFixed(0)}cm）</div>` : ''}${rows.length ? '' : `<div>${noData()}${wxErr[spot.id] ? '。勝負の時間と潮は計算なので、このまま使える' : ''}</div>`}${dayPic(d, w, st, ex)}`;
+}
+// シカ：日の入り〜20時と、夜明け前の2時間ほどを「多い」、ほかの夜を「注意」（石巻市の事故の時間から。河北新報 2025/9/20）
+function deerAt(ms, S) {
+  const s = sunAt(ms, S), h = jst(ms).getUTCHours(), hr = t => jst(t).getUTCHours();
+  if (h >= hr(s.set) && h <= 20 || h <= hr(s.dawn) && h >= hr(s.dawn) - 2) return 2;
+  return h > 20 || h < hr(s.dawn) ? 1 : 0;
+}
+const DEER_AT = { '雄勝': '釜谷トンネル北側に注意', '北上': '釜谷トンネル北側に注意', '河北': '釜谷トンネル北側に注意', '牡鹿': '沢田・侍浜・給分浜・十八成浜・鮎川浜に注意' };
+function deerTxt(d) {
+  const a = (spot.pin || spot.view ? nearestSpot(spot.lat, spot.lon) : spot).area, m = +d.slice(5, 7);
+  return `シカは夜明け前と、日の入り〜20時に多い。${m >= 9 && m <= 11 ? '今の時期は一年でいちばん多い。' : ''}${DEER_AT[a] || ''}`;
+}
+// くわしく：風裏・波・天気・水温・潮を一行ずつ
+function moreHTML(d, rows, day, td) {
+  const J0 = dayJudge(day), L = [];
+  if (J0) {
+    const lee = J0.hs.filter(x => x.lee).map(x => x.h), DL = dangerList(J0.hs);
+    if (!cfg.tile.lee) L.push(['風裏', lee.length ? ranges(lee) : 'なし']);
+    L.push(['波・突風', `${DL.length ? DL.map(([v, x]) => v ? `<em class="d2">${x}</em>` : x).join('<br>') : '波1m・突風8m/sより下、雷なし'}<br><a href="https://www.jma.go.jp/bosai/warning/#area_type=class20s&area_code=${spot.city}">警報・注意報を見る</a>`]);
+    const W = wxDay(rows), rh = day.filter(([, r]) => num(r.pr) && r.pr >= KARI.rainMm).map(([h]) => h);
+    if (W) L.push(['天気', `${W.txt}・${rh.length ? `雨 ${ranges(rh)}` : '雨なし'}`]);
+  }
   const J = fishJ(d);
   if (J) { const ok = J.list.filter(x => x.j === 0 && isMyFish(x.f));
     L.push(['水温', `${J.foot ? '足元' : '沖'} ${J.t.toFixed(1)}℃・${ok.length ? `水温が合う魚 ${ok.length}種` : '<em>水温が合う魚なし</em>'}`]);
     if (ok.length) L.push(['合う魚', ok.map(x => esc(dn(x.f))).join('、')]); }
   const b0 = day0(d), ex = (td && td.ex || []).filter(e => e.t >= b0 && e.t < b0 + 24 * H);
-  L.push(['潮', tideName(moonAge(b0 + 12 * H))]);
+  if (!cfg.tile.moon) L.push(['潮', tideName(moonAge(b0 + 12 * H))]);
   if (ex.some(e => e.hi)) L.push(['満潮', ex.filter(e => e.hi).map(e => hm(e.t)).join(' ')]);
   if (ex.some(e => !e.hi)) L.push(['干潮', ex.filter(e => !e.hi).map(e => hm(e.t)).join(' ')]);
-  sumMoreBody.innerHTML = L.map(([a, b]) => `<i>${a}</i><span>${b}</span>`).join('');
-  const windy = hs.some(x => x.l === best && x.we > 0);   // △の理由が風か、雨だけか
-  const ttl = big === 0 ? '行ける' : big === 2 ? (bad && eb < 2 ? '雷' : '厳しい') : bad ? '雷の時間あり' : short ? '良い時間が短い' : windy ? '風に注意' : '雨に注意';
-  const head = best < 2 ? `<span class="vh${best ? '' : ' ok'}">${bad ? (best ? 'まだましなのは ' : '良いのは ') : ''}${ranges(hrs)}</span>` : bad && eb < 2 ? '' : '<span class="vh ng">風が強い</span>';
-  const dg = DL.length ? `<div class="dgr d${DL[0][0]}">${DL.map(([v, x]) => `<span class="d${v}">${x}</span>`).join('')}</div>` : '';
-  return `<div class="big bg${big}">${LV[big]}</div><div class="vt"><b>${ttl}</b>${head}</div>${dg}`;
+  return L.map(([a, b]) => `<i>${a}</i><span>${b}</span>`).join('');
 }
 function drawSummary(td, sd) {
   const d = dates()[dayIdx], rows = dayRows(d) || [], age = moonAge(day0(d) + 12 * H);
   sumTitle.textContent = `${spot.area} ${spot.name}　${Number(d.slice(5, 7))}月${Number(d.slice(8))}日（${WD[jst(day0(d)).getUTCDay()]}）`;
   sumSub.textContent = '';
-  const day = rows.filter(([h]) => h >= 4 && h <= 19), left = day.filter(([h]) => !passed(d, h));
-  const lv = day.map(([h, r]) => [h, level(r)]).filter(([, l]) => l != null);
-  verdict.hidden = !cfg.tile.verdict; sumMore.hidden = true;
-  if (!rows.length) {
-    verdict.hidden = false;
-    verdict.innerHTML = `<div class="big" style="background:var(--line);color:var(--sub)">-</div><div><b>${wxErr[spot.id] ? '予報を取得できませんでした' : wx[spot.id] ? 'この日の予報はまだありません' : '読み込み中…'}</b><span>${wxErr[spot.id] ? '電波を確認して、ページを開き直してください。' : ''}</span></div>`;
-  } else {
-    verdict.innerHTML = verdictHTML(d, rows, left, td); sumMore.hidden = !cfg.tile.verdict || !left.length;
-  }
+  const day = rows.filter(([h]) => h >= 4 && h <= 22), left = day.filter(([h]) => !passed(d, h));
+  shobu.hidden = !cfg.tile.verdict; shobu.innerHTML = shobuHTML(d, rows);
+  sumMoreBody.innerHTML = moreHTML(d, rows, left, td);
   // まとめは値だけ（補足は出さない）。風・気温・雨量はその日1日分
   const t = [], c = cfg.tile, all = rows;
   const vals = k => all.map(([, r]) => r[k]).filter(num);
@@ -1458,23 +1565,23 @@ function spanRows(S) {
 }
 const nowIdx = S => { const v = (Date.now() - S.b) / H; return v >= 0 && v < SPAN + 1 ? v : -1; };
 const noData = () => wxErr[spot.id] ? '予報を取得できませんでした' : wx[spot.id] ? 'この日の予報はまだありません' : '読み込み中…';
-const rangeTxt = S => `<b class="rng">${dLabel(S.d)} 0時〜${dLabel(S.d2)} 12時</b>`;
+const rangeTxt = S => `<b class="rng">${dLabel(S.d)}〜翌日の12時</b>`;
 
 // ===== 描画：1時間ごと =====
 function drawHourly(st, S) {
   const rows = spanRows(S);
   hrDate.innerHTML = rangeTxt(S);
-  if (!rows || !rows.length) { tw.innerHTML = `<p class="mut" style="padding:0 14px">${noData()}。</p>`; return; }
+  if (!rows || !rows.length) { hrNote.innerHTML = ''; tw.innerHTML = `<p class="mut" style="padding:0 14px">${noData()}。</p>`; return; }
   const b = S.b, ni = nowIdx(S), nowI = ni >= 0 ? Math.floor(ni) : -1;
-  const tide = i => predict(st, b + i * H);
+  const tide = i => predict(st, b + i * H), w = mzWin(S.d), sbH = []; for (let h = Math.floor((w.a - b) / H); h * H + b < w.b; h++) sbH.push(h);
   const cls = i => { const t = b + i * H + H / 2; const c = [];
     if (isNight(t, S)) c.push('nt');
-    if (i === nowI) c.push('nw'); if (i === 24) c.push('dl'); return c.join(' '); };
+    if (sbH.includes(i)) c.push('sb'); if (i === nowI) c.push('nw'); if (i === 24) c.push('dl'); return c.join(' '); };
   const night = i => isNight(b + i * H + H / 2, S);
   const R = {
     wx: ['天気', (i, r) => icon(r.wc, night(i)), 'ic'],
-    temp: ['気温<small>℃</small>', (i, r) => `<b>${fx(r.tp, 0)}°</b>`],
-    feel: ['体感<small>℃</small>', (i, r) => fx(r.ft, 0)],
+    temp: ['気温<small>℃</small>', (i, r) => `<b class="${!num(r.tp) || Math.round(r.tp) > 3 ? '' : Math.round(r.tp) > 0 ? 'cold' : 'ice'}">${num(r.tp) ? Math.round(r.tp) || 0 : '-'}°</b>`],
+    feel: ['体感<small>℃</small>', (i, r) => num(r.ft) ? Math.round(r.ft) || 0 : '-'],
     precip: ['降水量<small>mm</small>', (i, r) => num(r.pr) && r.pr > 0 ? `<span class="rain">${fx(r.pr)}</span>` : '<span class="mut">·</span>', (i, r) => num(r.pr) && r.pr > 0 ? `background-image:linear-gradient(to top,rgba(79,179,255,.3) ${Math.min(100, r.pr * 20)}%,transparent 0)` : ''],
     pop: ['降水確率<small>%</small><span class="ref">※参考</span>', (i, r) => num(r.pop) ? fx(r.pop, 0) : '-', (i, r) => num(r.pop) ? `background-image:linear-gradient(to top,rgba(79,179,255,.22) ${r.pop}%,transparent 0)` : ''],
     cloud: ['雲量<small>%</small>', (i, r) => fx(r.cc, 0)],
@@ -1491,6 +1598,7 @@ function drawHourly(st, S) {
     pres: ['気圧<small>hPa</small>', (i, r) => fx(r.ps, 0)],
     hum: ['湿度<small>%</small>', (i, r) => fx(r.hu, 0)],
     vis: ['見通し<small>km</small><span class="ref">※参考</span>', (i, r) => num(r.vis) ? (r.vis >= 10000 ? '10+' : (r.vis / 1000).toFixed(1)) : '-'],
+    deer: ['シカ', i => { const v = deerAt(b + i * H, S); return v === 2 ? '<span class="sk2">多い</span>' : v ? '<span class="sk1">注意</span>' : '<span class="mut">·</span>'; }],
     judge: ['判定', (i, r) => { const l = level(r); return l == null ? '-' : `<span class="lv bg${l}">${LV[l]}</span>`; }],
   };
   const n1 = rows.filter(([i]) => i < 24).length, n2 = rows.length - n1;
@@ -1502,8 +1610,10 @@ function drawHourly(st, S) {
     html += `<tr class="${rc}"><th>${lab}</th>${rows.map(([i, r]) => { const sty = bg ? bg(i, r) : ''; return `<td class="${cls(i)}"${sty ? ` style="${sty}"` : ''}>${fn(i, r)}</td>`; }).join('')}</tr>`;
   }
   tw.innerHTML = html + '</tbody></table>';
-  const tgt = tw.querySelector(`td[data-h="${nowI >= 0 ? nowI : 4}"]`), th = tw.querySelector('tr.hh th');
-  if (tgt && th) tw.scrollLeft = tgt.offsetLeft - th.offsetWidth - (nowI >= 0 ? 60 : 0);
+  hrNote.innerHTML = (cfg.row.temp && rows.some(([, r]) => num(r.tp) && Math.round(r.tp) <= 3) ? '<p>青い気温は3℃以下。山の道はもっと冷える</p>' : '') + (cfg.row.deer ? `<p class="dr">${deerTxt(S.d)}</p>` : '');
+  // 最初に見せる所：夕まずめは14時、朝まずめは4時から。今日でもう過ぎていたら「いま」から
+  const want = mz === 'ev' ? 14 : Math.min(4, sbH[0]), at = Math.max(want, nowI), tgt = tw.querySelector(`td[data-h="${at}"]`) || tw.querySelector('td[data-h]'), th = tw.querySelector('tr.hh th');
+  if (tgt && th) tw.scrollLeft = tgt.offsetLeft - th.offsetWidth;
 }
 
 // ===== グラフ共通：夜・マズメの帯と日付の区切り =====
