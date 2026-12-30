@@ -530,7 +530,7 @@ main{max-width:1560px;display:grid;grid-template-columns:minmax(380px,460px) min
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/30 22:32';
+const APP_VER = '12/30 22:40';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -1369,8 +1369,7 @@ function fishCalc(d) {
     const best = c.reduce((a, b) => (b.j ?? 9) < (a.j ?? 9) || (b.j === a.j && b.gap < a.gap) ? b : a), ct = caughtAt(f, d), ss = ct ? true : inSeason(f, d), et = EAT[f.n];
     let j = best.j == null ? null : Math.max(best.j, jNg(f)); if (ct && j === 2) j = 1;
     const sc = (j ?? 3) * 2 - (ct ? 3 : 0) - (ss === true ? 1 : ss === false ? -1 : 0) - (et === 'v' ? .5 : et === 'n' ? .3 : 0) + (f.more ? .1 : 0);
-    const pl = Q && Q.steep && c.length === 2 && j != null && j < 2 && best.j < 2 ? (c[0].j === c[1].j && Math.abs(c[0].gap - c[1].gap) < 0.8 ? '' : best === c[0] ? '足元向き' : '投げた先向き') : '';   // 差がはっきりあるときだけ出す
-    return { f, i, j, best, ct, ss, et, sc, pl, ng: jNg(f) };
+    return { f, i, j, best, ct, ss, et, sc, ng: jNg(f) };
   });
   return { t, foot: !!Fd, list, Q, far: E ? E.v + (fz ?? 0) : null, st, w, E, F, Fd, Bt, Sd, NG };
 }
@@ -2307,7 +2306,7 @@ function drawFish() {
   const srt = fishSort === 'name' ? (a, b) => a.f.n.localeCompare(b.f.n, 'ja') : fishSort === 'bt' ? (a, b) => (!a.f.bt - !b.f.bt) || byS(a, b) : byS;
   const mine = FISH_T.filter(isMyFish), my = all.filter(x => isMyFish(x.f)).sort(byS), ok = my.filter(x => x.j != null && x.j < 2), top = ok.slice(0, 3), more = ok.slice(3).filter(x => x.j === 0 || x.ct), shown = new Set([...top, ...more]), rest = my.filter(x => !shown.has(x)).sort(srt);
   const mkH = j => j == null ? '<span class="mk n">-</span>' : `<span class="mk bg${j}">${LV[j]}</span>`;
-  const tagH = x => [x.pl ? `<em class="pl">${x.pl}</em>` : '', x.ct ? `<em class="ct">${x.ct}月に釣れた</em>` : '', x.et === 'v' ? '夕まずめ' : x.et === 'n' ? '夜' : '', x.ss === false ? '時期は外れ' : ''].filter(Boolean).join('・');
+  const tagH = x => [x.ct ? `<em class="ct">${x.ct}月に釣れた</em>` : '', x.et === 'v' ? '夕まずめ' : x.et === 'n' ? '夜' : '', x.ss === false ? '時期は外れ' : ''].filter(Boolean).join('・');
   let lastBt = null;
   const row = x => {
     const { f, j, best: B } = x, r = fishRange(f), v = B.v, jt = B.jt;
