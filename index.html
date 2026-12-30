@@ -89,6 +89,12 @@ a{color:var(--sea)}
 #recMap .rmng{position:absolute;inset:0;margin:0;padding:12px;color:var(--sub);pointer-events:none}#recMap .ratt{position:absolute;right:0;bottom:0;font-size:9px;padding:1px 5px;background:rgba(8,18,25,.75);color:var(--sub)}#recMap .ratt a{color:inherit}
 #rPinTxt{font-size:15px;margin:8px 0 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}#rPinTxt b{font-size:20px;color:#7ee2b4}#rPinTxt button{margin-left:auto;font:inherit;font-size:14px;min-height:36px;padding:4px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink)}
 #rHani{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 0;font-size:15px}#rHani b{flex:1 0 100%;color:#ffd36b}#rHani button{font:inherit;font-size:14px;min-height:38px;padding:4px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer}#rHani .pri{background:var(--sea);border-color:var(--sea);color:#04202b;font-weight:700}#recMap.edit{outline:3px solid #ffd36b;outline-offset:-3px}#recMap{cursor:crosshair}
+#recMap .rlay>.rpt{pointer-events:auto;width:32px;height:32px;padding:0;border:2px solid #081219;border-radius:50%;font:800 12px/1 system-ui,sans-serif;letter-spacing:-1px;color:#081219;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.6)}#recMap .rlay>.rpt.on{border-color:#fff;width:38px;height:38px;z-index:2}#recMap.mk .rlay>.rpt{pointer-events:none;opacity:.5}
+#ptBody{display:grid;gap:8px}#ptBody .rmkh{margin:0;font-size:17px;font-weight:700}#ptBody #recMap{height:min(58vh,560px);margin-top:0}#ptBody #rHani:empty,#ptBody #ptEd:empty,#ptBody #rMk:empty,#ptBody #ptFx:empty{display:none}
+.ptsp{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px}.ptsp button,.ptsp select{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer;padding:0 6px}.ptsp button.on{background:var(--sea);border-color:var(--sea);color:#04202b}
+#ptMd button{font-size:16px}#ptMd button.on{background:var(--sun);color:#081219}.ptf{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.ptf button{display:flex;align-items:center;gap:6px;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card2);padding:4px 12px;font-size:15px;cursor:pointer}.ptf button.on{border-color:#fff;box-shadow:0 0 0 1px #fff inset;font-weight:700}.ptf i,.ptn i{flex:none;display:inline-block;width:14px;height:14px;border-radius:50%}
+.ptn{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:19px}.ptn small{font-size:14px;font-weight:400;color:var(--sub)}.ptc{font-size:17px;font-weight:700;margin:4px 0 0}.ptbk{padding-bottom:12px;font-size:15px}.ptbk p{margin:0}.ptbk .shb{margin:10px 0}.ptbk textarea{width:100%;font:inherit;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px}
+@media (min-width:900px){#ptSheet{align-items:center}#ptSheet .sh{max-width:min(1100px,96vw);max-height:95vh;border-radius:20px}}
 .rpin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:16px;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.7);background:var(--sea);color:#04202b}.rpin.p2{background:#ff7a59;color:#2b0b04}
 .rgl{width:44px;text-align:center;font-size:13px;font-weight:800;color:#ffe066;text-shadow:0 0 3px #000,0 0 3px #000,0 0 5px #000}
 .mkf{margin-top:8px;display:grid;gap:6px}.mkf label{font-size:13px;display:grid;gap:3px}.mkf input,.mkf select,.mkf textarea{font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
@@ -521,6 +527,13 @@ main{max-width:1560px;display:grid;grid-template-columns:minmax(380px,460px) min
 <div class="shb"><button type="button" id="recoMore" hidden>全部見る</button><button type="button" class="pri" id="recoDone">閉じる</button></div>
 </div>
 </div>
+<div class="sheet" id="ptSheet" hidden>
+<div class="sh rf" role="dialog" aria-label="釣れた点">
+<h3>釣れた点<button class="ib" id="ptClose" aria-label="閉じる">✕</button></h3>
+<div id="ptBody"></div>
+</div>
+</div>
+
 <div class="sheet" id="recSheet" hidden>
 <div class="sh rf" role="dialog" aria-label="釣果の記録">
 <h3>釣果の記録<button class="ib" id="recClose" aria-label="閉じる">✕</button></h3>
@@ -530,7 +543,7 @@ main{max-width:1560px;display:grid;grid-template-columns:minmax(380px,460px) min
 
 <script>
 // 版の表記（GitHubに上げるたびに日時を書き換える）
-const APP_VER = '12/30 22:40';
+const APP_VER = '12/30 23:18';
 document.getElementById('ver').textContent = APP_VER + '版';
 </script>
 
@@ -2324,7 +2337,7 @@ function drawFish() {
   lastBt = null;
   const depH = `<div class="depf"><b>${esc(spot.name)}の深さ</b><label>足元 <input type="number" inputmode="decimal" step="0.5" min="0.5" max="60" id="depF" value="${Q ? Q.f : ''}"> m</label><label>投げた先（100mほど） <input type="number" inputmode="decimal" step="0.5" min="0.5" max="60" id="depC" value="${Q ? Q.c : ''}"> m</label><button type="button" data-dep="1">この深さで計算する</button></div>`;
   const det = `<details class="smore fdet" id="fishDet"${fishDetOpen ? ' open' : ''}><summary>くわしく（水温の内訳・残りの${rest.length}種）</summary>${wgh}${depH}${rest.length ? ctl + '<div class="fl2">' + rest.map(row).join('') + '</div>' : ''}</details>`;
-  box.innerHTML = head + big + det + `<button type="button" class="freg" data-freg="1">釣る魚の登録（${mine.length}種）</button>`;
+  box.innerHTML = head + big + det + `<button type="button" class="freg" data-freg="1">釣る魚の登録（${mine.length}種）</button><button type="button" class="freg" data-pts="1">釣れた点を打つ・見る</button>`;
 }
 function openFishSrc() {
   const L = (a, u) => `<p><a href="${esc(u)}" target="_blank" rel="noopener">${esc(a)}</a></p>`;
@@ -2363,6 +2376,7 @@ fishBody.addEventListener('click', e => {
   }
   if (e.target.closest('[data-fsrc]')) { openFishSrc(); return; }  // （今は出していない）
   if (e.target.closest('[data-freg]')) { openFreg(); return; }
+  if (e.target.closest('[data-pts]')) { openPts(); return; }
   if (e.target.closest('[data-dep]')) {   // 深さは、この端末のこの場所だけに保存する。両方空にすると元に戻る
     const a = [depF.value, depC.value].map(parseFloat), m = lsObj('depth');
     if (a.every(num) && a.every(v => v >= 0.5 && v <= 60)) m[spot.id] = a; else if (!depF.value && !depC.value) delete m[spot.id]; else { alert('足元と投げた先の両方に、0.5〜60の数字を入れてください'); return; }
@@ -3232,7 +3246,7 @@ function ringLayer(p, dir) {
 }
 function drawPins2() {
   const bs = document.querySelectorAll('#rPin button'); bs.forEach(b => b.classList.toggle('on', +b.dataset.p === rPinNo));
-  const { p1, p2 } = rec, g = p1 && p2 ? seg2(p1, p2) : null, tx = document.getElementById('rPinTxt');
+  const { p1, p2 } = ptOn ? {} : rec, g = p1 && p2 ? seg2(p1, p2) : null, tx = document.getElementById('rPinTxt');
   if (tx) tx.innerHTML = g ? `<b>約${Math.round(g.m / 5) * 5}m・${dir16(g.b)}へ</b><button type="button" id="rPinDel">ピンを消す</button>` : p1 ? '次は、投げた先を押す（押さなくてもいい）<button type="button" id="rPinDel">ピンを消す</button>' : 'まず、立った所を押す（押さなくても保存できる）';
   if (tx && rPinNo === 3 && !g) tx.innerHTML = '';
   if (!recMapEl || !recMapEl.clientWidth) return;
@@ -3247,6 +3261,7 @@ function drawPins2() {
     if (m.k === 'ar') sv.push(`<circle cx="${q[0]}" cy="${q[1]}" r="${Math.max(6, rr)}" fill="${c}" fill-opacity="${m.now ? 0.4 : 0.22}" stroke="${c}" stroke-width="${m.now ? 3 : 1.5}" stroke-dasharray="5 4"/>`);
     lb.push(m.k === 'ar' ? `<div class="rar" data-mid="${esc(m.id || '')}" style="left:${q[0]}px;top:${q[1]}px">${esc(m.memo || (m.now ? '？' : 'この辺'))}</div>` : `<div class="umk" style="left:${q[0]}px;top:${q[1]}px;background:${c}">${esc(markLabel(m))}</div>`);
   }
+  if (ptOn) ptLayer(sv, lb);
   if (g) sv.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#fff" stroke-width="3"/>`);
   [a, b].forEach((q, i) => { const el = recMapEl.querySelector('.rpin.p' + (i + 1)); el.hidden = !q; if (q) { el.style.left = q[0] + 'px'; el.style.top = q[1] + 'px'; } });   // 指で動かしている途中で部品が消えないように、使い回す
   recMapEl.querySelector('svg').innerHTML = sv.join(''); recMapEl.querySelector('.rlay').innerHTML = lb.join('');
@@ -3285,7 +3300,7 @@ function setPin(n, lat, lon) {
 let HANI = null, haniEdit = false;
 const lsObj = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
 const lsPut = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-const recSpot = () => SPOTS.find(x => x.id === rec.spotId) || spot;
+const recSpot = () => ptOn ? ptSpot() : SPOTS.find(x => x.id === rec.spotId) || spot;
 const haniOf = s => lsObj('hani')[s.id] || (HANI && HANI[s.id]) || (([a, b]) => [a[0], b[1], b[0], a[1]])([goTo(goTo([s.lat, s.lon], 200, 180), 240, 90), goTo(goTo([s.lat, s.lon], 200, 0), 240, 270)]);
 const degOf = s => +lsObj('haniA')[s.id] || 0;
 // くっきりした航空写真（12/28）：縮尺18の写真をつなげてから、①海のぎらつきを弱め ②2倍に描き直し ③輪郭を細くする
@@ -3453,7 +3468,7 @@ function fitHani() {
   let [x0, y1] = toW(h[0], h[1]), [x1, y0] = toW(h[2], h[3]);
   V.a = degOf(recSpot()) * D;
   V.x = (x0 + x1) / 2; V.y = (y0 + y1) / 2; V.s = Math.min(W / (x1 - x0), H / (y1 - y0));
-  if (rec.p1 && kmOf({ lat: (h[0] + h[2]) / 2, lon: (h[1] + h[3]) / 2 }, { lat: rec.p1[0], lon: rec.p1[1] }) < 1.5) {   // 写真の場所が外なら、そこも入れる
+  if (!ptOn && rec.p1 && kmOf({ lat: (h[0] + h[2]) / 2, lon: (h[1] + h[3]) / 2 }, { lat: rec.p1[0], lon: rec.p1[1] }) < 1.5) {   // 写真の場所が外なら、そこも入れる
     const p = toS(rec.p1);
     if (p[0] < 0 || p[1] < 0 || p[0] > W || p[1] > H) { const m = 60 / mPerW() * V.s, l = Math.min(0, p[0] - m), r = Math.max(W, p[0] + m), t = Math.min(0, p[1] - m), b = Math.max(H, p[1] + m); [V.x, V.y] = unS((l + r) / 2, (t + b) / 2); V.s *= Math.min(W / (r - l), H / (b - t)); }
   }
@@ -3508,7 +3523,7 @@ function buildRecMap() {
   const up = e => { ps.delete(e.pointerId); if (pin) { pin = 0; pinT = performance.now(); } };
   recMapEl.addEventListener('pointerup', up); recMapEl.addEventListener('pointercancel', up);
   recMapEl.addEventListener('click', e => { const q = at(e); const mid = e.target.closest('[data-mid]'), hit = rPinNo === 3 && !haniEdit && mid && MARKS.find(x => x.id === mid.dataset.mid); if (hit) { mkDraft = { ...hit, r: hit.r || 10, memo: hit.memo || '' }; drawMkForm(); drawPins2(); return; }
-    if (haniEdit || pin || performance.now() - pinT < 400 || e.target.closest('a,button,.rpin') || (dn && Math.hypot(q[0] - dn[0], q[1] - dn[1]) > 8)) return; const n = rPinNo, p = toLL(...unS(q[0], q[1])); if (n === 1) rPinNo = 2; setPin(n, p[0], p[1]); });   // 引きずったときはピンを立てない
+    if (haniEdit || pin || performance.now() - pinT < 400 || e.target.closest('a,button,.rpin') || (dn && Math.hypot(q[0] - dn[0], q[1] - dn[1]) > 8)) return; const n = rPinNo, p = toLL(...unS(q[0], q[1])); if (ptOn && ptMode !== 3) { ptTap(p[0], p[1]); return; } if (n === 1) rPinNo = 2; setPin(n, p[0], p[1]); });   // 引きずったときはピンを立てない
   recMapEl.addEventListener('wheel', e => { if (!haniEdit && !zoomed() && e.deltaY > 0) return; e.preventDefault(); zoomAt(Math.exp(-e.deltaY / 500), ...at(e)); keepIn(); drawView(); }, { passive: false });
   let sz = ''; new ResizeObserver(() => { const k = recMapEl.clientWidth + 'x' + recMapEl.clientHeight; if (k === sz || !recMapEl.clientWidth) return; sz = k; if (haniEdit) drawView(); else fitHani(); }).observe(recMapEl);   // 画面の大きさが変わったら、同じ範囲が入るように合わせ直す
   window.ttRecMap = { V, toS, unS, toLL, base: () => phBase };   // 確かめ（自動の画面テスト）用
@@ -3518,10 +3533,103 @@ async function mountRecMap() {
   if (!recMapEl) buildRecMap();
   slot.appendChild(recMapEl);
   if (!HANI) HANI = await getJSON('data/hani.json?v=' + encodeURIComponent(APP_VER)).catch(() => null);
-  if (!rec) return; const key = rec.spotId + (rec.photoPin || '');
-  if (key !== rmKey) { rmKey = key; haniEdit = false; mkDraft = null; if (rPinNo === 3) rPinNo = 1; }
+  if (!rec) return; const key = ptOn ? 'pt:' + ptSpotId : rec.spotId + (rec.photoPin || '');
+  if (key !== rmKey) { rmKey = key; haniEdit = false; mkDraft = null; if (rPinNo === 3 && !ptOn) rPinNo = 1; }
   lockHani(); drawMkForm(); setTimeout(() => { if (haniEdit || (F.key === rmKey && zoomed())) drawView(); else fitHani(); }, 60);
 }
+// ===== 釣れた点（12/30）：絵の上に、釣れた所と、投げてだめだった所を打って残す =====
+// 「どこを狙うか」は言葉でまとめにくいので、点をためて目で見る。端末の中（localStorage 'tpts'）だけに残す。絵と地形の書き足しは、記録の画面の部品を使い回す
+const PT_MORE = [{ id: 'karakuwa', name: '唐桑', area: '雄勝', lat: 38.51364, lon: 141.4795 }];
+const PT_TOP = ['nafuri', 'myojin', 'karakuwa'];
+const PT_COL = { 'ヒラメ':'#ffb347','カレイ':'#e8d27a','アイナメ':'#c58bff','ソイ':'#8fa3ff','メバル':'#ff8fb0','シーバス':'#5fd0ff','アジ':'#7ee2b4','サバ':'#36c9a0','アナゴ':'#d7a37a','キジハタ':'#ff6b4a','コチ':'#c9d65a','ドンコ':'#b0a0c0' };
+const ptCol = p => !p.ok ? '#9aa7af' : PT_COL[p.f] || `hsl(${[...p.f].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7) % 360} 70% 70%)`;
+let PTS = lsArr('tpts').filter(p => p && p.id && num(p.lat) && num(p.lon)), ptOn = false, ptSpotId = '', ptMode = 1, ptFish = 'ヒラメ', ptSel = null, ptF = '', ptT = '', ptRec = false;
+function lsArr(k) { try { const a = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function savePts() { try { localStorage.setItem('tpts', JSON.stringify(PTS)); return true; } catch (e) { alert('この端末に保存できませんでした'); return false; } }
+const ptSpot = () => PT_MORE.find(x => x.id === ptSpotId) || SPOTS.find(x => x.id === ptSpotId) || SPOTS[0];
+const PT_TM = ['朝まずめ', '昼', '夕まずめ', '夜'];
+const ptShow = p => (!ptF || (ptF === '×' ? !p.ok : p.ok && p.f === ptF)) && (!ptT || p.t === ptT);
+function openPts() {
+  ptRec = !rec; if (!rec) rec = newRec();
+  ptOn = true; ptSpotId = ptSpotId || (PT_TOP.includes(spot.id) ? spot.id : /唐桑/.test(spot.name) ? 'karakuwa' : SPOTS.includes(spot) && !spot.pin && !spot.view ? spot.id : 'myojin');
+  ptMode = 1; rPinNo = 1; mkDraft = null; ptSel = null; recBody.innerHTML = ''; ptDraw(); ptSheet.hidden = false; ptSheet.querySelector('.sh').scrollTop = 0;
+}
+function closePts() { ptSheet.hidden = true; ptOn = false; haniEdit = false; rPinNo = 1; mkDraft = null; ptSel = null; ptBody.innerHTML = ''; rmKey = ''; if (ptRec) rec = null; }
+function ptDraw() {
+  const oth = SPOTS.filter(s => !PT_TOP.includes(s.id) && !s.view), cur = ptSpot();
+  ptBody.innerHTML = `<div class="ptsp">${PT_TOP.map(id => { const s = PT_MORE.find(x => x.id === id) || SPOTS.find(x => x.id === id); return `<button type="button" data-ps="${id}" class="${id === ptSpotId ? 'on' : ''}">${esc(s.name)}</button>`; }).join('')}<select id="ptOth" aria-label="ほかの浜"><option value="">ほかの浜</option>${oth.map(s => `<option value="${esc(s.id)}"${s.id === cur.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div>
+  <div class="seg" id="ptMd">${[[1, '釣れた'], [2, 'だめだった'], [3, '地形を書く']].map(([k, n]) => `<button type="button" data-pm="${k}">${n}</button>`).join('')}</div>
+  <div id="ptFx"></div><p class="rmkh" id="ptHint"></p><div id="rMapSlot"></div><div id="rMk"></div><div id="ptEd"></div><div id="ptLg"></div><p id="rHani"></p>
+  <details class="smore" id="ptBk"><summary>控え（点を失くさないために）</summary><div class="ptbk"><p>点はこの端末の中だけにあります。たまったら控えを取っておくと安心です</p><div class="shb"><button type="button" data-pb="out">控えをコピー</button><button type="button" data-pb="in">控えから戻す</button></div><textarea id="ptTx" rows="4" placeholder="戻すときは、ここに控えを貼ってから「控えから戻す」" aria-label="控え"></textarea><p id="ptBm"></p></div></details>`;
+  ptParts(); mountRecMap();
+}
+function ptParts() {
+  const mine = PTS.filter(p => p.sp === ptSpotId), cnt = {}; mine.forEach(p => { const k = p.ok ? p.f : '×'; cnt[k] = (cnt[k] || 0) + 1; });
+  ptMd.querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.pm === ptMode));
+  const used = [...new Set(PTS.filter(p => p.ok).map(p => p.f))].filter(f => !PT_COL[f]), fs = [...Object.keys(PT_COL), ...used]; if (ptFish && !fs.includes(ptFish)) fs.push(ptFish);
+  ptFx.innerHTML = ptMode !== 1 ? '' : `<div class="ptf">${fs.map(f => `<button type="button" data-pf="${esc(f)}" class="${f === ptFish ? 'on' : ''}"><i style="background:${ptCol({ ok: 1, f })}"></i>${esc(f)}</button>`).join('')}<button type="button" data-pf="">ほかの魚</button></div>`;
+  ptHint.textContent = ptMode === 1 ? `「${ptFish}」が釣れた所を押す` : ptMode === 2 ? '投げたけどだめだった所を押す' : ''; ptHint.hidden = ptMode === 3;
+  const p = ptSel;
+  ptEd.innerHTML = !p ? '' : `<div class="mkf"><b class="ptn"><i style="background:${ptCol(p)}"></i>${p.ok ? esc(p.f) : 'だめだった'}<small>残しました。下は、覚えていたらでいい</small></b>
+    <div class="seg">${PT_TM.map(t => `<button type="button" data-pt="${t}" class="${p.t === t ? 'on' : ''}">${t}</button>`).join('')}</div>
+    <div class="r2"><select id="ptM" aria-label="何月"><option value="">何月？</option>${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}"${p.m === i + 1 ? ' selected' : ''}>${i + 1}月</option>`).join('')}</select><input type="text" id="ptMe" maxlength="60" value="${esc(p.memo || '')}" placeholder="一言（エサ・大きさなど）"></div>
+    <div class="shb"><button type="button" class="pri" data-pe="ok">閉じる</button><button type="button" data-pe="del">この点を消す</button></div></div>`;
+  ptLg.innerHTML = !mine.length ? '<p class="mut" style="font-size:16px">この浜の点は、まだありません</p>' : `<p class="ptc">${esc(ptSpot().name)}の点 ${mine.length}個${ptF || ptT ? '（絞りこみ中）' : ''}</p><div class="ptf"><button type="button" data-pl="" class="${ptF ? '' : 'on'}">全部</button>${Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<button type="button" data-pl="${esc(k)}" class="${ptF === k ? 'on' : ''}"><i style="background:${ptCol({ ok: k !== '×', f: k })}"></i>${k === '×' ? 'だめだった' : esc(k)} ${n}</button>`).join('')}</div>
+    <div class="ptf">${['', ...PT_TM].map(t => `<button type="button" data-pw="${t}" class="${ptT === t ? 'on' : ''}">${t || 'いつでも'}</button>`).join('')}</div>`;
+}
+// 絵の上に点を描く（drawPins2 から呼ぶ）
+function ptLayer(sv, lb) {
+  const W = recMapEl.clientWidth, Hh = recMapEl.clientHeight, k = V.s / mPerW();
+  for (const p of PTS) { if (!ptShow(p)) continue; const q = toS([p.lat, p.lon]); if (q[0] < -20 || q[1] < -20 || q[0] > W + 20 || q[1] > Hh + 20) continue;
+    const c = ptCol(p), on = ptSel && ptSel.id === p.id;
+    sv.push(`<circle cx="${q[0]}" cy="${q[1]}" r="${Math.max(14, 10 * k)}" fill="${c}" fill-opacity=".2"/>`);
+    lb.push(`<button type="button" class="rpt${on ? ' on' : ''}" data-pid="${esc(p.id)}" aria-label="${p.ok ? esc(p.f) : 'だめだった'}" style="left:${q[0]}px;top:${q[1]}px;background:${c}">${p.ok ? esc([...p.f].slice(0, 2).join('')) : '×'}</button>`); }
+}
+function ptTap(lat, lon) {
+  const p = { id: 'tp' + Date.now() + Math.random().toString(36).slice(2, 5), sp: ptSpotId, lat: +lat.toFixed(6), lon: +lon.toFixed(6), ok: ptMode === 1 ? 1 : 0, f: ptMode === 1 ? ptFish : '', t: '', m: null, memo: '', at: Date.now() };
+  PTS.push(p); if (!savePts()) { PTS.pop(); return; }
+  if (PTS.length === 1 && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   // 端末の掃除で消されにくくする（断られても困らない）
+  ptSel = p; ptF = ptT = ''; ptParts(); drawPins2();
+}
+function ptBackup(k) {
+  const box = document.getElementById('ptTx'), msg = document.getElementById('ptBm');
+  if (k === 'out') {
+    box.value = JSON.stringify({ tsureta: 1, pts: PTS, marks: MARKS.filter(m => m.k === 'ar') }); box.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(box.value) : Promise.reject()).then(() => { msg.textContent = `${PTS.length}個の点をコピーしました。メモなどに貼って残してください`; }, () => { msg.textContent = '上の文を全部選んでコピーし、メモなどに貼って残してください'; }); return;
+  }
+  try {
+    const j = JSON.parse(box.value.trim()); if (!j || j.tsureta !== 1 || !Array.isArray(j.pts)) throw 0;
+    const S = (v, n) => String(v || '').slice(0, n), okp = p => p && p.id && num(p.lat) && num(p.lon) && p.lat > 20 && p.lat < 50 && p.lon > 120 && p.lon < 155;
+    const np = j.pts.filter(p => okp(p) && !PTS.some(x => x.id === p.id)).map(p => ({ id: S(p.id, 40), sp: S(p.sp, 40), lat: p.lat, lon: p.lon, ok: p.ok ? 1 : 0, f: p.ok ? S(p.f, 20) || '？' : '', t: PT_TM.includes(p.t) ? p.t : '', m: p.m >= 1 && p.m <= 12 ? +p.m : null, memo: S(p.memo, 60), at: +p.at || Date.now() }));
+    const nm = (Array.isArray(j.marks) ? j.marks : []).filter(m => okp(m) && !MARKS.some(x => x.id === m.id)).map(m => ({ id: S(m.id, 40), k: 'ar', lat: m.lat, lon: m.lon, b: '', memo: S(m.memo, 80), r: num(m.r) ? Math.min(100, Math.max(5, m.r)) : 10 }));
+    PTS.push(...np); savePts(); MARKS.push(...nm); saveMarks(); ptParts(); drawPins2(); msg.textContent = `点を${np.length}個、地形を${nm.length}個、足しました（もうある物はそのまま）`;
+  } catch (e) { msg.textContent = '控えとして読めませんでした。コピーした文を、そのまま全部貼ってください'; }
+}
+ptClose.addEventListener('click', closePts);
+ptSheet.addEventListener('click', e => { if (e.target === ptSheet) closePts(); });
+const ptGo = id => { ptSpotId = id; ptSel = null; mkDraft = null; ptF = ptT = ''; if (ptMode === 3) { ptMode = 1; rPinNo = 1; } ptDraw(); };
+ptBody.addEventListener('change', e => { const t = e.target;
+  if (t.id === 'ptOth' && t.value) ptGo(t.value);
+  else if (t.id === 'ptM' && ptSel) { ptSel.m = +t.value || null; savePts(); } });
+ptBody.addEventListener('input', e => { const t = e.target;
+  if (t.id === 'ptMe' && ptSel) { ptSel.memo = t.value; savePts(); }
+  else if (t.id === 'rMkT' && mkDraft) { mkDraft.memo = t.value; drawPins2(); } });
+ptBody.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const D = b.dataset;
+  if (D.hani) { haniBtn(D.hani); return; }
+  if (D.mkw || D.mkr || D.mka) { mkBtn(b); return; }
+  if (D.pid) { if (ptMode === 3) return; ptSel = PTS.find(p => p.id === D.pid) || null; ptParts(); drawPins2(); return; }
+  if (D.ps) { ptGo(D.ps); return; }
+  if (D.pm) { ptMode = +D.pm; rPinNo = ptMode === 3 ? 3 : 1; mkDraft = null; ptSel = null; ptParts(); drawMkForm(); drawPins2(); return; }
+  if (D.pf != null) { if (D.pf) ptFish = D.pf; else { const n = prompt('魚の名前'); if (!n || !n.trim()) return; ptFish = n.trim().slice(0, 20); } ptSel = null; ptParts(); drawPins2(); return; }
+  if (D.pt && ptSel) { ptSel.t = ptSel.t === D.pt ? '' : D.pt; savePts(); ptParts(); return; }
+  if (D.pe === 'ok') { ptSel = null; ptParts(); drawPins2(); return; }
+  if (D.pe === 'del' && ptSel) { if (!confirm('この点を消します。元に戻せません。よろしいですか？')) return; PTS = PTS.filter(p => p !== ptSel); savePts(); ptSel = null; ptParts(); drawPins2(); return; }
+  if (D.pl != null) { ptF = D.pl; ptSel = null; ptParts(); drawPins2(); return; }
+  if (D.pw != null) { ptT = D.pw; ptSel = null; ptParts(); drawPins2(); return; }
+  if (D.pb) ptBackup(D.pb);
+});
+
 function openRec() { if (!rec) { rec = newRec(); rPinNo = 1; } recMsg = null; drawRec(); recSheet.hidden = false; recSheet.querySelector('.sh').scrollTop = 0; }
 recBtn.addEventListener('click', openRec);
 recClose.addEventListener('click', () => { recSheet.hidden = true; });
